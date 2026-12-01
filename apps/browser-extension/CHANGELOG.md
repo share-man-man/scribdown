@@ -1,5 +1,18 @@
 # @scribdown/browser-extension
 
+## 0.8.0
+
+### Minor Changes
+
+- b3d6dde: 浏览器扩展与 VS Code 预览新增「导出 PDF」入口，沿用当前主题与阅读密度。打印时会展开折叠内容，等待图片、字体和 Mermaid 图表就绪，并为宽表、长代码和大图调整分页布局。
+
+### Patch Changes
+
+- Updated dependencies [b3d6dde]
+  - @scribdown/markdown-renderer@0.10.0
+  - @scribdown/shared@0.9.0
+  - @scribdown/ui-handdrawn@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes
