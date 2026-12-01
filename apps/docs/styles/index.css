@@ -268,3 +268,11 @@ html.rp-dark .home-cta__btn--brand {
   font-family: var(--scribdown-font-body);
   text-align: center;
 }
+
+@media print {
+  body:has(.render-preview) > :not(#__rspress_root),
+  .render-preview__back,
+  .render-preview__status {
+    display: none;
+  }
+}

@@ -2,13 +2,19 @@
  * 表格 hydration：为渲染后的表格增加右上角复制按钮。
  */
 
-import { TABLE_COPY_BUTTON_CLASS_NAME, TABLE_WRAPPER_CLASS_NAME, t } from "@scribdown/shared";
+import {
+  TABLE_COPY_BUTTON_CLASS_NAME,
+  TABLE_PRINT_GROUPS_CLASS_NAME,
+  TABLE_WRAPPER_CLASS_NAME,
+  t
+} from "@scribdown/shared";
 
 import {
   copyMarkdownTextWithFeedback,
   createMarkdownCopyButton,
   readMarkdownSource
 } from "../core/copy-control";
+import { bindTablePrintEvents } from "../core/print-tables";
 
 // 表格已 hydrate 的 dataset 键。
 const TABLE_HYDRATED_DATA_KEY = "scribdownTableHydrated";
@@ -21,8 +27,11 @@ const boundTableCopyButtonElements = new WeakSet<HTMLButtonElement>();
  * @param rootElement 包含 Markdown 渲染结果的根节点。
  */
 function hydrateMarkdownTables(rootElement: ParentNode): void {
-  // 当前根节点内的所有表格。
-  const tableElements = rootElement.querySelectorAll<HTMLTableElement>("table");
+  // 只为原表提供阅读交互，打印副本无需复制按钮。
+  const tableElements = rootElement.querySelectorAll<HTMLTableElement>(
+    `table:not(.${TABLE_PRINT_GROUPS_CLASS_NAME} table)`
+  );
+  if (tableElements.length) bindTablePrintEvents(tableElements[0].ownerDocument);
   tableElements.forEach(decorateMarkdownTable);
 }
 

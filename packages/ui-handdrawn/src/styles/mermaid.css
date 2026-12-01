@@ -3,7 +3,9 @@
   /* 图表专用墨色控制描边，并跟随深浅主题切换。 */
   --scribdown-frame-edge-color: var(--scribdown-color-diagram-ink);
   position: relative;
-  margin: 32px auto 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   padding: 0;
   background: var(--scribdown-color-surface);
   border: 0;
@@ -15,6 +17,11 @@
   overflow: hidden;
 }
 
+/* 正文统一管理首尾间距，图表之间沿用组件留白。 */
+:where(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid {
+  margin: 32px auto 36px;
+}
+
 /* 笔触盖在图表画布上，避免内部定位元素遮住边框；点击仍穿透装饰层。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid::after {
   z-index: 1;
@@ -23,11 +30,12 @@
 /* 顶部 chrome：仅放置 Mermaid 类型标签，对齐代码块视觉语言。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__chrome {
   position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--scribdown-space-2);
-  padding: 6px 12px;
+  padding: 6px var(--scribdown-space-3);
   background: color-mix(
     in srgb,
     var(--scribdown-color-surface) 90%,
@@ -146,13 +154,7 @@
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body {
   position: relative;
-  display: flex;
-  align-items: safe center;
-  justify-content: safe center;
-  /* 给 body 一个确定高度，使内部 canvas 的 height:100% 能解析，
-     从而让 SVG 的 max-height:100% 触发等比缩放，避免极端长宽比图表被压成一条。 */
-  height: clamp(280px, 50vh, 480px);
-  padding: 24px;
+  padding: var(--scribdown-space-5);
   box-sizing: border-box;
   background:
     radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
@@ -160,10 +162,17 @@
   background-size:
     32px 29px,
     auto;
-  overflow: auto;
-  /* 图表无可滚动空间或已经到达边界时，继续把滚轮交给外层正文滚动容器。 */
-  overscroll-behavior: auto;
-  scrollbar-gutter: stable both-edges;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  min-height: min(50vh, 480px);
+  @media screen {
+    /* 阅读视口中放大后可以滚动到画布两端。 */
+    height: clamp(280px, 50vh, 480px);
+    overflow: auto;
+    overscroll-behavior: auto;
+    scrollbar-gutter: stable both-edges;
+  }
 }
 
 /* 全屏按钮沿用工具按钮尺寸，图标跟随 currentColor。 */
@@ -176,18 +185,17 @@
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__canvas {
-  display: block;
+  display: flex;
+  align-items: center;
   flex: 0 0 auto;
   user-select: text;
 }
 
 /* SVG 尺寸由运行时 canvas 统一控制，选择模式下保留文本选择能力。 */
-:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__canvas svg {
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__canvas > svg {
   display: block;
   width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
+  height: auto;
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
@@ -263,6 +271,9 @@
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fallback-text {
+  display: grid;
+  justify-items: center;
+  gap: var(--scribdown-space-2);
   margin: 0;
   font-family: var(--scribdown-font-heading);
   font-size: 18px;
@@ -332,8 +343,6 @@
 
 /* 同一图表组件的全屏布局：只覆盖容器尺寸和视觉，不定义另一套交互状态。 */
 .scribdown-mermaid-viewer > .scribdown-mermaid {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
   height: 100%;
   max-width: none;

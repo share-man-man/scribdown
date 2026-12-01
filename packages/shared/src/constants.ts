@@ -45,6 +45,12 @@ export const MARKDOWN_LANGUAGE_ID = "markdown";
  */
 export const MARKDOWN_FILE_EXTNAME = ".md";
 
+/** 宿主展示 Markdown 正文时按源文档地址解析的链接和媒体属性。 */
+export const MARKDOWN_URL_ATTRIBUTES = ["href", "src", "poster"] as const;
+
+/** 渲染器交给宿主解析的单个 URL 属性名。 */
+export type MarkdownUrlAttribute = (typeof MARKDOWN_URL_ATTRIBUTES)[number];
+
 /**
  * Scribdown 页面根容器 class。
  */
@@ -292,3 +298,16 @@ export const SCRIBDOWN_TOOLBAR_DENSITY_SLIDER_CLASS_NAME = "scribdown-toolbar-de
 
 /** 紧凑程度滑块端点提示。 */
 export const SCRIBDOWN_TOOLBAR_DENSITY_LABELS_CLASS_NAME = "scribdown-toolbar-density-labels";
+
+/** 打印前等待正文图片、图表和字体的最长时间，超时由宿主询问用户是否继续。 */
+export const PRINT_RESOURCE_TIMEOUT_MS = 15_000;
+
+/** 以半角字符估算常用纵向纸面可读宽度；表头与正文分别允许换成两行和三行。 */
+export const PRINT_TABLE_LAYOUT = {
+  readableWidth: 92,
+  minimumColumnWidth: 5,
+  maximumColumnWidth: 18,
+  columnPadding: 1,
+  headerLines: 2,
+  bodyLines: 3
+} as const;

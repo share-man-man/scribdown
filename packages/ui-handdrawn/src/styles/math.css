@@ -16,10 +16,13 @@
 }
 
 .scribdown-markdown .scribdown-math__scroll {
-  overflow-x: auto;
-  overflow-y: hidden;
-  /* 为右侧复制按钮预留空间，同时给 KaTeX 上下标留出裁切余量。 */
-  padding: var(--scribdown-space-1) 44px var(--scribdown-space-1) 0;
+  padding-block: var(--scribdown-space-1);
+  @media screen {
+    /* 滚动区右端留出复制按钮的位置。 */
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-right: 44px;
+  }
 }
 
 .scribdown-markdown .scribdown-math__scroll > .katex-display {

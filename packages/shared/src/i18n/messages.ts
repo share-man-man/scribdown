@@ -24,6 +24,10 @@ const EN_MESSAGES: Messages = {
   "toolbar.densityStandard": "Standard",
   "toolbar.densityRelaxed": "Relaxed",
   "toolbar.backTop": "Back to top",
+  "toolbar.exportPdf": "Export PDF",
+  "toolbar.exportPdfPreparing": "Preparing PDF…",
+  "toolbar.exportPdfIncomplete":
+    "Some images, fonts, or diagrams aren’t ready. Export the current content anyway?",
   "toolbar.language": "Language",
   "toolbar.languageSystem": "Follow application language",
   "toolbar.languageEnglish": "English",
@@ -54,6 +58,7 @@ const EN_MESSAGES: Messages = {
   "mermaid.switchToSelect": "Switch to selection mode",
   "mermaid.close": "Close fullscreen view",
   "table.copy": "Copy table",
+  "table.printColumns": "Columns {first}–{last} of {total} · Column 1 repeated",
   "math.copy": "Copy formula",
 
   "image.viewFull": "View full image",
@@ -110,6 +115,7 @@ const EN_MESSAGES: Messages = {
   "viewer.errorInvalidUrl": "The src parameter is not a valid URL.",
 
   "vscode.noMarkdownWarning": "Open a Markdown document first, then run Scribdown preview.",
+  "vscode.exportPdfFailed": "Could not open the print page.",
   "vscode.openLinkFailed": "Can’t open link: {href}",
   "vscode.linkTargetMissing": "Link target not found: {path}",
   "vscode.renderFailed": "Render failed",
@@ -150,6 +156,9 @@ const ZH_CN_MESSAGES: Messages = {
   "toolbar.densityStandard": "标准",
   "toolbar.densityRelaxed": "宽松",
   "toolbar.backTop": "回到顶部",
+  "toolbar.exportPdf": "导出 PDF",
+  "toolbar.exportPdfPreparing": "正在准备 PDF…",
+  "toolbar.exportPdfIncomplete": "部分图片、字体或图表尚未就绪。继续导出当前内容？",
   "toolbar.language": "语言",
   "toolbar.languageSystem": "跟随应用语言",
   "toolbar.languageEnglish": "English",
@@ -180,6 +189,7 @@ const ZH_CN_MESSAGES: Messages = {
   "mermaid.switchToSelect": "切换为选择模式",
   "mermaid.close": "关闭全屏查看",
   "table.copy": "复制表格",
+  "table.printColumns": "第 {first}–{last} 列（共 {total} 列，首列重复）",
   "math.copy": "复制公式",
 
   "image.viewFull": "查看全图",
@@ -235,6 +245,7 @@ const ZH_CN_MESSAGES: Messages = {
   "viewer.errorInvalidUrl": "src 参数不是合法的 URL。",
 
   "vscode.noMarkdownWarning": "请先打开一个 Markdown 文档，再执行 Scribdown 预览。",
+  "vscode.exportPdfFailed": "无法打开打印页。",
   "vscode.openLinkFailed": "无法打开链接：{href}",
   "vscode.linkTargetMissing": "链接目标不存在：{path}",
   "vscode.renderFailed": "渲染失败",
@@ -274,6 +285,9 @@ const ZH_TW_MESSAGES: Messages = {
   "toolbar.densityStandard": "標準",
   "toolbar.densityRelaxed": "寬鬆",
   "toolbar.backTop": "回到頂部",
+  "toolbar.exportPdf": "匯出 PDF",
+  "toolbar.exportPdfPreparing": "正在準備 PDF…",
+  "toolbar.exportPdfIncomplete": "部分圖片、字型或圖表尚未就緒。要繼續匯出目前的內容嗎？",
   "toolbar.language": "語言",
   "toolbar.languageSystem": "跟隨應用程式語言",
   "toolbar.languageSimplifiedChinese": "簡體中文",
@@ -297,6 +311,7 @@ const ZH_TW_MESSAGES: Messages = {
   "mermaid.switchToSelect": "切換為選取模式",
   "mermaid.close": "關閉全螢幕檢視",
   "table.copy": "複製表格",
+  "table.printColumns": "第 {first}–{last} 欄（共 {total} 欄，保留首欄）",
   "math.copy": "複製公式",
   "image.viewFull": "檢視完整圖片",
   "image.viewFullOf": "檢視完整圖片：{alt}",
@@ -342,6 +357,7 @@ const ZH_TW_MESSAGES: Messages = {
   "viewer.errorUnsupportedProtocol": "不支援的通訊協定（{protocol}）；僅允許 http / https。",
   "viewer.errorInvalidUrl": "src 參數不是有效的 URL。",
   "vscode.noMarkdownWarning": "請先開啟 Markdown 文件，再執行 Scribdown 預覽。",
+  "vscode.exportPdfFailed": "無法開啟列印頁面。",
   "vscode.openLinkFailed": "無法開啟連結：{href}",
   "vscode.linkTargetMissing": "找不到連結目標：{path}",
   "vscode.renderFailed": "轉譯失敗",
@@ -375,6 +391,10 @@ const JA_MESSAGES: Messages = {
   "toolbar.densityStandard": "標準",
   "toolbar.densityRelaxed": "ゆったり",
   "toolbar.backTop": "先頭に戻る",
+  "toolbar.exportPdf": "PDF にエクスポート",
+  "toolbar.exportPdfPreparing": "PDF を準備中…",
+  "toolbar.exportPdfIncomplete":
+    "一部の画像、フォント、または図の準備ができていません。現在の内容でエクスポートしますか？",
   "toolbar.language": "言語",
   "toolbar.languageSystem": "アプリの表示言語に従う",
   "toolbar.languageSimplifiedChinese": "簡体字中国語",
@@ -398,6 +418,7 @@ const JA_MESSAGES: Messages = {
   "mermaid.switchToSelect": "選択モードに切り替え",
   "mermaid.close": "全画面表示を閉じる",
   "table.copy": "表をコピー",
+  "table.printColumns": "全 {total} 列のうち {first}～{last} 列目（先頭列を再掲）",
   "math.copy": "数式をコピー",
   "image.viewFull": "画像を全体表示",
   "image.viewFullOf": "画像を全体表示：{alt}",
@@ -448,6 +469,7 @@ const JA_MESSAGES: Messages = {
   "viewer.errorInvalidUrl": "src パラメータが有効な URL ではありません。",
   "vscode.noMarkdownWarning":
     "まず Markdown ドキュメントを開いてから、Scribdown プレビューを実行してください。",
+  "vscode.exportPdfFailed": "印刷ページを開けませんでした。",
   "vscode.openLinkFailed": "リンクを開けません：{href}",
   "vscode.linkTargetMissing": "リンク先が見つかりません：{path}",
   "vscode.renderFailed": "レンダリングに失敗しました",
@@ -481,6 +503,10 @@ const KO_MESSAGES: Messages = {
   "toolbar.densityStandard": "표준",
   "toolbar.densityRelaxed": "여유롭게",
   "toolbar.backTop": "맨 위로",
+  "toolbar.exportPdf": "PDF로 내보내기",
+  "toolbar.exportPdfPreparing": "PDF 준비 중…",
+  "toolbar.exportPdfIncomplete":
+    "일부 이미지, 글꼴 또는 다이어그램이 아직 준비되지 않았습니다. 현재 내용으로 내보낼까요?",
   "toolbar.language": "언어",
   "toolbar.languageSystem": "앱 표시 언어 따르기",
   "toolbar.languageSimplifiedChinese": "중국어 간체",
@@ -504,6 +530,7 @@ const KO_MESSAGES: Messages = {
   "mermaid.switchToSelect": "선택 모드로 전환",
   "mermaid.close": "전체 화면 닫기",
   "table.copy": "표 복사",
+  "table.printColumns": "전체 {total}열 중 {first}–{last}열 (첫 열 반복)",
   "math.copy": "수식 복사",
   "image.viewFull": "전체 이미지 보기",
   "image.viewFullOf": "전체 이미지 보기: {alt}",
@@ -552,6 +579,7 @@ const KO_MESSAGES: Messages = {
     "지원하지 않는 프로토콜({protocol})입니다. http / https만 허용됩니다.",
   "viewer.errorInvalidUrl": "src 매개변수가 올바른 URL이 아닙니다.",
   "vscode.noMarkdownWarning": "먼저 Markdown 문서를 연 다음 Scribdown 미리 보기를 실행하세요.",
+  "vscode.exportPdfFailed": "인쇄 페이지를 열 수 없습니다.",
   "vscode.openLinkFailed": "링크를 열 수 없습니다: {href}",
   "vscode.linkTargetMissing": "링크 대상을 찾을 수 없습니다: {path}",
   "vscode.renderFailed": "렌더링 실패",
@@ -585,6 +613,10 @@ const ES_MESSAGES: Messages = {
   "toolbar.densityStandard": "Estándar",
   "toolbar.densityRelaxed": "Amplia",
   "toolbar.backTop": "Volver arriba",
+  "toolbar.exportPdf": "Exportar a PDF",
+  "toolbar.exportPdfPreparing": "Preparando PDF…",
+  "toolbar.exportPdfIncomplete":
+    "Algunas imágenes, fuentes o diagramas aún no están listos. ¿Quieres exportar el contenido actual?",
   "toolbar.language": "Idioma",
   "toolbar.languageSystem": "Seguir el idioma de la aplicación",
   "toolbar.languageSimplifiedChinese": "Chino simplificado",
@@ -608,6 +640,7 @@ const ES_MESSAGES: Messages = {
   "mermaid.switchToSelect": "Cambiar al modo de selección",
   "mermaid.close": "Cerrar vista a pantalla completa",
   "table.copy": "Copiar tabla",
+  "table.printColumns": "Columnas {first}–{last} de {total} · Se repite la primera columna",
   "math.copy": "Copiar fórmula",
   "image.viewFull": "Ver imagen completa",
   "image.viewFullOf": "Ver imagen completa: {alt}",
@@ -659,6 +692,7 @@ const ES_MESSAGES: Messages = {
   "viewer.errorInvalidUrl": "El parámetro src no es una URL válida.",
   "vscode.noMarkdownWarning":
     "Abre primero un documento Markdown y después ejecuta la vista previa de Scribdown.",
+  "vscode.exportPdfFailed": "No se pudo abrir la página de impresión.",
   "vscode.openLinkFailed": "No se puede abrir el enlace: {href}",
   "vscode.linkTargetMissing": "No se encontró el destino del enlace: {path}",
   "vscode.renderFailed": "Error de renderizado",
@@ -680,6 +714,7 @@ const ES_MESSAGES: Messages = {
 /** 法语文案。 */
 const FR_MESSAGES: Messages = {
   ...EN_MESSAGES,
+  "table.printColumns": "Colonnes {first} à {last} sur {total} · Première colonne répétée",
   "toolbar.toc": "Sommaire",
   "toolbar.tocClose": "Fermer le sommaire",
   "toolbar.tocEmpty": "Aucun titre",
@@ -692,6 +727,11 @@ const FR_MESSAGES: Messages = {
   "toolbar.densityStandard": "Standard",
   "toolbar.densityRelaxed": "Aérée",
   "toolbar.backTop": "Retour en haut",
+  "vscode.exportPdfFailed": "Impossible d’ouvrir la page d’impression.",
+  "toolbar.exportPdf": "Exporter en PDF",
+  "toolbar.exportPdfPreparing": "Préparation du PDF…",
+  "toolbar.exportPdfIncomplete":
+    "Certaines images, polices ou certains diagrammes ne sont pas encore prêts. Exporter le contenu actuel ?",
   "toolbar.language": "Langue",
   "toolbar.languageSystem": "Suivre la langue de l’application",
   "toolbar.languageSimplifiedChinese": "Chinois simplifié",
@@ -726,6 +766,7 @@ const FR_MESSAGES: Messages = {
 /** 德语文案。 */
 const DE_MESSAGES: Messages = {
   ...EN_MESSAGES,
+  "table.printColumns": "Spalten {first}–{last} von {total} · Erste Spalte wiederholt",
   "toolbar.toc": "Inhalt",
   "toolbar.tocClose": "Inhalt schließen",
   "toolbar.tocEmpty": "Keine Überschriften",
@@ -738,6 +779,11 @@ const DE_MESSAGES: Messages = {
   "toolbar.densityStandard": "Standard",
   "toolbar.densityRelaxed": "Locker",
   "toolbar.backTop": "Nach oben",
+  "vscode.exportPdfFailed": "Die Druckseite konnte nicht geöffnet werden.",
+  "toolbar.exportPdf": "Als PDF exportieren",
+  "toolbar.exportPdfPreparing": "PDF wird vorbereitet…",
+  "toolbar.exportPdfIncomplete":
+    "Einige Bilder, Schriftarten oder Diagramme sind noch nicht bereit. Den aktuellen Inhalt trotzdem exportieren?",
   "toolbar.language": "Sprache",
   "toolbar.languageSystem": "Der Anwendungssprache folgen",
   "toolbar.languageSimplifiedChinese": "Vereinfachtes Chinesisch",
@@ -772,6 +818,7 @@ const DE_MESSAGES: Messages = {
 /** 巴西葡萄牙语文案。 */
 const PT_BR_MESSAGES: Messages = {
   ...EN_MESSAGES,
+  "table.printColumns": "Colunas {first}–{last} de {total} · Primeira coluna repetida",
   "toolbar.toc": "Conteúdo",
   "toolbar.tocClose": "Fechar conteúdo",
   "toolbar.tocEmpty": "Sem títulos",
@@ -784,6 +831,11 @@ const PT_BR_MESSAGES: Messages = {
   "toolbar.densityStandard": "Padrão",
   "toolbar.densityRelaxed": "Ampla",
   "toolbar.backTop": "Voltar ao topo",
+  "vscode.exportPdfFailed": "Não foi possível abrir a página de impressão.",
+  "toolbar.exportPdf": "Exportar como PDF",
+  "toolbar.exportPdfPreparing": "Preparando PDF…",
+  "toolbar.exportPdfIncomplete":
+    "Algumas imagens, fontes ou diagramas ainda não estão prontos. Exportar o conteúdo atual mesmo assim?",
   "toolbar.language": "Idioma",
   "toolbar.languageSystem": "Seguir o idioma do aplicativo",
   "toolbar.languageSimplifiedChinese": "Chinês simplificado",
@@ -818,6 +870,7 @@ const PT_BR_MESSAGES: Messages = {
 /** 俄语文案。 */
 const RU_MESSAGES: Messages = {
   ...EN_MESSAGES,
+  "table.printColumns": "Столбцы {first}–{last} из {total} · Первый столбец повторяется",
   "toolbar.toc": "Содержание",
   "toolbar.tocClose": "Закрыть содержание",
   "toolbar.tocEmpty": "Нет заголовков",
@@ -830,6 +883,11 @@ const RU_MESSAGES: Messages = {
   "toolbar.densityStandard": "Стандартная",
   "toolbar.densityRelaxed": "Свободная",
   "toolbar.backTop": "Наверх",
+  "vscode.exportPdfFailed": "Не удалось открыть страницу печати.",
+  "toolbar.exportPdf": "Экспорт в PDF",
+  "toolbar.exportPdfPreparing": "Подготовка PDF…",
+  "toolbar.exportPdfIncomplete":
+    "Некоторые изображения, шрифты или диаграммы ещё не готовы. Экспортировать текущее содержимое?",
   "toolbar.language": "Язык",
   "toolbar.languageSystem": "Следовать языку приложения",
   "toolbar.languageSimplifiedChinese": "Упрощённый китайский",

@@ -4,7 +4,12 @@
  * 与 mountMarkdownToolbar（浮动工具栏挂载）。
  */
 
-import type { LocalePreference } from "@scribdown/shared";
+import {
+  MARKDOWN_URL_ATTRIBUTES,
+  type LocalePreference,
+  type MarkdownUrlAttribute
+} from "@scribdown/shared";
+import type { Root } from "hast";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
@@ -14,6 +19,7 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { visit } from "unist-util-visit";
 
 import { hydrateCodeBlocks } from "./code/code-block-chrome";
 import { highlightMarkdownCodeBlocks } from "./code/code-highlight";
@@ -33,14 +39,20 @@ import { hydrateMarkdownTables } from "./syntax/tables";
 import { hydrateToc, remarkTableOfContents } from "./syntax/toc";
 import { applyContentWidth, loadContentWidth, mountPageToolbar } from "./toolbar";
 
+export { applyContentDensity, normalizeContentDensity } from "./core/content-density";
+export { resolveMarkdownPreviewThemeClass, withPreparedMarkdownForPrint } from "./core/print";
 /**
  * 将 Markdown 文本渲染为安全 HTML。
  * 渲染链路固定开启代码高亮与 HTML sanitize（rehype 结构清洗 + DOMPurify），
  * 库不再对外暴露这些细节开关，保证所有宿主拿到一致的预览输出。
  * @param markdownText 输入的 Markdown 文本。
+ * @param resolveUrl 宿主移动正文时，按属性用途解析已清洗的媒体和链接地址。
  * @returns 可挂载到 DOM 容器的 HTML 字符串。
  */
-export async function renderMarkdown(markdownText: string): Promise<string> {
+export async function renderMarkdown(
+  markdownText: string,
+  resolveUrl?: (url: string, attribute: MarkdownUrlAttribute) => string
+): Promise<string> {
   // 渲染流水线：先解析 Markdown 与 GFM 行内标记，再转换为 HTML AST。
   // allowDangerousHtml + rehypeRaw 让 fixture 中的 <u> / <sub> / <sup> / <kbd> 等行内 HTML 保留下来。
   // 关键步骤：rehypeSanitize 在 stringify 前对结构做白名单清洗。
@@ -62,11 +74,23 @@ export async function renderMarkdown(markdownText: string): Promise<string> {
     .use(rehypeRaw)
     .use(rehypeFrameClass)
     .use(rehypeVideoFigures)
-    .use(rehypeSanitize, createScribdownSanitizeSchema())
-    .use(rehypeStringify);
+    .use(rehypeSanitize, createScribdownSanitizeSchema());
+
+  if (resolveUrl) {
+    processor.use(() => (tree: Root) => {
+      visit(tree, "element", (node) => {
+        if (!["a", "img", "source", "video"].includes(node.tagName)) return;
+        for (const attribute of MARKDOWN_URL_ATTRIBUTES) {
+          /** 只处理真实 DOM 属性，代码示例和用于复制的 Markdown 原文保留原样。 */
+          const value = node.properties[attribute];
+          if (typeof value === "string") node.properties[attribute] = resolveUrl(value, attribute);
+        }
+      });
+    });
+  }
 
   /** unified 渲染输出的 HTML 文本（已经过 rehype 结构清洗）。 */
-  const renderedHtml = String(await processor.process(markdownText));
+  const renderedHtml = String(await processor.use(rehypeStringify).process(markdownText));
 
   // 关键步骤：rehype 清洗后再用 DOMPurify 做一次字符串级 sanitize，双重保险。
   const sanitizedHtml = sanitizeHtmlWithDomPurify(renderedHtml);
@@ -97,6 +121,11 @@ export interface MarkdownInteractionOptions {
    * @param preference 用户选中的语言偏好。
    */
   onLocaleChange?: (preference: LocalePreference) => void;
+  /**
+   * 宿主提供的整篇文档 PDF 导出操作。异步宿主应返回任务，供工具栏显示准备状态。
+   * @param density 当前正文的间距百分比，供独立打印页复用。
+   */
+  onExportPdf?: (density: number) => void | Promise<void>;
   /**
    * 宿主当前保存的语言偏好。缺省时视为跟随系统。
    * 用于在工具栏中正确标识当前选项。
@@ -165,12 +194,8 @@ export function mountMarkdownToolbar(
   const hostLocale = options.hostLocale ?? ownerDocument.defaultView.navigator.language;
   // 关键步骤：恢复上次保存的内容宽度，再挂载工具栏。
   applyContentWidth(ownerDocument, loadContentWidth());
-  mountPageToolbar(
-    ownerDocument,
-    container,
-    options.scrollToHeading ?? defaultScrollToHeading,
-    options.onLocaleChange,
-    options.localePreference,
+  mountPageToolbar(ownerDocument, container, options.scrollToHeading ?? defaultScrollToHeading, {
+    ...options,
     hostLocale
-  );
+  });
 }

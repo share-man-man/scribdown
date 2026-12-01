@@ -1,0 +1,177 @@
+@media print {
+  /* 关闭「背景图形」时，Chromium 会把手绘遮罩印成遮住正文的白块。
+     只保留装饰层的原色，纸张、正文和有序列表编号仍跟随打印设置。 */
+  .scribdown-markdown::before,
+  .scribdown-markdown :not(ol > li)::before,
+  .scribdown-markdown ::after {
+    print-color-adjust: exact;
+  }
+
+  :is(
+    .scribdown-toolbar,
+    .scribdown-toolbar-toc-panel,
+    .scribdown-toc-resizer,
+    .scribdown-image-viewer,
+    .scribdown-mermaid-viewer,
+    .scribdown-source-line-active,
+    .scribdown-source-line-offscreen-hint
+  ),
+  :root:has(.scribdown-page) body > .mermaidTooltip,
+  .scribdown-markdown
+    :is(
+      .scribdown-toc-toggle,
+      .scribdown-copy-button,
+      .scribdown-code-block__copy,
+      .scribdown-code-block__gutter,
+      .scribdown-mermaid__controls
+    ) {
+    display: none !important;
+  }
+
+  /* 纸上保留视频海报，隐藏 Chromium 同时绘制的播放条。 */
+  .scribdown-markdown video::-webkit-media-controls {
+    display: none !important;
+  }
+
+  /* 保留正文折叠块和文内目录的全部文字，与屏幕阅读时的开合状态无关。 */
+  .scribdown-markdown details::details-content {
+    content-visibility: visible;
+  }
+
+  .scribdown-markdown .scribdown-toc-item--collapsed > .scribdown-toc-list--nested {
+    display: block;
+  }
+
+  /* 已生成列分组时只打印分组；各组沿用原生表格的列宽和跨页表头。 */
+  .scribdown-table:has(> .scribdown-table__print-groups) > table {
+    display: none;
+  }
+
+  /* 标题与后续内容开头同页，后续段落、列表和源码仍可按行分页。 */
+  .scribdown-markdown
+    :is(
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      summary,
+      caption,
+      figure > figcaption:first-child,
+      .scribdown-callout__title,
+      .scribdown-frontmatter__chrome,
+      .scribdown-code-block__chrome,
+      .scribdown-mermaid__chrome
+    ) {
+    break-after: avoid-page;
+  }
+
+  .scribdown-markdown figure > figcaption:last-child {
+    break-before: avoid-page;
+  }
+
+  /* 一条记录、一个公式或一张图尽量保持完整；内容比整页高时允许浏览器续排。 */
+  .scribdown-markdown
+    :where(
+      tr,
+      .scribdown-math__scroll > .katex-display,
+      .scribdown-image-figure,
+      .scribdown-mermaid:not(.scribdown-mermaid--failed),
+      .scribdown-mermaid__fallback-text
+    ) {
+    break-inside: avoid-page;
+  }
+
+  /* 窄纸上多列的左右内边距可能已超过纸宽，收紧间距后由表格自行分配列宽。 */
+  .scribdown-markdown
+    table:has(> :is(thead, tbody, tfoot) > tr > :nth-child(8))
+    > :is(thead, tbody, tfoot)
+    > tr
+    > :is(th, td) {
+    padding-inline: 0.2vw;
+  }
+
+  /* 同一 code 内的源码行共享计数器，换行或分页时行号跟随正文。 */
+  .scribdown-markdown .scribdown-code-block__line {
+    display: list-item;
+    counter-increment: scribdown-code-line;
+    margin-inline-start: var(--scribdown-code-line-gutter-width);
+  }
+
+  .scribdown-markdown .scribdown-code-block__line::marker {
+    content: counter(scribdown-code-line) "\a0" / "";
+  }
+
+  .scribdown-markdown pre,
+  .scribdown-markdown .scribdown-math--error .scribdown-math__source {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .scribdown-markdown .katex-display > .katex {
+    white-space: normal;
+  }
+
+  .scribdown-markdown .scribdown-mermaid--loaded {
+    max-height: calc(100vh - 2 * var(--scribdown-space-3));
+  }
+
+  /* 旋转会让 Chromium 把跨页边框印成整块底色。 */
+  .scribdown-markdown .scribdown-mermaid:not(.scribdown-mermaid--loaded) {
+    transform: none;
+  }
+
+  /* 错误说明按普通段落分页，无需保留交互画布的最小高度。 */
+  .scribdown-markdown .scribdown-mermaid--failed,
+  .scribdown-markdown .scribdown-mermaid--failed .scribdown-mermaid__body {
+    display: block;
+    min-height: 0;
+  }
+
+  /* 画布使用网格剩余的高度，使 SVG 的百分比上限按纸面内容区域计算。 */
+  .scribdown-markdown .scribdown-mermaid__canvas {
+    align-self: stretch;
+    max-width: 100%;
+  }
+
+  .scribdown-markdown .scribdown-mermaid__canvas > svg {
+    max-height: 100%;
+  }
+
+  /* 正文上下各有一层内边距，大图和超高媒体需容纳在一页之内。 */
+  .scribdown-markdown :where(img:not(svg img, .katex img)),
+  .scribdown-markdown .scribdown-image-figure {
+    max-height: calc(100vh - 2 * var(--scribdown-space-3));
+  }
+
+  .scribdown-markdown :where(img:not(svg img, .katex img)) {
+    object-fit: contain;
+  }
+
+  /* 浏览器按图题的实际高度分配剩余纸面，图框内部按原图比例收缩。 */
+  .scribdown-markdown .scribdown-image-figure {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .scribdown-markdown .scribdown-image-frame,
+  .scribdown-markdown .scribdown-image-frame > img {
+    max-height: 100%;
+  }
+
+  .scribdown-markdown > .scribdown-image-figure:last-child {
+    margin-block-end: 0;
+  }
+
+  /* 独占一行的原生图片没有文字基线，避免满页图片下多出一个空白行。 */
+  .scribdown-markdown > img:only-child {
+    display: block;
+  }
+
+  .scribdown-markdown video {
+    max-height: 80vh;
+    object-fit: contain;
+  }
+}

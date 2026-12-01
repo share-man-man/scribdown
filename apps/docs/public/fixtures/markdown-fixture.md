@@ -208,7 +208,21 @@ Diff 代码块：
 + 新的文案
 ```
 
-超长代码块（用于验证最大高度与纵向滚动，行号与代码同步滚动）：
+### 超宽代码块
+
+下面的 SQL 查询写在一行，JSON 中的封面图数据则是一段没有空格的 Base64 字符串。预览时向右滚动可以看到 SQL 的行末注释和 JSON 的最后一个字段。导出 PDF 后，两行代码都应完整换行。
+
+```sql
+SELECT article.slug, article.title, revision.revision_number, revision.created_at, render.theme, render.paper_size, render.page_count, render.code_block_count, render.table_count, render.diagram_count, render.elapsed_ms FROM articles AS article JOIN revisions AS revision ON revision.article_id = article.id JOIN render_reports AS render ON render.revision_id = revision.id WHERE revision.published_at IS NOT NULL AND render.status = 'complete' ORDER BY revision.created_at DESC, article.slug ASC; -- REPORT_QUERY_END
+```
+
+```json
+{"name":"notebook-cover","mediaType":"image/svg+xml","encoding":"base64","data":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgMTYwIDE2MCI+PHRpdGxlPk5vdGVib29rIGNvdmVyPC90aXRsZT48cmVjdCB4PSIyNCIgeT0iMTIiIHdpZHRoPSIxMTIiIGhlaWdodD0iMTM2IiByeD0iOCIgZmlsbD0iI2Y2ZWVkOCIgc3Ryb2tlPSIjNDM1NDRhIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNDQgMTN2MTM0TTU3IDQ5aDYxTTU3IDYzaDQ4TTU3IDc3aDU1IiBmaWxsPSJub25lIiBzdHJva2U9IiM1ODY2NWMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+","id":"COVER_ASSET_END"}
+```
+
+### 超长代码块
+
+向下滚动代码块可查看完整的任务调度器，行号应随代码同步滚动。
 
 ```ts
 /**
@@ -349,6 +363,97 @@ export class TaskScheduler<TPayload> extends EventEmitter {
 | code | ready | with shiki |
 | table | default | horizontal scroll |
 | escaped \| pipe | ready | 单元格内竖线 |
+
+### 超长表格
+
+下表记录了 64 次预览任务。第一条记录是 RUN-001，最后一条是 RUN-064，可用来核对跨页后的顺序与表头。
+
+| 运行编号 | 开始时间 | 执行节点 | 任务 | 耗时（ms） |
+| :--- | :---: | :--- | :--- | ---: |
+| RUN-001 | 09:00 | preview-01 | 解析文档 | 42 |
+| RUN-002 | 09:02 | preview-02 | 渲染表格 | 75 |
+| RUN-003 | 09:04 | preview-03 | 高亮代码 | 189 |
+| RUN-004 | 09:06 | preview-04 | 生成索引 | 40 |
+| RUN-005 | 09:08 | preview-01 | 解析引用 | 61 |
+| RUN-006 | 09:10 | preview-02 | 绘制图表 | 253 |
+| RUN-007 | 09:12 | preview-03 | 排版公式 | 160 |
+| RUN-008 | 09:14 | preview-04 | 生成目录 | 60 |
+| RUN-009 | 09:16 | preview-02 | 解析文档 | 60 |
+| RUN-010 | 09:18 | preview-03 | 渲染表格 | 74 |
+| RUN-011 | 09:20 | preview-04 | 高亮代码 | 188 |
+| RUN-012 | 09:22 | preview-01 | 生成索引 | 39 |
+| RUN-013 | 09:24 | preview-02 | 解析引用 | 60 |
+| RUN-014 | 09:26 | preview-03 | 绘制图表 | 252 |
+| RUN-015 | 09:28 | preview-04 | 排版公式 | 159 |
+| RUN-016 | 09:30 | preview-01 | 生成目录 | 59 |
+| RUN-017 | 09:32 | preview-03 | 解析文档 | 59 |
+| RUN-018 | 09:34 | preview-04 | 渲染表格 | 73 |
+| RUN-019 | 09:36 | preview-01 | 高亮代码 | 187 |
+| RUN-020 | 09:38 | preview-02 | 生成索引 | 38 |
+| RUN-021 | 09:40 | preview-03 | 解析引用 | 59 |
+| RUN-022 | 09:42 | preview-04 | 绘制图表 | 251 |
+| RUN-023 | 09:44 | preview-01 | 排版公式 | 158 |
+| RUN-024 | 09:46 | preview-02 | 生成目录 | 58 |
+| RUN-025 | 09:48 | preview-04 | 解析文档 | 58 |
+| RUN-026 | 09:50 | preview-01 | 渲染表格 | 72 |
+| RUN-027 | 09:52 | preview-02 | 高亮代码 | 186 |
+| RUN-028 | 09:54 | preview-03 | 生成索引 | 56 |
+| RUN-029 | 09:56 | preview-04 | 解析引用 | 58 |
+| RUN-030 | 09:58 | preview-01 | 绘制图表 | 250 |
+| RUN-031 | 10:00 | preview-02 | 排版公式 | 157 |
+| RUN-032 | 10:02 | preview-03 | 生成目录 | 57 |
+| RUN-033 | 10:04 | preview-01 | 解析文档 | 57 |
+| RUN-034 | 10:06 | preview-02 | 渲染表格 | 71 |
+| RUN-035 | 10:08 | preview-03 | 高亮代码 | 185 |
+| RUN-036 | 10:10 | preview-04 | 生成索引 | 55 |
+| RUN-037 | 10:12 | preview-01 | 解析引用 | 57 |
+| RUN-038 | 10:14 | preview-02 | 绘制图表 | 249 |
+| RUN-039 | 10:16 | preview-03 | 排版公式 | 156 |
+| RUN-040 | 10:18 | preview-04 | 生成目录 | 56 |
+| RUN-041 | 10:20 | preview-02 | 解析文档 | 56 |
+| RUN-042 | 10:22 | preview-03 | 渲染表格 | 70 |
+| RUN-043 | 10:24 | preview-04 | 高亮代码 | 184 |
+| RUN-044 | 10:26 | preview-01 | 生成索引 | 54 |
+| RUN-045 | 10:28 | preview-02 | 解析引用 | 56 |
+| RUN-046 | 10:30 | preview-03 | 绘制图表 | 248 |
+| RUN-047 | 10:32 | preview-04 | 排版公式 | 174 |
+| RUN-048 | 10:34 | preview-01 | 生成目录 | 55 |
+| RUN-049 | 10:36 | preview-03 | 解析文档 | 55 |
+| RUN-050 | 10:38 | preview-04 | 渲染表格 | 69 |
+| RUN-051 | 10:40 | preview-01 | 高亮代码 | 183 |
+| RUN-052 | 10:42 | preview-02 | 生成索引 | 53 |
+| RUN-053 | 10:44 | preview-03 | 解析引用 | 55 |
+| RUN-054 | 10:46 | preview-04 | 绘制图表 | 247 |
+| RUN-055 | 10:48 | preview-01 | 排版公式 | 173 |
+| RUN-056 | 10:50 | preview-02 | 生成目录 | 54 |
+| RUN-057 | 10:52 | preview-04 | 解析文档 | 54 |
+| RUN-058 | 10:54 | preview-01 | 渲染表格 | 68 |
+| RUN-059 | 10:56 | preview-02 | 高亮代码 | 182 |
+| RUN-060 | 10:58 | preview-03 | 生成索引 | 52 |
+| RUN-061 | 11:00 | preview-04 | 解析引用 | 54 |
+| RUN-062 | 11:02 | preview-01 | 绘制图表 | 246 |
+| RUN-063 | 11:04 | preview-02 | 排版公式 | 172 |
+| RUN-064 | 11:06 | preview-03 | 生成目录 | 53 |
+
+### 超宽表格
+
+这份构建记录有 12 列。向右可看到提交哈希、含换行的备注和最后一列的归档编号。第二条备注中的竖线属于单元格内容。
+
+| 构建编号 | 项目 | 版本 | 目标平台 | 触发方式 | 分支 | 执行节点 | 耗时（秒） | 产物文件 | 提交哈希 | 备注 | 归档编号 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- | :--- | :--- |
+| BUILD-201 | 阅读器 | 2.4.0 | macOS-arm64 | 定时构建 | release/2.4 | runner-macos-03 | 182 | `reader-darwin-arm64.zip` | `e17b452c0296d08f69146da6e26b53aa215cfd92` | 中文字体<br>已打包 | ARC-201 |
+| BUILD-202 | 编辑器 | 2.4.1 | Windows-x64 | 合并请求 | feature/preview | runner-windows-02 | 214 | `editor-windows-x64.zip` | `fd8a930b2803a69b45df05d79506c02049ec812e` | 预览 \| 稳定 | ARC-202 |
+| BUILD-203 | 文档站 | 2.5.0 | Linux-x64 | 版本标签 | release/2.5 | runner-linux-01 | 96 | `docs-static-assets.tar.gz` | `753d9e5c611cb0212b314100fbfecede8a2048be` | 静态资源已归档 | ARC-203 |
+
+### 50 列分时用电表
+
+实验室、办公室和空调系统各有一块电表。表内列出一天的 48 个半小时用电量，单位为 kWh。时刻表示计量区间的起点，例如 23:30 对应当天最后半小时。最右列是每块电表的日合计。
+
+| 电表编号 | 00:00 | 00:30 | 01:00 | 01:30 | 02:00 | 02:30 | 03:00 | 03:30 | 04:00 | 04:30 | 05:00 | 05:30 | 06:00 | 06:30 | 07:00 | 07:30 | 08:00 | 08:30 | 09:00 | 09:30 | 10:00 | 10:30 | 11:00 | 11:30 | 12:00 | 12:30 | 13:00 | 13:30 | 14:00 | 14:30 | 15:00 | 15:30 | 16:00 | 16:30 | 17:00 | 17:30 | 18:00 | 18:30 | 19:00 | 19:30 | 20:00 | 20:30 | 21:00 | 21:30 | 22:00 | 22:30 | 23:00 | 23:30 | 日合计（kWh） |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| MTR-LAB | 2.2 | 2.2 | 2.1 | 2.2 | 2.0 | 2.0 | 2.0 | 1.9 | 2.1 | 2.3 | 2.2 | 2.2 | 3.1 | 3.2 | 4.1 | 4.1 | 5.4 | 5.3 | 5.7 | 5.9 | 5.6 | 5.6 | 5.4 | 5.5 | 4.6 | 4.6 | 5.3 | 5.2 | 5.7 | 5.9 | 5.8 | 5.8 | 5.6 | 5.7 | 4.7 | 4.7 | 3.6 | 3.5 | 3.2 | 3.4 | 2.9 | 2.9 | 2.6 | 2.7 | 2.4 | 2.4 | 2.2 | 2.1 | 181.8 |
+| MTR-OFFICE | 0.5 | 0.6 | 0.5 | 0.5 | 0.5 | 0.4 | 0.5 | 0.7 | 0.5 | 0.5 | 0.6 | 0.7 | 0.8 | 0.8 | 1.5 | 1.4 | 2.8 | 3.0 | 3.6 | 3.6 | 3.8 | 3.9 | 3.7 | 3.7 | 2.6 | 2.5 | 3.2 | 3.4 | 3.8 | 3.8 | 3.6 | 3.7 | 3.5 | 3.5 | 2.9 | 2.8 | 1.7 | 1.9 | 1.1 | 1.1 | 0.9 | 1.0 | 0.7 | 0.7 | 0.6 | 0.5 | 0.5 | 0.7 | 89.8 |
+| MTR-HVAC | 1.2 | 1.2 | 1.2 | 1.1 | 1.1 | 1.3 | 1.0 | 1.0 | 1.1 | 1.2 | 1.3 | 1.3 | 1.7 | 1.6 | 2.2 | 2.4 | 3.4 | 3.4 | 4.2 | 4.3 | 5.0 | 5.0 | 5.8 | 5.7 | 6.4 | 6.6 | 6.9 | 6.9 | 7.1 | 7.2 | 7.3 | 7.3 | 6.7 | 6.6 | 5.8 | 6.0 | 4.6 | 4.6 | 3.5 | 3.6 | 2.7 | 2.7 | 2.1 | 2.0 | 1.6 | 1.8 | 1.3 | 1.3 | 171.3 |
 
 ## 分隔线
 
@@ -627,6 +732,11 @@ renderMarkdown("# Hello");
 
 - 点击标题可展开或收起。
 - 默认保持折叠。
+
+| 章节 | 校对结果 | 记录编号 |
+| :--- | :--- | :--- |
+| 正文 | 已核对段落顺序 | NOTE-01 |
+| 附录 | 已核对最后一页 | NOTE-02 |
 
 :::
 

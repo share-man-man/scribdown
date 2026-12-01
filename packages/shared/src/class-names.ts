@@ -547,3 +547,6 @@ export const TABLE_WRAPPER_CLASS_NAME = "scribdown-table";
  * 表格复制按钮修饰类名。
  */
 export const TABLE_COPY_BUTTON_CLASS_NAME = "scribdown-table__copy";
+
+/** 打印时替代超宽原表的连续列分组容器。 */
+export const TABLE_PRINT_GROUPS_CLASS_NAME = "scribdown-table__print-groups";

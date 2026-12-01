@@ -63,6 +63,16 @@
   flex-shrink: 0;
 }
 
+/* 空状态区留在可访问树中以播报后续文字，同时避免在按钮之间留下 flex 间距。 */
+.scribdown-toolbar > [role="status"]:empty {
+  position: absolute;
+}
+
+.scribdown-toolbar > [role="status"]:not(:empty) {
+  max-width: min(60vw, 18rem);
+  padding-inline: 4px;
+}
+
 /* 按钮 tooltip（aria-label），hover 时显示在按钮下方。 */
 .scribdown-toolbar-btn::after {
   content: attr(aria-label);
@@ -414,46 +424,48 @@
 }
 
 /* ─── 目录侧栏 + 正文布局 ────────────────────────────────────── */
-/* 关键步骤：mountMarkdownToolbar 时给 container（即 .scribdown-page 渲染根）加 .scribdown-toc-host，
-   并把已有内容包进 .scribdown-content-area > .scribdown-content-scroll：
-   - 渲染根：flex 横向布局，TOC 与正文并排；定高 + overflow:hidden，整页（window）不滚动。
-   - content-area：flex item，占满 TOC 之外的剩余宽度，仅作定位上下文（自身不滚动）。
-   - content-scroll：absolute + inset:0 铺满 content-area，正文的横向 + 纵向滚动都发生在此层。
-   这样 TOC 开合时正文自然让位，滚动收敛在内部、外层稳定不动。 */
-.scribdown-toc-host {
-  display: flex;
-  align-items: stretch;
-  /* TOC 宽度提到容器层，供 TOC 自身定宽 / 折叠位移共用；
-     用户拖拽调宽后由 toolbar.ts 以内联样式覆盖本默认值。 */
-  --scribdown-toc-width: min(280px, 70vw);
-  /* 关键步骤：定高铺满视口；overflow:hidden 让整页不滚动，
-     折叠态 TOC（负 margin）也被裁切，滚动全部下沉到 content-scroll。 */
-  height: 100vh;
-  overflow: hidden;
-}
+@media screen {
+  /* 关键步骤：mountMarkdownToolbar 时给 container（即 .scribdown-page 渲染根）加 .scribdown-toc-host，
+     并把已有内容包进 .scribdown-content-area > .scribdown-content-scroll：
+     - 渲染根：flex 横向布局，TOC 与正文并排；定高 + overflow:hidden，整页（window）不滚动。
+     - content-area：flex item，占满 TOC 之外的剩余宽度，仅作定位上下文（自身不滚动）。
+     - content-scroll：absolute + inset:0 铺满 content-area，正文的横向 + 纵向滚动都发生在此层。
+     这样 TOC 开合时正文自然让位，滚动收敛在内部、外层稳定不动。 */
+  .scribdown-toc-host {
+    display: flex;
+    align-items: stretch;
+    /* TOC 宽度提到容器层，供 TOC 自身定宽 / 折叠位移共用；
+       用户拖拽调宽后由 toolbar.ts 以内联样式覆盖本默认值。 */
+    --scribdown-toc-width: min(280px, 70vw);
+    /* 关键步骤：定高铺满视口；overflow:hidden 让整页不滚动，
+       折叠态 TOC（负 margin）也被裁切，滚动全部下沉到 content-scroll。 */
+    height: 100vh;
+    overflow: hidden;
+  }
 
-/* 关键步骤：当 flex 布局根挂在 .scribdown-page 内层的满宽外壳上时（推荐结构，避免把 body 变成 flex 根），
-   body 自身仍是普通块流。此时把 body 也裁掉：整页滚动收敛在 content-scroll，且第三方漏到 body 的
-   绝对定位浮层（如 mermaid 渲染时留下的 .mermaidTooltip）不会撑出多余的整页滚动条。
-   仅在外壳确实成为 toc-host（工具栏已挂载）时生效，不影响「未挂工具栏 / 渲染期」的正常整页滚动。 */
-.scribdown-page:has(> .scribdown-toc-host) {
-  overflow: hidden;
-}
+  /* 关键步骤：当 flex 布局根挂在 .scribdown-page 内层的满宽外壳上时（推荐结构，避免把 body 变成 flex 根），
+     body 自身仍是普通块流。此时把 body 也裁掉：整页滚动收敛在 content-scroll，且第三方漏到 body 的
+     绝对定位浮层（如 mermaid 渲染时留下的 .mermaidTooltip）不会撑出多余的整页滚动条。
+     仅在外壳确实成为 toc-host（工具栏已挂载）时生效，不影响「未挂工具栏 / 渲染期」的正常整页滚动。 */
+  .scribdown-page:has(> .scribdown-toc-host) {
+    overflow: hidden;
+  }
 
-.scribdown-content-area {
-  /* 占满 TOC 之外的剩余宽度；min-width:0 解除 flex item 默认最小尺寸，允许收窄交给内部滚动。 */
-  flex: 1 1 0;
-  min-width: 0;
-  /* 关键步骤：作为内部滚动层与光标高亮等绝对定位浮层的定位上下文（自身不滚动）。 */
-  position: relative;
-}
+  .scribdown-content-area {
+    /* 占满 TOC 之外的剩余宽度；min-width:0 解除 flex item 默认最小尺寸，允许收窄交给内部滚动。 */
+    flex: 1 1 0;
+    min-width: 0;
+    /* 关键步骤：作为内部滚动层与光标高亮等绝对定位浮层的定位上下文（自身不滚动）。 */
+    position: relative;
+  }
 
-.scribdown-content-scroll {
-  /* 关键步骤：脱离 flex 尺寸链，以 absolute + inset:0 精确铺满 content-area，
-     正文超宽（表格 / 代码块）走横向滚动、超高走纵向滚动，都收敛在本层内部。 */
-  position: absolute;
-  inset: 0;
-  overflow: auto;
+  .scribdown-content-scroll {
+    /* 关键步骤：脱离 flex 尺寸链，以 absolute + inset:0 精确铺满 content-area，
+       正文超宽（表格 / 代码块）走横向滚动、超高走纵向滚动，都收敛在本层内部。 */
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+  }
 }
 
 /* 拖拽调宽期间：屏蔽正文文本选中并全局统一光标，避免拖动时误选内容 / 光标闪烁。 */

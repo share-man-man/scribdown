@@ -1,5 +1,10 @@
 import morphdom from "morphdom";
-import { hydrateMarkdown, mountMarkdownToolbar } from "@scribdown/markdown-renderer";
+import "./print-page";
+import {
+  hydrateMarkdown,
+  mountMarkdownToolbar,
+  resolveMarkdownPreviewThemeClass
+} from "@scribdown/markdown-renderer";
 import {
   SCRIBDOWN_CONTENT_SCROLL_CLASS_NAME,
   SOURCE_LINE_ACTIVE_CLASS_NAME,
@@ -154,6 +159,8 @@ export interface VscodePreviewRuntimeBootstrapOptions {
   previewReadyMessageType: string;
   previewScrollChangedMessageType: string;
   previewOpenLinkMessageType: string;
+  previewExportPdfMessageType: string;
+  previewExportPdfFinishedMessageType: string;
   previewSetLocalePreferenceMessageType: string;
   setPreviewLocalePreferenceMessageType: string;
 }
@@ -189,6 +196,7 @@ function findAnchorTargetElement(rawAnchorId: string): HTMLElement | null {
  */
 interface NormalizedRuntimeMessage {
   type: string;
+  renderId?: number;
   baseHref?: string;
   renderedHtml?: string;
   sourceLine?: number;
@@ -307,6 +315,44 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
     vscodeApi.postMessage({
       type: options.previewSetLocalePreferenceMessageType,
       localePreference: preference
+    });
+  };
+
+  /** 当前显示的成功渲染版本；错误占位页没有可导出的正文。 */
+  let displayedRenderId: number | undefined;
+  /** 当前生效的语言偏好，在正文变化后重建菜单时也要保留。 */
+  let localePreference: LocalePreference | undefined = options.localePreference;
+  /** 宿主回执负责结束准备状态，重复点击或重挂载菜单共用同一请求。 */
+  let pendingExport: Promise<void> | undefined;
+  /** 正在等待打印页打开的菜单操作。 */
+  let finishExport: (() => void) | undefined;
+
+  /**
+   * 请求宿主在浏览器打开当前文档的打印页。
+   * @param density 正文的间距百分比。
+   */
+  const requestExport = (density: number): Promise<void> => {
+    pendingExport ??= new Promise<void>((resolve) => {
+      finishExport = resolve;
+      vscodeApi.postMessage({
+        type: options.previewExportPdfMessageType,
+        renderId: displayedRenderId,
+        density,
+        // 在用户点击时取 Webview 中生效的主题，独立浏览器的系统偏好可能与它不同。
+        themeClassName: resolveMarkdownPreviewThemeClass(previewRootElement.ownerDocument)
+      });
+    });
+    return pendingExport;
+  };
+
+  /** 内容或语言变化时用同一组宿主回调更新预览菜单。 */
+  const mountToolbar = (): void => {
+    mountMarkdownToolbar(previewShellElement, {
+      scrollToHeading: scrollHeadingIntoViewSmoothly,
+      onLocaleChange: handleLocaleChange,
+      onExportPdf: displayedRenderId === undefined ? undefined : requestExport,
+      localePreference,
+      hostLocale: options.locale
     });
   };
 
@@ -511,15 +557,9 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
     }
 
     if (normalizedMessage.type === options.renderContentMessageType) {
-      applyRenderedContent(
-        previewRootElement,
-        previewBaseElement,
-        previewShellElement,
-        normalizedMessage,
-        handleLocaleChange,
-        options.localePreference,
-        options.locale
-      );
+      applyRenderedContent(previewRootElement, previewBaseElement, normalizedMessage);
+      displayedRenderId = normalizedMessage.renderId;
+      mountToolbar();
       // 关键步骤：重渲染替换了 DOM，锚点缓存立即失效。
       anchorIndex.invalidate();
       // 旧高亮目标元素已随 DOM 替换失效，置空待下次光标消息重新定位浮层。
@@ -529,13 +569,16 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
 
     if (normalizedMessage.type === options.setPreviewLocalePreferenceMessageType) {
       // 关键步骤：设置面板或工具栏写入的新偏好会回传 Webview，使当前预览无需重新打开。
-      setActiveLocaleFromPreference(normalizedMessage.localePreference, options.locale);
-      mountMarkdownToolbar(previewShellElement, {
-        scrollToHeading: scrollHeadingIntoViewSmoothly,
-        onLocaleChange: handleLocaleChange,
-        localePreference: normalizedMessage.localePreference,
-        hostLocale: options.locale
-      });
+      localePreference = normalizedMessage.localePreference;
+      setActiveLocaleFromPreference(localePreference, options.locale);
+      mountToolbar();
+      return;
+    }
+
+    if (normalizedMessage.type === options.previewExportPdfFinishedMessageType) {
+      finishExport?.();
+      finishExport = undefined;
+      pendingExport = undefined;
       return;
     }
 
@@ -679,6 +722,7 @@ function normalizeRuntimeMessage(message: unknown): NormalizedRuntimeMessage | u
 
   return {
     type: messageTypeField,
+    renderId: typeof messageRecord.renderId === "number" ? messageRecord.renderId : undefined,
     baseHref: typeof baseHrefField === "string" ? baseHrefField : undefined,
     renderedHtml: typeof renderedHtmlField === "string" ? renderedHtmlField : undefined,
     sourceLine: typeof sourceLineField === "number" ? sourceLineField : undefined,
@@ -691,20 +735,12 @@ function normalizeRuntimeMessage(message: unknown): NormalizedRuntimeMessage | u
  * 应用主进程下发的渲染结果并执行 hydration。
  * @param previewRootElement 预览根节点。
  * @param previewBaseElement base 标签节点。
- * @param previewShellElement 满宽外壳节点，作为浮动工具栏与目录侧栏的挂载点。
  * @param message 标准化渲染消息。
- * @param onLocaleChange 用户切换语言后通知宿主的回调。
- * @param localePreference 当前保存的语言偏好。
- * @param hostLocale 宿主原始系统语言标签。
  */
 function applyRenderedContent(
   previewRootElement: HTMLElement,
   previewBaseElement: HTMLBaseElement,
-  previewShellElement: HTMLElement,
-  message: NormalizedRuntimeMessage,
-  onLocaleChange: (preference: LocalePreference) => void,
-  localePreference: LocalePreference,
-  hostLocale: string
+  message: NormalizedRuntimeMessage
 ): void {
   // 下一次生效的 base href。
   const nextBaseHref = message.baseHref ?? "";
@@ -728,16 +764,6 @@ function applyRenderedContent(
   // 重新 hydrate 由 updateMarkdownImageState 依据真实加载结果纠正；
   // 代码块 hydrate 带幂等守卫，已包裹的块会被跳过。
   hydratePreviewRoot(previewRootElement);
-
-  // 关键步骤：内容落到 live DOM 后，把浮动工具栏（含按当前标题构建的目录）挂到满宽外壳上。
-  // mountMarkdownToolbar 幂等：会先清理旧实例，再依据最新标题重建目录侧栏。
-  // 注入宿主自己的平滑滚动实现，使侧栏目录跳转与行内 [TOC] 一致平滑。
-  mountMarkdownToolbar(previewShellElement, {
-    scrollToHeading: scrollHeadingIntoViewSmoothly,
-    onLocaleChange,
-    localePreference,
-    hostLocale
-  });
 }
 
 /**

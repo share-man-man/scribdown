@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { renderMarkdown } from "@scribdown/markdown-renderer";
+import { normalizeContentDensity, renderMarkdown } from "@scribdown/markdown-renderer";
 import {
   MARKDOWN_FILE_EXTNAME,
   MARKDOWN_LANGUAGE_ID,
@@ -8,6 +8,8 @@ import {
   SCRIBDOWN_APP_CLASS_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
   SCRIBDOWN_PAGE_CLASS_NAME,
+  SCRIBDOWN_THEME_DARK_CLASS_NAME,
+  SCRIBDOWN_THEME_LIGHT_CLASS_NAME,
   SOURCE_LINE_ACTIVE_CLASS_NAME,
   SOURCE_LINE_OFFSCREEN_HINT_BOTTOM_CLASS_NAME,
   SOURCE_LINE_OFFSCREEN_HINT_CLASS_NAME,
@@ -19,6 +21,20 @@ import {
   t
 } from "@scribdown/shared";
 import type { LocaleType } from "@scribdown/shared";
+import {
+  WEBVIEW_UI_RUNTIME_FILE_NAME,
+  WEBVIEW_UI_STYLE_FILE_NAME,
+  escapeHtmlText,
+  resolveDocumentDisplayName,
+  resolvePreviewLink,
+  resolvePreviewUiDirectoryUri
+} from "./preview-assets";
+import {
+  disposeMarkdownPrintPreviews,
+  openMarkdownPrintPreview,
+  type MarkdownPrintSnapshot,
+  type MarkdownPrintThemeClassName
+} from "./print-preview";
 
 /** VS Code Webview 预览面板的标题文本，用于 data-preview-title 标识。 */
 const PREVIEW_TITLE = "VS Code Preview";
@@ -46,21 +62,6 @@ const PREVIEW_BASE_ELEMENT_ID = "scribdown-preview-base";
 const PREVIEW_SHELL_ELEMENT_ID = "scribdown-preview-shell";
 
 /**
- * Webview UI 资源目录名。
- */
-const WEBVIEW_UI_DIRECTORY_NAME = "webview-ui";
-
-/**
- * Webview UI 样式文件名。
- */
-const WEBVIEW_UI_STYLE_FILE_NAME = "styles.css";
-
-/**
- * Webview UI 运行时脚本文件名。
- */
-const WEBVIEW_UI_RUNTIME_FILE_NAME = "preview-runtime.global.js";
-
-/**
  * Webview 全局运行时变量名。
  */
 const WEBVIEW_RUNTIME_GLOBAL_NAME = "ScribdownPreviewRuntime";
@@ -79,6 +80,12 @@ const PREVIEW_SCROLL_CHANGED_MESSAGE_TYPE = "preview-scroll-changed";
  * Webview -> Extension 消息类型：请求打开预览内点击的链接。
  */
 const PREVIEW_OPEN_LINK_MESSAGE_TYPE = "preview-open-link";
+
+/** Webview 请求打印当前显示的文档版本。 */
+const PREVIEW_EXPORT_PDF_MESSAGE_TYPE = "preview-export-pdf";
+
+/** 宿主已处理导出请求，允许菜单再次发起导出。 */
+const PREVIEW_EXPORT_PDF_FINISHED_MESSAGE_TYPE = "preview-export-pdf-finished";
 
 /**
  * Webview -> Extension 消息类型：用户在工具栏中选择界面语言。
@@ -159,6 +166,9 @@ const EDITOR_SCROLL_SYNC_THROTTLE_MS = 16;
  */
 interface PreviewMessagePayload {
   type: string;
+  renderId?: number;
+  density?: number;
+  themeClassName?: MarkdownPrintThemeClassName;
   sourceLine?: number;
   href?: string;
   localePreference?: LocalePreference;
@@ -182,6 +192,12 @@ class ScribdownPreviewController implements vscode.Disposable {
    * 当前绑定文档 URI 字符串。
    */
   private previewDocumentUriText: string | undefined;
+
+  /** 最新渲染请求的序号，丢弃切换文档或连续编辑时迟到的渲染结果。 */
+  private renderId = 0;
+
+  /** 已下发到面板的原文与 URI，在下一次渲染完成前仍可原样导出。 */
+  private displayedRender: (MarkdownPrintSnapshot & { readonly id: number }) | undefined;
 
   /**
    * 控制器内部订阅集合。
@@ -401,14 +417,48 @@ class ScribdownPreviewController implements vscode.Disposable {
       this.clearScrollSync();
       this.panel = undefined;
       this.previewDocumentUriText = undefined;
+      this.renderId++;
+      this.displayedRender = undefined;
     });
 
+    /** 同一面板正在准备打印页，菜单重挂载也不重复打开浏览器。 */
+    let exporting = false;
     // Webview 消息监听。
-    const messageDisposable = panel.webview.onDidReceiveMessage((message: unknown) => {
+    const messageDisposable = panel.webview.onDidReceiveMessage(async (message: unknown) => {
       // 规范化后的消息。
       const normalizedMessage = normalizeWebviewMessage(message);
 
       if (!normalizedMessage) {
+        return;
+      }
+
+      if (normalizedMessage.type === PREVIEW_EXPORT_PDF_MESSAGE_TYPE) {
+        if (this.panel !== panel || exporting) return;
+        exporting = true;
+        try {
+          // 只允许打印由本面板宿主下发、且点击时仍在显示的渲染版本。
+          /** 始终使用已下发的快照，后续编辑不会改写它。 */
+          const displayed = this.displayedRender;
+          if (displayed && normalizedMessage.renderId === displayed.id) {
+            await openMarkdownPrintPreview(
+              displayed,
+              this.extensionUri,
+              normalizedMessage.density,
+              normalizedMessage.themeClassName
+            );
+          } else {
+            void vscode.window.showErrorMessage(t("vscode.exportPdfFailed"));
+          }
+        } catch (error) {
+          /** 浏览器拒绝打开或打印页准备失败的原因。 */
+          const reason = error instanceof Error ? error.message : String(error);
+          void vscode.window.showErrorMessage(`${t("vscode.exportPdfFailed")} ${reason}`);
+        } finally {
+          exporting = false;
+          if (this.panel === panel) {
+            await panel.webview.postMessage({ type: PREVIEW_EXPORT_PDF_FINISHED_MESSAGE_TYPE });
+          }
+        }
         return;
       }
 
@@ -473,18 +523,23 @@ class ScribdownPreviewController implements vscode.Disposable {
       return;
     }
 
+    /** 每次重新渲染都取得新的序号；仅最后一次请求可向当前面板发布正文。 */
+    const id = ++this.renderId;
     try {
-      // Markdown 原始文本。
-      const markdownSource = document.getText();
+      /** 保留本轮渲染的原文与位置，导出时也使用这份快照。 */
+      const render = { id, source: document.getText(), uri: document.uri };
       // 统一使用共享渲染核心执行 Markdown -> HTML。
-      const renderedHtml = await renderMarkdown(markdownSource);
+      const renderedHtml = await renderMarkdown(render.source);
+      if (this.renderId !== id) return;
       // 当前文档目录在 Webview 中的 base URI。
       const baseUri = this.panel.webview.asWebviewUri(vscode.Uri.joinPath(document.uri, ".."));
 
       this.panel.title = createPreviewPanelTitle(document);
 
+      this.displayedRender = render;
       await this.panel.webview.postMessage({
         type: RENDER_CONTENT_MESSAGE_TYPE,
+        renderId: render.id,
         renderedHtml,
         baseHref: ensureTrailingSlash(baseUri.toString())
       });
@@ -508,6 +563,8 @@ class ScribdownPreviewController implements vscode.Disposable {
         this.pendingAnchor = undefined;
       }
     } catch (error) {
+      if (this.renderId !== id) return;
+      this.displayedRender = undefined;
       // 渲染错误文本。
       const errorMessage = error instanceof Error ? error.message : String(error);
       // 转义后的安全错误文本。
@@ -529,7 +586,11 @@ class ScribdownPreviewController implements vscode.Disposable {
   private async saveLocalePreference(preference: LocalePreference): Promise<void> {
     await vscode.workspace
       .getConfiguration(VSCODE_CONFIGURATION_SECTION)
-      .update(VSCODE_LOCALE_PREFERENCE_CONFIGURATION_KEY, preference, vscode.ConfigurationTarget.Global);
+      .update(
+        VSCODE_LOCALE_PREFERENCE_CONFIGURATION_KEY,
+        preference,
+        vscode.ConfigurationTarget.Global
+      );
     this.syncLocalePreference();
   }
 
@@ -705,43 +766,17 @@ class ScribdownPreviewController implements vscode.Disposable {
       return;
     }
 
-    // 拆分路径与锚点片段（如 "docs/guide.md#usage" -> ["docs/guide.md", "usage"]）；
-    // 锚点片段在目标文件渲染完成后用于滚动定位。
-    const [rawPathPart = "", ...anchorParts] = href.split("#");
-    // 锚点片段原文（可能被百分号编码，如中文标题锚点）。
-    const rawAnchorPart = anchorParts.join("#");
-    // 解码后的锚点 id；解码失败按原文处理。
-    let anchorId = rawAnchorPart;
-    try {
-      anchorId = decodeURIComponent(rawAnchorPart);
-    } catch {
-      // 保持原文。
-    }
-
-    if (!rawPathPart) {
-      return;
-    }
-
-    // 解码百分号转义后的路径文本（兼容空格与中文文件名）。
-    let decodedPath = rawPathPart;
-    try {
-      decodedPath = decodeURIComponent(rawPathPart);
-    } catch {
-      // 解码失败时按原文处理。
-    }
-
-    // 目标文件 URI：以 "/" 开头按工作区根目录解析，否则按当前文档目录解析。
-    const targetUri = resolvePreviewLinkTargetUri(previewDocument.uri, decodedPath);
-
-    if (!targetUri) {
-      return;
-    }
+    /** 与打印页使用同一个目标文件，锚点由预览在正文内定位。 */
+    const target = resolvePreviewLink(previewDocument.uri, href);
+    if (!target) return;
+    /** 已剥离查询串和锚点的文件 URI，以及后续需要的标题 id。 */
+    const { uri: targetUri, anchorId } = target;
 
     // 关键步骤：先确认目标文件存在，避免 vscode.open 对不存在路径弹出晦涩的系统错误。
     try {
       await vscode.workspace.fs.stat(targetUri);
     } catch {
-      vscode.window.showWarningMessage(t("vscode.linkTargetMissing", { path: decodedPath }));
+      vscode.window.showWarningMessage(t("vscode.linkTargetMissing", { path: target.path }));
       return;
     }
 
@@ -866,7 +901,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   });
 
-  context.subscriptions.push(previewController, previewCommand, localeConfigurationDisposable);
+  context.subscriptions.push(previewController, previewCommand, localeConfigurationDisposable, {
+    dispose: disposeMarkdownPrintPreviews
+  });
 }
 
 /**
@@ -967,31 +1004,6 @@ function resolveEditorTopLine(editor: vscode.TextEditor): number {
 }
 
 /**
- * 解析预览链接目标文件 URI。
- * @param documentUri 当前预览文档 URI。
- * @param linkPath 已解码的链接路径（不含锚点片段）。
- * @returns 目标文件 URI；无法解析时返回 undefined。
- */
-function resolvePreviewLinkTargetUri(
-  documentUri: vscode.Uri,
-  linkPath: string
-): vscode.Uri | undefined {
-  if (linkPath.startsWith("/")) {
-    // 以 "/" 开头的路径按当前文档所属工作区根目录解析（与内置 Markdown 预览一致）。
-    const workspaceFolder = vscode.workspace.getWorkspaceFolder(documentUri);
-
-    if (!workspaceFolder) {
-      return undefined;
-    }
-
-    return vscode.Uri.joinPath(workspaceFolder.uri, linkPath);
-  }
-
-  // 相对路径按当前文档所在目录解析（joinPath 会规范化 "./" 与 "../"）。
-  return vscode.Uri.joinPath(documentUri, "..", linkPath);
-}
-
-/**
  * 计算 Webview 可访问资源根目录。
  * @param documentUri 当前文档 URI。
  * @param extensionUri 当前扩展目录 URI。
@@ -1020,7 +1032,7 @@ function resolveLocalResourceRoots(
  */
 function createPreviewPanelTitle(document: vscode.TextDocument): string {
   // 文档展示名。
-  const documentDisplayName = resolveDocumentDisplayName(document);
+  const documentDisplayName = resolveDocumentDisplayName(document.uri);
 
   return `${PROJECT_NAME} Preview · ${documentDisplayName}`;
 }
@@ -1157,6 +1169,8 @@ function createRuntimeBootstrapScript(): string {
     previewReadyMessageType: PREVIEW_READY_MESSAGE_TYPE,
     previewScrollChangedMessageType: PREVIEW_SCROLL_CHANGED_MESSAGE_TYPE,
     previewOpenLinkMessageType: PREVIEW_OPEN_LINK_MESSAGE_TYPE,
+    previewExportPdfMessageType: PREVIEW_EXPORT_PDF_MESSAGE_TYPE,
+    previewExportPdfFinishedMessageType: PREVIEW_EXPORT_PDF_FINISHED_MESSAGE_TYPE,
     previewSetLocalePreferenceMessageType: PREVIEW_SET_LOCALE_PREFERENCE_MESSAGE_TYPE,
     setPreviewLocalePreferenceMessageType: SET_PREVIEW_LOCALE_PREFERENCE_MESSAGE_TYPE
   };
@@ -1175,15 +1189,6 @@ function createRuntimeBootstrapScript(): string {
 
   runtimeModule.bootstrapVscodePreviewRuntime(${runtimeBootstrapOptionsText});
 })();`;
-}
-
-/**
- * 解析 Webview UI 目录 URI。
- * @param extensionUri 当前扩展目录 URI。
- * @returns Webview UI 目录 URI。
- */
-function resolvePreviewUiDirectoryUri(extensionUri: vscode.Uri): vscode.Uri {
-  return vscode.Uri.joinPath(extensionUri, "dist", WEBVIEW_UI_DIRECTORY_NAME);
 }
 
 /**
@@ -1271,9 +1276,23 @@ function normalizeWebviewMessage(message: unknown): PreviewMessagePayload | unde
   const hrefField = messageRecord.href;
   // 消息语言偏好字段。
   const localePreferenceField = messageRecord.localePreference;
+  /** 只接受共享滑块允许的值，其他输入交由打印页采用标准排版。 */
+  const density = messageRecord.density;
+  /** 仅将预览支持的主题类名写入独立打印页。 */
+  const themeClassName = messageRecord.themeClassName;
 
   return {
     type: typeField,
+    renderId: typeof messageRecord.renderId === "number" ? messageRecord.renderId : undefined,
+    density:
+      typeof density === "number" && normalizeContentDensity(density) === density
+        ? density
+        : undefined,
+    themeClassName:
+      themeClassName === SCRIBDOWN_THEME_DARK_CLASS_NAME ||
+      themeClassName === SCRIBDOWN_THEME_LIGHT_CLASS_NAME
+        ? themeClassName
+        : undefined,
     sourceLine: typeof sourceLineField === "number" ? sourceLineField : undefined,
     href: typeof hrefField === "string" ? hrefField : undefined,
     localePreference: isLocalePreference(localePreferenceField) ? localePreferenceField : undefined
@@ -1287,27 +1306,4 @@ function normalizeWebviewMessage(message: unknown): PreviewMessagePayload | unde
  */
 function ensureTrailingSlash(value: string): string {
   return value.endsWith("/") ? value : `${value}/`;
-}
-
-/**
- * 转义 HTML 文本。
- * @param unsafeText 原始文本。
- * @returns 安全文本。
- */
-function escapeHtmlText(unsafeText: string): string {
-  return unsafeText.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
-/**
- * 解析文档展示名。
- * @param document 当前文档。
- * @returns 展示文件名。
- */
-function resolveDocumentDisplayName(document: vscode.TextDocument): string {
-  // 文档路径分段。
-  const pathSegments = document.uri.path.split("/");
-  // 尾段文件名。
-  const tailSegment = pathSegments[pathSegments.length - 1];
-
-  return tailSegment || "Untitled";
 }

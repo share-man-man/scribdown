@@ -652,6 +652,17 @@ function completeMarkdownMermaidRender(state: MarkdownMermaidRendererState): voi
   const dimensions = readSvgNaturalDimensions(state.canvasElement);
   state.naturalWidth = dimensions.width;
   state.naturalHeight = dimensions.height;
+  // Mermaid 自带的内联宽度上限妨碍手动放大；根 SVG 的缩放统一由组件样式负责。
+  const svg = state.canvasElement.querySelector<SVGSVGElement>(":scope > svg");
+  if (svg) {
+    if (!svg.hasAttribute("viewBox")) {
+      svg.setAttribute("viewBox", `0 0 ${dimensions.width} ${dimensions.height}`);
+    }
+    svg.style.removeProperty("max-width");
+    svg.style.removeProperty("width");
+    svg.style.removeProperty("height");
+    svg.style.removeProperty("max-height");
+  }
   state.modeButtonElement.disabled = false;
   state.sceneButtonElement.disabled = false;
   refreshMarkdownMermaidRendererZoomBounds(state);
@@ -715,12 +726,11 @@ function showMermaidFallback(
   const iconElement = ownerDocument.createElement("span");
   iconElement.classList.add(MERMAID_FALLBACK_ICON_CLASS_NAME, FALLBACK_ICON_CLASS_NAME);
   iconElement.setAttribute("aria-hidden", "true");
-  fallbackElement.append(iconElement);
 
-  // 错误摘要文字。
+  // 图标和错误摘要组成同一段，长错误详情与源码可独立分页。
   const textElement = ownerDocument.createElement("p");
   textElement.className = MERMAID_FALLBACK_TEXT_CLASS_NAME;
-  textElement.textContent = t("mermaid.renderFailed");
+  textElement.append(iconElement, t("mermaid.renderFailed"));
   fallbackElement.append(textElement);
 
   // mermaid 错误对象常带可读 message，附在源码块前给排查使用。
@@ -1342,25 +1352,9 @@ function updateMarkdownMermaidRendererCanvasSize(
   const fitScale = getMarkdownMermaidRendererFitScale(rendererState);
   // SVG 固有宽度。
   const naturalWidth = Math.max(rendererState.naturalWidth, 1);
-  // SVG 固有高度。
-  const naturalHeight = Math.max(rendererState.naturalHeight, 1);
-  // 当前显示宽度。
+  // 画布宽度表达当前缩放，内部 SVG 按自身 viewBox 等比排版。
   const displayWidth = Math.max(1, naturalWidth * fitScale * rendererState.zoomValue);
-  // 当前显示高度。
-  const displayHeight = Math.max(1, naturalHeight * fitScale * rendererState.zoomValue);
   rendererState.canvasElement.style.width = `${displayWidth}px`;
-  rendererState.canvasElement.style.height = `${displayHeight}px`;
-
-  // 内部 SVG 改由 canvas 尺寸统一控制。
-  const svgElement = rendererState.canvasElement.querySelector<SVGSVGElement>("svg");
-  if (svgElement) {
-    svgElement.removeAttribute("width");
-    svgElement.removeAttribute("height");
-    svgElement.style.width = "100%";
-    svgElement.style.height = "100%";
-    svgElement.style.maxWidth = "none";
-    svgElement.style.maxHeight = "none";
-  }
 }
 
 /**
