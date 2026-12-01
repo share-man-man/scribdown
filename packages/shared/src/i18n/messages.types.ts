@@ -34,6 +34,12 @@ export interface Messages {
   "toolbar.densityRelaxed": string;
   /** 「更多」菜单内「回到顶部」项。 */
   "toolbar.backTop": string;
+  /** 将当前 Markdown 文档导出为 PDF 的菜单项。 */
+  "toolbar.exportPdf": string;
+  /** 宿主等待文档资源并准备导出时显示的工具栏状态。 */
+  "toolbar.exportPdfPreparing": string;
+  /** 资源尚未全部就绪时，确认是否按当前内容导出。 */
+  "toolbar.exportPdfIncomplete": string;
   /** 「更多」菜单内「语言」切换触发行。 */
   "toolbar.language": string;
   /** 语言切换列表中的跟随系统选项。 */
@@ -98,6 +104,8 @@ export interface Messages {
   // ─── 表格交互（syntax/tables.ts）───
   /** 表格复制按钮 aria-label。 */
   "table.copy": string;
+  /** 宽表分组的原始列范围，各组额外重复第一列。 */
+  "table.printColumns": string;
 
   // ─── 数学公式（syntax/math.ts）───
   /** 块级公式复制按钮 aria-label。 */
@@ -208,6 +216,8 @@ export interface Messages {
   "vscode.noMarkdownWarning": string;
   /** 无法打开链接的警告（插值：{href} 链接地址）。 */
   "vscode.openLinkFailed": string;
+  /** VS Code 未能在浏览器中打开当前预览的打印页。 */
+  "vscode.exportPdfFailed": string;
   /** 链接目标不存在的警告（插值：{path} 目标路径）。 */
   "vscode.linkTargetMissing": string;
   /** 预览渲染失败标题。 */

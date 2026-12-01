@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import {
   SCRIBDOWN_CONTENT_SCROLL_CLASS_NAME,
-  SCRIBDOWN_MARKDOWN_CLASS_NAME
+  SCRIBDOWN_MARKDOWN_CLASS_NAME,
+  t
 } from "@scribdown/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { renderMarkdownToDocument } from "./render-markdown";
 
@@ -11,6 +12,29 @@ import { renderMarkdownToDocument } from "./render-markdown";
 const SOURCE_URL = "file:///tmp/doc.md";
 
 describe("renderMarkdownToDocument 增量更新", () => {
+  it.each(["https://example.org/notes/", "file:///tmp/notes/"])(
+    "按源文档地址 %s 解析清洗后的链接、视频源和封面",
+    async (directory) => {
+      /** 正文包含相对媒体、文内锚点和用户直接写入的本地文件链接。 */
+      const markdown = [
+        '<video poster="./cover.png"><source src="media/demo.mp4"></video>',
+        "",
+        "[附件](./report.pdf) [本节](#section) [本地文件](file:///private/example.txt)"
+      ].join("\n");
+      await renderMarkdownToDocument(markdown, "doc.md", directory + "doc.md");
+
+      /** 只检查正文中的链接，忽略工具栏附加的导航链接。 */
+      const article = document.querySelector("article")!;
+      expect(article.querySelector("video")?.getAttribute("poster")).toBe(directory + "cover.png");
+      expect(article.querySelector("source")?.getAttribute("src")).toBe(
+        directory + "media/demo.mp4"
+      );
+      expect(
+        Array.from(article.querySelectorAll("a"), (link) => link.getAttribute("href"))
+      ).toEqual([directory + "report.pdf", "#section", null]);
+    }
+  );
+
   it("内容更新时原地合并正文，不销毁滚动容器与 body 上的既有节点", async () => {
     await renderMarkdownToDocument("# 标题\n\n第一段。\n", "doc.md", SOURCE_URL);
 
@@ -54,5 +78,35 @@ describe("renderMarkdownToDocument 增量更新", () => {
 
     expect(stylesheetAfter).toBe(stylesheetBefore);
     expect(document.title).toBe("b.md");
+  });
+
+  it("导出等待图片期间先保留旧正文，打印一次后再应用轮询更新", async () => {
+    await renderMarkdownToDocument("# 打印版本\n\n![插图](./pending.png)", "doc.md", SOURCE_URL);
+    /** 实际工具栏中的导出按钮。 */
+    const exportButton = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')
+    ).find((button) => button.textContent === t("toolbar.exportPdf"));
+    /** 在本轮导出中保持 pending 的图片，稍后模拟加载失败并触发占位。 */
+    const image = document.querySelector("article img")!;
+    /** 记录系统对话框收到的文档版本。 */
+    const print = vi.spyOn(window, "print").mockImplementation(() => {
+      expect(document.querySelector("article h1")?.textContent).toBe("打印版本");
+    });
+    try {
+      expect(exportButton).toBeDefined();
+      exportButton!.click();
+      exportButton!.click();
+      /** 模拟磁盘轮询在图片尚未就绪时传入下一版文档。 */
+      const refresh = renderMarkdownToDocument("# 更新版本", "doc.md", SOURCE_URL);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(print).not.toHaveBeenCalled();
+      expect(document.querySelector("article img")).toBe(image);
+      image.dispatchEvent(new Event("error"));
+      await refresh;
+      expect(print).toHaveBeenCalledTimes(1);
+      expect(document.querySelector("article h1")?.textContent).toBe("更新版本");
+    } finally {
+      print.mockRestore();
+    }
   });
 });

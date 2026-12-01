@@ -1,9 +1,11 @@
 import {
   hydrateMarkdown,
   mountMarkdownToolbar,
-  renderMarkdown
+  renderMarkdown,
+  withPreparedMarkdownForPrint
 } from "@scribdown/markdown-renderer";
 import {
+  MARKDOWN_URL_ATTRIBUTES,
   SCRIBDOWN_APP_CLASS_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
   SCRIBDOWN_PAGE_CLASS_NAME
@@ -20,6 +22,9 @@ import rendererStylesheetPath from "./markdown-renderer.css?url";
  * 渲染正文样式 link 的 DOM id，方便未来扩展时定位或替换。
  */
 const RENDERER_STYLESHEET_ID = "scribdown-renderer-stylesheet";
+
+/** 当前导出任务；本地文件轮询仍可拉取内容，待打印结束后再更新正在阅读的正文。 */
+let pendingExport: Promise<void> | undefined;
 
 /**
  * 将 Vite 产出的资源路径转换为扩展内可访问的绝对 URL。
@@ -67,20 +72,15 @@ export function shouldRewriteRelativeUrl(rawUrl: string): boolean {
 }
 
 /**
- * 基于源 Markdown URL 把渲染结果中的相对 href/src 改写为绝对 URL。
+ * 基于源 Markdown URL 把正文中的相对链接和媒体地址改写为绝对 URL。
  * @param rootElement 需要处理的渲染根节点。
  * @param sourceUrl 原始 Markdown 文件 URL。
  */
 export function rewriteRelativeUrls(rootElement: Element, sourceUrl: string): void {
   /** 用于解析相对 URL 的源文件 URL。 */
   const baseUrl = new URL(sourceUrl);
-  /** 需要处理 href/src 属性的元素集合。 */
-  const urlElements = rootElement.querySelectorAll<HTMLElement>("[href], [src]");
-
-  urlElements.forEach((element) => {
-    /** 当前元素上所有需要检查的 URL 属性名。 */
-    const attributeNames = ["href", "src"] as const;
-    attributeNames.forEach((attributeName) => {
+  for (const attributeName of MARKDOWN_URL_ATTRIBUTES) {
+    rootElement.querySelectorAll(`[${attributeName}]`).forEach((element) => {
       /** 当前属性的原始值。 */
       const rawAttributeValue = element.getAttribute(attributeName);
       if (!rawAttributeValue || !shouldRewriteRelativeUrl(rawAttributeValue)) {
@@ -91,7 +91,7 @@ export function rewriteRelativeUrls(rootElement: Element, sourceUrl: string): vo
       const absoluteUrl = new URL(rawAttributeValue, baseUrl).toString();
       element.setAttribute(attributeName, absoluteUrl);
     });
-  });
+  }
 }
 
 /**
@@ -163,6 +163,9 @@ export async function renderMarkdownToDocument(
   // 关键步骤：将原始 Markdown 渲染为安全 HTML。
   const renderedHtml = await renderMarkdown(rawMarkdown);
 
+  // 打印准备及对话框期间保持同一份 DOM，避免本地文件更新替换刚等完的资源。
+  if (pendingExport) await pendingExport;
+
   /** 当前 document 中承载正文的 article 节点（首次调用时创建）。 */
   const articleElement = ensureDocumentShell(title);
 
@@ -172,7 +175,7 @@ export async function renderMarkdownToDocument(
   const incomingArticle = document.createElement("article");
   incomingArticle.className = SCRIBDOWN_MARKDOWN_CLASS_NAME;
   incomingArticle.innerHTML = renderedHtml;
-  // 关键步骤：sanitize 与高亮完成后，再把用户文档里的相对 href/src 解析到原始 Markdown URL。
+  // 关键步骤：清洗后再按源文档解析，保留本地文档合法相对路径生成的 file: 地址。
   rewriteRelativeUrls(incomingArticle, sourceUrl);
   hydrateMarkdown(incomingArticle);
 
@@ -188,6 +191,12 @@ export async function renderMarkdownToDocument(
   // 关键步骤：浏览器宿主下挂载浮动工具栏，并把语言选择保存到扩展全局存储。
   // mountMarkdownToolbar 幂等：会先清理旧实例，再依据最新标题重建目录。
   mountMarkdownToolbar(document.body, {
+    onExportPdf: () => {
+      pendingExport ??= withPreparedMarkdownForPrint(articleElement).finally(() => {
+        pendingExport = undefined;
+      });
+      return pendingExport;
+    },
     onLocaleChange: (preference) => {
       void saveExtensionLocalePreference(preference);
     },

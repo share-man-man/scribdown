@@ -17,6 +17,7 @@ import {
   IMAGE_VIEWER_VIEWPORT_CLASS_NAME,
   IMAGE_VIEWER_ZOOMED_CLASS_NAME,
   IMAGE_VIEWER_ZOOM_VALUE_CLASS_NAME,
+  SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME,
   t
 } from "@scribdown/shared";
 
@@ -297,7 +298,10 @@ function createMarkdownImageViewerState(ownerDocument: Document): MarkdownImageV
   hintElement.className = IMAGE_VIEWER_HINT_CLASS_NAME;
   hintElement.textContent = t("image.hint");
   controlsElement.className = IMAGE_VIEWER_CONTROLS_CLASS_NAME;
-  viewportElement.className = IMAGE_VIEWER_VIEWPORT_CLASS_NAME;
+  viewportElement.classList.add(
+    IMAGE_VIEWER_VIEWPORT_CLASS_NAME,
+    SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME
+  );
   imageElement.className = IMAGE_VIEWER_IMAGE_CLASS_NAME;
   imageElement.decoding = "async";
 

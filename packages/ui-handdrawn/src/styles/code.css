@@ -422,23 +422,19 @@
 .scribdown-markdown .scribdown-code-block__body {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: var(--scribdown-code-line-gutter-width) minmax(0, 1fr);
   min-height: 28px;
-  /* 关键步骤：body 统一处理横/纵双向滚动条，行号列用 sticky 钉左侧，
-     避免长代码块的横向滚动条被纵向内容挤到视窗外。 */
-  max-height: var(--scribdown-code-block-max-height);
   background-color: var(--scribdown-color-surface);
-  overflow: auto;
-  /* 代码块沿用代码墨色，其余滚动条外观由 scrollbar.css 统一提供。 */
-  --scribdown-scrollbar-color: var(--scribdown-code-ink);
-  /* 关键步骤：纵向滚动阴影改用 inset box-shadow + animation-timeline 驱动，
-     由浏览器原生绘制，天然不会画到滚动条凹槽上，无需再硬编码滚动条宽度补偿；
-     横向阴影交给 sticky 的 __gutter 投影承担。
-     animation-range 将淡入压缩到前 80px 滚动距离，避免长代码块下阴影迟迟不饱和。 */
-  animation: scribdown-code-shadow-y linear both;
-  animation-timeline: scroll(self block);
-  animation-range: 0 80px;
+  @media screen {
+    /* 屏幕上的双向滚动区包含固定行号列；前 80px 的纵向滚动逐渐显出顶部阴影。 */
+    display: grid;
+    grid-template-columns: var(--scribdown-code-line-gutter-width) minmax(0, 1fr);
+    max-height: var(--scribdown-code-block-max-height);
+    overflow: auto;
+    --scribdown-scrollbar-color: var(--scribdown-code-ink);
+    animation: scribdown-code-shadow-y linear both;
+    animation-timeline: scroll(self block);
+    animation-range: 0 80px;
+  }
 }
 
 @keyframes scribdown-code-shadow-y {
@@ -462,7 +458,6 @@
   /* 关键步骤：sticky 后必须自带背景，否则横向滚动时代码会从行号下方透出。 */
   background: var(--scribdown-color-surface);
   padding-right: var(--scribdown-code-line-number-gap);
-  color: color-mix(in srgb, var(--scribdown-code-ink) 60%, transparent);
   font-family: var(--scribdown-font-code);
   font-size: 14px;
   font-weight: 500;
@@ -477,6 +472,12 @@
   animation: scribdown-code-shadow-x linear both;
   animation-timeline: scroll(nearest inline);
   animation-range: 0 80px;
+}
+
+/* 固定行号列与可换行代码的行号都使用同一墨色。 */
+.scribdown-markdown .scribdown-code-block__gutter,
+.scribdown-markdown .scribdown-code-block__line::marker {
+  color: color-mix(in srgb, var(--scribdown-code-ink) 60%, transparent);
 }
 
 @keyframes scribdown-code-shadow-x {
@@ -552,7 +553,9 @@
 .scribdown-markdown .scribdown-code-block__body > pre code {
   position: relative;
   display: block;
-  min-width: max-content;
+  @media screen {
+    min-width: max-content;
+  }
   padding: 0;
   border-radius: 0;
   background: none;
@@ -564,13 +567,9 @@
   font-weight: inherit;
 }
 
-/* 行：仅渲染代码正文，行号由独立 gutter 列渲染。 */
+/* 屏幕行号由独立 gutter 列渲染。 */
 .scribdown-markdown .scribdown-code-block__line {
   display: block;
   padding-right: 16px;
   padding-left: 0;
-}
-
-.scribdown-markdown .scribdown-code-block__line::before {
-  content: none;
 }

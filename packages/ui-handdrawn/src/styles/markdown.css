@@ -7,7 +7,9 @@
      margin:auto 在此场景下居中。 */
   box-sizing: border-box;
   width: auto;
-  max-width: var(--scribdown-content-width, 840px);
+  @media screen {
+    max-width: var(--scribdown-content-width, 840px);
+  }
   margin-left: auto;
   margin-right: auto;
   /* 代码块行号分隔线（rough-line-shadow-vertical.svg）的平铺尺寸，花纹周期短于通用边框。 */

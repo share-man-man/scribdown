@@ -3,7 +3,7 @@
    Mermaid 图表视口同时覆盖正文与全屏查看器；工具按钮栏仍保留隐藏滚动条。 */
 :is(
   .scribdown-scrollbar-thin,
-  .scribdown-markdown .scribdown-code-block__body,
+  .scribdown-markdown :is(.scribdown-code-block__body, .scribdown-math__scroll, table),
   :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body
 ) {
   /* 原生回退与 SVG 滑块共用同一底色，代码块可覆盖基础墨色。 */
@@ -14,14 +14,8 @@
   );
   scrollbar-width: thin;
   scrollbar-color: var(--scribdown-scrollbar-fill) transparent;
-}
 
-@supports selector(::-webkit-scrollbar) {
-  :is(
-    .scribdown-scrollbar-thin,
-    .scribdown-markdown .scribdown-code-block__body,
-    :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body
-  ) {
+  @supports selector(::-webkit-scrollbar) {
     /* 显式解除标准属性与 VS Code 宿主继承值对伪元素外观的覆盖。 */
     scrollbar-width: auto;
     scrollbar-color: auto;
@@ -64,11 +58,6 @@
       background-size: 200px 3px;
     }
 
-    &::-webkit-scrollbar-thumb:horizontal {
-      /* 横向沿用同一源图和尺寸，只有平铺方向不同。 */
-      background-size: auto 8px;
-    }
-
     &::-webkit-scrollbar-track:horizontal,
     &::-webkit-scrollbar-thumb:horizontal {
       background-position: left center;
@@ -96,15 +85,9 @@
       background: transparent;
     }
   }
-}
 
-/* 高对比度模式交还系统绘制。 */
-@media (forced-colors: active) {
-  :is(
-    .scribdown-scrollbar-thin,
-    .scribdown-markdown .scribdown-code-block__body,
-    :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body
-  ) {
+  /* 高对比度模式交还系统绘制。 */
+  @media (forced-colors: active) {
     scrollbar-width: auto;
     scrollbar-color: auto;
 

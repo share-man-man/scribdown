@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { getActiveLocale, LocalePreference, LocaleType, setActiveLocale } from "@scribdown/shared";
+import {
+  getActiveLocale,
+  IMAGE_VIEWER_VIEWPORT_CLASS_NAME,
+  LocalePreference,
+  LocaleType,
+  SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME,
+  setActiveLocale
+} from "@scribdown/shared";
 
 import { hydrateMarkdown, mountMarkdownToolbar, renderMarkdown } from "./index";
 
@@ -217,15 +224,27 @@ describe("hydrateMarkdown", () => {
     expect((scrollToHeading.mock.calls[0][0] as HTMLElement).tagName).toBe("H2");
   });
 
-  it("exposes images as keyboard-accessible viewer triggers", async () => {
+  it("opens the image viewer with shared scrollbars from a keyboard-accessible trigger", async () => {
     // 输入 Markdown 覆盖独占段落图片。
     const container = await renderAndHydrate('![湖边雪山](/mountain.jpg "标题")');
 
-    // 图片被标记为可聚焦按钮并带可访问名称（真实打开行为依赖图片加载完成，jsdom 不加载资源）。
-    const imageElement = container.querySelector<HTMLImageElement>("img.scribdown-image");
-    expect(imageElement?.getAttribute("role")).toBe("button");
-    expect(imageElement?.getAttribute("tabindex")).toBe("0");
-    expect(imageElement?.getAttribute("aria-label")).toBe("查看全图：湖边雪山");
+    // 图片被标记为可聚焦按钮并带可访问名称。
+    const imageElement = container.querySelector<HTMLImageElement>("img.scribdown-image")!;
+    expect(imageElement.getAttribute("role")).toBe("button");
+    expect(imageElement.getAttribute("tabindex")).toBe("0");
+    expect(imageElement.getAttribute("aria-label")).toBe("查看全图：湖边雪山");
+
+    // jsdom 不下载图片，模拟成功加载后通过键盘打开真实查看器。
+    Object.defineProperties(imageElement, {
+      complete: { value: true },
+      naturalWidth: { value: 1200 },
+      naturalHeight: { value: 800 }
+    });
+    document.body.append(container);
+    imageElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    /** 放大图片后承接横向和纵向滚动的视口。 */
+    const viewport = document.querySelector(`dialog[open] .${IMAGE_VIEWER_VIEWPORT_CLASS_NAME}`);
+    expect(viewport?.classList.contains(SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME)).toBe(true);
   });
 });
 
@@ -242,12 +261,19 @@ describe("mountMarkdownToolbar", () => {
 
     // 工具栏与目录侧栏挂载到 container 内，正文被收进 content-area > content-scroll。
     expect(container.querySelector(":scope > .scribdown-toolbar")).not.toBeNull();
+    expect(container.querySelector('[role="menu"]')?.textContent).not.toContain("导出 PDF");
     const tocPanel = container.querySelector(":scope > .scribdown-toolbar-toc-panel");
     expect(tocPanel?.querySelectorAll("a.scribdown-toc-link")).toHaveLength(2);
     const contentScroll = container.querySelector(
       ".scribdown-content-area > .scribdown-content-scroll"
     );
     expect(contentScroll?.querySelector("h2")).not.toBeNull();
+    /** 页面宽度和语言各有一个可独立滚动的选择列表。 */
+    const choiceLists = Array.from(container.querySelectorAll('[role="listbox"]'));
+    expect(choiceLists).toHaveLength(2);
+    for (const scrollRegion of [contentScroll, tocPanel, ...choiceLists]) {
+      expect(scrollRegion?.classList.contains(SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME)).toBe(true);
+    }
 
     // 重复挂载不产生第二个工具栏实例，且旧实例的 document 级监听被清理
     //（点外部收起监听随 teardown 移除，不随重挂载次数累积）。
@@ -269,7 +295,17 @@ describe("mountMarkdownToolbar", () => {
 
     /** 语言切换通知回调，用于验证渲染器把持久化职责交给宿主。 */
     const onLocaleChange = vi.fn();
-    mountMarkdownToolbar(container, { scrollToHeading: () => {}, onLocaleChange });
+    /** 模拟用户在打印对话框中完成或取消。 */
+    let finishExport!: () => void;
+    /** 宿主导出任务，切换语言后仍然可用，且在对话框关闭前保持等待。 */
+    const onExportPdf = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finishExport = resolve;
+        })
+    );
+    mountMarkdownToolbar(container, { scrollToHeading: () => {}, onLocaleChange, onExportPdf });
+    expect(container.querySelector('[role="menu"]')?.textContent).toContain("导出 PDF");
 
     /** 「更多」按钮，展开后才能操作语言切换器。 */
     const moreButton = container.querySelector<HTMLButtonElement>(".scribdown-toolbar-btn--more");
@@ -316,5 +352,30 @@ describe("mountMarkdownToolbar", () => {
       ).some((element) => element.textContent?.includes("Language"))
     ).toBe(true);
     expect(container.querySelector("a[role=menuitem]")?.textContent).toContain("About");
+
+    /** 切换到英文后重新挂载的菜单按钮。 */
+    const englishMoreButton = container.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]');
+    englishMoreButton?.click();
+    /** 通过用户可见的英文名称定位重新挂载的导出操作。 */
+    const exportItem = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button[role=menuitem]")
+    ).find((item) => item.textContent === "Export PDF");
+    exportItem?.click();
+    expect(onExportPdf).toHaveBeenCalledTimes(1);
+    expect(englishMoreButton?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(englishMoreButton);
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("Preparing PDF…");
+    expect(exportItem?.disabled).toBe(true);
+    englishMoreButton?.click();
+    exportItem?.click();
+    expect(englishMoreButton?.getAttribute("aria-expanded")).toBe("false");
+    expect(onExportPdf).toHaveBeenCalledTimes(1);
+
+    finishExport();
+    await onExportPdf.mock.results[0].value;
+    expect(exportItem?.disabled).toBe(false);
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("");
+    englishMoreButton?.click();
+    expect(englishMoreButton?.getAttribute("aria-expanded")).toBe("true");
   });
 });

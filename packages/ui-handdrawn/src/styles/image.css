@@ -1,7 +1,8 @@
 /* ImageRenderer：块级图片转换为 figure；边框沿用 blockquote::after 的 frame-edge 方案，
    通过 mask + background-color 让描边色由 token 接管。 */
 .scribdown-markdown .scribdown-image-figure {
-  width: min(100%, 720px);
+  width: fit-content;
+  max-width: min(100%, 720px);
   margin: 0 auto calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
 }
 
@@ -13,7 +14,9 @@
   isolation: isolate;
   display: block;
   box-sizing: border-box;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   padding: 6px;
   overflow: visible;
   background-color: color-mix(
@@ -89,11 +92,21 @@
   }
 }
 
-.scribdown-markdown .scribdown-image {
+.scribdown-markdown .scribdown-image-frame > img {
   display: block;
-  width: 100%;
-  max-width: 100%;
+}
+
+/* 保留图片的自然尺寸和 HTML 指定的宽度，容器较窄时才缩小。 */
+.scribdown-markdown img:not(svg img, .katex img) {
+  max-width: min(100%, 720px);
+}
+
+.scribdown-markdown img:not(svg img, .katex img, [height]),
+.scribdown-markdown img[width]:not(svg img, .katex img) {
   height: auto;
+}
+
+.scribdown-markdown .scribdown-image {
   background: color-mix(in srgb, var(--scribdown-color-surface) 86%, transparent);
   border: 0;
   box-shadow: none;
@@ -130,6 +143,11 @@
 
 .scribdown-markdown .scribdown-image-fallback {
   display: none;
+}
+
+.scribdown-markdown .scribdown-image-figure:has(.scribdown-image-frame--failed),
+.scribdown-markdown .scribdown-image-frame--failed {
+  width: 100%;
 }
 
 .scribdown-markdown .scribdown-image-frame--failed {
@@ -193,9 +211,6 @@
 }
 
 .scribdown-markdown :not(.scribdown-image-frame) > img {
-  max-width: 720px;
-  width: 100%;
-  height: auto;
   background: var(--scribdown-color-surface);
   border-radius: var(--scribdown-radius-md);
 }

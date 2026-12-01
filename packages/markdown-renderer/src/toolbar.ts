@@ -61,6 +61,7 @@ import {
   loadContentDensity,
   saveContentDensity
 } from "./core/content-density";
+import type { MarkdownInteractionOptions } from "./index";
 
 import {
   collectTocHeadingsFromDom,
@@ -249,6 +250,12 @@ const TOOLBAR_BACK_TOP_ICON_SVG =
   '<line x1="4" y1="3.5" x2="14" y2="3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
   "</svg>";
 
+/** 「导出 PDF」菜单项的文档下载图标，与相邻操作共用线宽与画布尺寸。 */
+const TOOLBAR_EXPORT_PDF_ICON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">' +
+  '<path d="M4 2.5h6l4 4v9H4zM10 2.5v4h4M9 8v5m-2-2 2 2 2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  "</svg>";
+
 /**
  * 「切换页面宽度」菜单项的内嵌 SVG 字符串。
  */
@@ -297,18 +304,21 @@ const pageToolbarTeardowns = new WeakMap<Element, () => void>();
  * @param ownerDocument 目标 document。
  * @param container 工具栏与目录抽屉的物理挂载点，同时作为目录采集作用域。
  * @param scrollToHeading 目录跳转到目标标题的滚动实现（由宿主注入）。
- * @param onLocaleChange 用户切换语言偏好后的宿主通知回调。
- * @param localePreference 当前保存的语言偏好。
- * @param hostLocale 宿主原始系统语言标签。
+ * @param options 宿主语言设置与可用的工具栏操作。
  */
 function mountPageToolbar(
   ownerDocument: Document,
   container: Element,
   scrollToHeading: (targetElement: HTMLElement) => void,
-  onLocaleChange?: (preference: LocalePreference) => void,
-  localePreference: LocalePreference = LocalePreference.System,
-  hostLocale?: string | null
+  options: MarkdownInteractionOptions
 ): void {
+  /** 当前语言配置和宿主提供的操作，语言切换后继续复用。 */
+  const {
+    onLocaleChange,
+    localePreference = LocalePreference.System,
+    hostLocale,
+    onExportPdf
+  } = options;
   // 关键步骤：重挂载前先执行上一轮实例的清理，断开 document / window 监听，避免重复绑定。
   pageToolbarTeardowns.get(container)?.();
   pageToolbarTeardowns.delete(container);
@@ -611,7 +621,10 @@ function mountPageToolbar(
 
   /** 宽度档位列表（垂直 listbox，默认折叠，is-open 时展开）。 */
   const widthChoices = ownerDocument.createElement("div");
-  widthChoices.className = SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME;
+  widthChoices.classList.add(
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME,
+    SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME
+  );
   widthChoices.setAttribute("role", "listbox");
 
   /** 已渲染的宽度子项 DOM 列表，用于切换 aria-selected。 */
@@ -760,7 +773,10 @@ function mountPageToolbar(
 
   /** 语言选项列表（vertical listbox，默认折叠）。 */
   const languageChoices = ownerDocument.createElement("div");
-  languageChoices.className = SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME;
+  languageChoices.classList.add(
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME,
+    SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME
+  );
   languageChoices.setAttribute("role", "listbox");
 
   LOCALE_PREFERENCE_OPTIONS.forEach((option) => {
@@ -785,14 +801,10 @@ function mountPageToolbar(
       // 关键步骤：先按统一优先级立即切换运行时文案，再通知宿主异步持久化全局偏好。
       setActiveLocaleFromPreference(option.preference, hostLocale);
       onLocaleChange?.(option.preference);
-      mountPageToolbar(
-        ownerDocument,
-        container,
-        scrollToHeading,
-        onLocaleChange,
-        option.preference,
-        hostLocale
-      );
+      mountPageToolbar(ownerDocument, container, scrollToHeading, {
+        ...options,
+        localePreference: option.preference
+      });
     });
     languageChoices.appendChild(subItem);
   });
@@ -849,8 +861,37 @@ function mountPageToolbar(
     closeMoreMenu();
   });
 
-  // 关键步骤：菜单项按可见顺序追加 —— 回到顶部 → 排版（页面宽度、紧凑程度）→ 语言 → 关于。
+  // 文档操作放在排版与语言设置之前，导出入口由宿主能力决定。
   menu.appendChild(backTopItem);
+  if (onExportPdf) {
+    /** 常驻于菜单外的状态区，使菜单关闭后等待反馈仍可见，也可由读屏工具播报。 */
+    const exportStatus = ownerDocument.createElement("span");
+    exportStatus.setAttribute("role", "status");
+    exportStatus.className = SCRIBDOWN_TOOLBAR_CURRENT_TEXT_CLASS_NAME;
+    toolbar.appendChild(exportStatus);
+    /** 使用原生按钮，使键盘与指针均可启动宿主导出流程。 */
+    const exportPdfItem = ownerDocument.createElement("button");
+    exportPdfItem.type = "button";
+    exportPdfItem.className = SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME;
+    exportPdfItem.setAttribute("role", "menuitem");
+    exportPdfItem.innerHTML = `${TOOLBAR_EXPORT_PDF_ICON_SVG}<span>${t("toolbar.exportPdf")}</span>`;
+    exportPdfItem.addEventListener("click", async () => {
+      closeMoreMenu();
+      moreBtn.focus({ preventScroll: true });
+      // 导出期间保留焦点在「更多」按钮，状态区在打印样式下随整个工具栏隐藏。
+      exportPdfItem.disabled = true;
+      moreBtn.setAttribute("aria-disabled", "true");
+      exportStatus.textContent = t("toolbar.exportPdfPreparing");
+      try {
+        await onExportPdf(densitySlider.valueAsNumber);
+      } finally {
+        exportStatus.textContent = "";
+        moreBtn.removeAttribute("aria-disabled");
+        exportPdfItem.disabled = false;
+      }
+    });
+    menu.appendChild(exportPdfItem);
+  }
   menu.appendChild(layoutGroup);
   menu.appendChild(languageGroup);
   menu.appendChild(aboutItem);
@@ -868,6 +909,7 @@ function mountPageToolbar(
 
   moreBtn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (moreBtn.getAttribute("aria-disabled") === "true") return;
     const opened = menu.classList.toggle("is-open");
     moreBtn.setAttribute("aria-expanded", String(opened));
   });

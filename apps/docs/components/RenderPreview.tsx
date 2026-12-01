@@ -50,11 +50,11 @@ export default function RenderPreview(): React.ReactElement {
 
       try {
         // 关键步骤：动态 import 让渲染器（含 mermaid / shiki）单独分包，只在本页加载。
-        const [{ hydrateMarkdown, mountMarkdownToolbar, renderMarkdown }, { setActiveLocaleFromHost }] =
-          await Promise.all([
-            import("@scribdown/markdown-renderer"),
-            import("@scribdown/shared")
-          ]);
+        /** 延迟加载的渲染器和界面语言函数，仅在预览页使用。 */
+        const [renderer, { setActiveLocaleFromHost }] = await Promise.all([
+          import("@scribdown/markdown-renderer"),
+          import("@scribdown/shared")
+        ]);
 
         // 关键步骤：fixture 从站点静态资源读取而非打进 bundle，
         // 这样直接编辑 public 下的 Markdown 就能刷新看到效果。
@@ -76,12 +76,15 @@ export default function RenderPreview(): React.ReactElement {
         // 关键步骤：与浏览器插件一致，预览语言跟随宿主 navigator.language。
         setActiveLocaleFromHost(navigator.language);
 
-        outputElement.innerHTML = await renderMarkdown(markdownSource);
+        outputElement.innerHTML = await renderer.renderMarkdown(markdownSource);
         if (!isActive) {
           return;
         }
-        hydrateMarkdown(outputElement);
-        mountMarkdownToolbar(shellElement, { hostLocale: navigator.language });
+        renderer.hydrateMarkdown(outputElement);
+        renderer.mountMarkdownToolbar(shellElement, {
+          hostLocale: navigator.language,
+          onExportPdf: () => renderer.withPreparedMarkdownForPrint(outputElement)
+        });
         setStatus("ready");
       } catch (error) {
         if (isActive) {
