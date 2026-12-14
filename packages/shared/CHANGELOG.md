@@ -1,5 +1,11 @@
 # @scribdown/shared
 
+## 0.9.1
+
+### Patch Changes
+
+- eb4e434: 修复正文内联宽幅横向 Mermaid 图表出现大块上下留白的问题，容器高度现按图表适配宽度后的实际高度自适应收缩。
+
 ## 0.9.0
 
 ### Minor Changes
