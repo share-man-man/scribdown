@@ -7,6 +7,7 @@ import {
   FALLBACK_ICON_CLASS_NAME,
   MARKDOWN_SOURCE_DATA_ATTRIBUTE,
   MERMAID_BODY_CLASS_NAME,
+  MERMAID_BODY_HEIGHT_CSS_VAR,
   MERMAID_CANVAS_CLASS_NAME,
   MERMAID_CHROME_CLASS_NAME,
   MERMAID_CONTROL_BUTTON_CLASS_NAME,
@@ -22,6 +23,7 @@ import {
   MERMAID_FIGURE_LOADED_CLASS_NAME,
   MERMAID_FIGURE_LOADING_CLASS_NAME,
   MERMAID_LABEL_CLASS_NAME,
+  MERMAID_VIEWER_CANVAS_CLASS_NAME,
   MERMAID_ZOOM_GROUP_CLASS_NAME,
   MERMAID_ZOOM_VALUE_CLASS_NAME,
   SOURCE_LINE_DATA_ATTRIBUTE,
@@ -61,6 +63,7 @@ import {
 
 import {
   clampMarkdownMermaidZoom,
+  getMarkdownMermaidInlineBodyHeight,
   getMarkdownMermaidZoomBounds,
   readMarkdownMermaidTextHeights,
   MERMAID_FIT_VIEW_ZOOM,
@@ -687,6 +690,10 @@ function showMermaidFallback(
   const ownerDocument = figureElement.ownerDocument;
   figureElement.classList.remove(MERMAID_FIGURE_LOADING_CLASS_NAME);
   figureElement.classList.add(MERMAID_FIGURE_FAILED_CLASS_NAME);
+  // 失败态不保留运行时内联高度，交给失败样式按内容自然撑开。
+  figureElement
+    .querySelector<HTMLElement>(`.${MERMAID_BODY_CLASS_NAME}`)
+    ?.style.removeProperty(MERMAID_BODY_HEIGHT_CSS_VAR);
 
   // 失败态：移除选择 / 拖拽模式按钮，未生成画布时模式切换没有意义。
   const modeButtonElement = queryMarkdownMermaidActionButton(
@@ -1219,9 +1226,67 @@ function updateMarkdownMermaidRendererZoom(
 function refreshMarkdownMermaidRendererZoomBounds(
   rendererState: MarkdownMermaidRendererState
 ): void {
+  // 关键步骤：先按图表适配宽度后的实际高度收敛正文容器高度，避免超宽矮图上下留白过大。
+  syncMarkdownMermaidInlineBodyHeight(rendererState);
   // 关键步骤：边界仅在首次渲染或外层尺寸变化时更新，避免滚轮缩放导致上限漂移。
   updateMarkdownMermaidRendererCanvasSize(rendererState);
   rendererState.zoomBounds = readMarkdownMermaidRendererZoomBounds(rendererState);
+}
+
+/**
+ * 为正文内联 Mermaid 容器计算自适应高度，避免超宽矮扁图被固定高度撑出大片上下留白。
+ * 仅依赖图表固有尺寸、容器宽度与 CSS 声明的 min/max-height，不依赖 zoomValue，
+ * 因此缩放时高度保持稳定且不会与 ResizeObserver 产生反馈循环。
+ * @param rendererState 当前图表状态。
+ */
+function syncMarkdownMermaidInlineBodyHeight(rendererState: MarkdownMermaidRendererState): void {
+  if (rendererState.canvasElement.classList.contains(MERMAID_VIEWER_CANVAS_CLASS_NAME)) {
+    return;
+  }
+  /** 当前容器的计算样式。 */
+  const style = rendererState.bodyElement.ownerDocument.defaultView?.getComputedStyle(
+    rendererState.bodyElement
+  );
+  /** CSS 声明的正文容器最大高度（如 clamp(280px, 50vh, 480px) 解析后的像素值）。 */
+  const maxHeight = parseFloat(style?.maxHeight ?? "");
+  if (!Number.isFinite(maxHeight) || maxHeight <= 0) {
+    return;
+  }
+  /** CSS 声明的正文容器最小高度，解析不到时兜底 0。 */
+  const rawMinHeight = parseFloat(style?.minHeight ?? "");
+  /** 合法的正文容器最小高度像素值。 */
+  const minHeight = Number.isFinite(rawMinHeight) && rawMinHeight > 0 ? rawMinHeight : 0;
+  /** 容器当前可用视口尺寸。 */
+  const viewportSize = readMarkdownViewerViewportSize(rendererState.bodyElement);
+  if (viewportSize.width <= 0) {
+    return;
+  }
+  /** 容器水平内边距总和。 */
+  const paddingX =
+    (parseFloat(style?.paddingLeft ?? "") || 0) + (parseFloat(style?.paddingRight ?? "") || 0);
+  /** 容器垂直内边距总和。 */
+  const paddingY =
+    (parseFloat(style?.paddingTop ?? "") || 0) + (parseFloat(style?.paddingBottom ?? "") || 0);
+  /** 扣除水平 padding 并预留安全边距后的可用绘制宽度。 */
+  const viewportWidth = Math.max((viewportSize.width - paddingX) * VIEWER_FIT_RATIO, 1);
+  /** 夹取到 CSS 声明 [minHeight, maxHeight] 区间后的最终容器高度。 */
+  const clampedHeight = getMarkdownMermaidInlineBodyHeight({
+    naturalWidth: rendererState.naturalWidth,
+    naturalHeight: rendererState.naturalHeight,
+    viewportWidth,
+    paddingY,
+    fitRatio: VIEWER_FIT_RATIO,
+    minHeight,
+    maxHeight
+  });
+  /** 写入 CSS 自定义属性的像素值文本。 */
+  const nextHeightValue = `${clampedHeight}px`;
+  if (
+    rendererState.bodyElement.style.getPropertyValue(MERMAID_BODY_HEIGHT_CSS_VAR) !==
+    nextHeightValue
+  ) {
+    rendererState.bodyElement.style.setProperty(MERMAID_BODY_HEIGHT_CSS_VAR, nextHeightValue);
+  }
 }
 
 /**

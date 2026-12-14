@@ -6,25 +6,28 @@
     "popup.html",
     "viewer.html"
   ],
+  "assets": {
+    "fixtures/markdown-fixture.en.md": "apps/docs/public/fixtures/markdown-fixture.en.md"
+  },
   "defaultParams": {},
   "shots": [
     {
       "file": "01-viewer.png",
-      "path": "/viewer.html?src={{baseUrl}}/pages/sample.md&click=Contents&ready=.scribdown-toolbar-toc-panel.is-open&settle=1200",
+      "path": "/viewer.html?src={{baseUrl}}/fixtures/markdown-fixture.en.md&click=Contents&ready=.scribdown-toolbar-toc-panel.is-open&settle=1200",
       "width": 1280,
       "height": 800,
       "note": "主界面：渲染后的 Markdown 文档 + 展开的目录侧栏"
     },
     {
       "file": "02-viewer-code.png",
-      "path": "/viewer.html?src={{baseUrl}}/pages/sample-code.md&ready=pre%20code&settle=800",
+      "path": "/viewer.html?src={{baseUrl}}/fixtures/markdown-fixture.en.md&ready=.scribdown-code-block%5Bdata-scribdown-code-lang%3D%22ts%22%5D&scrollTo=.scribdown-code-block%5Bdata-scribdown-code-lang%3D%22ts%22%5D&settle=800",
       "width": 1280,
       "height": 800,
       "note": "代码高亮：Shiki 着色 + 行号 + 复制按钮"
     },
     {
       "file": "03-viewer-mermaid.png",
-      "path": "/viewer.html?src={{baseUrl}}/pages/sample-diagram.md&ready=.scribdown-mermaid--loaded&settle=1200",
+      "path": "/viewer.html?src={{baseUrl}}/fixtures/markdown-fixture.en.md&ready=.scribdown-mermaid--loaded&scrollTo=.scribdown-mermaid--loaded&scrollToIndex=1&settle=1200",
       "width": 1280,
       "height": 800,
       "note": "Mermaid 图表：源码里的流程图就地渲染"

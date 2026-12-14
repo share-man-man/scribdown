@@ -153,6 +153,9 @@
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body {
+  /* 正文场景的高度上下限：矮扁图表收缩到合适高度，高图封顶不撑爆阅读视口。 */
+  --scribdown-mermaid-body-min-height: 112px;
+  --scribdown-mermaid-body-max-height: clamp(280px, 50vh, 480px);
   position: relative;
   padding: var(--scribdown-space-5);
   box-sizing: border-box;
@@ -165,10 +168,12 @@
   display: flex;
   align-items: safe center;
   justify-content: safe center;
-  min-height: min(50vh, 480px);
+  min-height: var(--scribdown-mermaid-body-height, min(50vh, 480px));
   @media screen {
-    /* 阅读视口中放大后可以滚动到画布两端。 */
-    height: clamp(280px, 50vh, 480px);
+    /* 阅读视口中放大后可以滚动到画布两端；运行时按图表高宽比收紧矮图高度。 */
+    height: var(--scribdown-mermaid-body-height, var(--scribdown-mermaid-body-max-height));
+    min-height: var(--scribdown-mermaid-body-min-height);
+    max-height: var(--scribdown-mermaid-body-max-height);
     overflow: auto;
     overscroll-behavior: auto;
     scrollbar-gutter: stable both-edges;
@@ -255,6 +260,8 @@
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid--failed
   .scribdown-mermaid__body {
+  height: auto;
+  min-height: 160px;
   background:
     radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
     color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
@@ -366,6 +373,7 @@
 .scribdown-mermaid-viewer .scribdown-mermaid__body {
   height: auto;
   min-height: 0;
+  max-height: none;
   padding: var(--scribdown-space-5);
   background: transparent;
   overscroll-behavior: contain;

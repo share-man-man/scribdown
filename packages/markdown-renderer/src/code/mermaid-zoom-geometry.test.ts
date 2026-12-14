@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   clampMarkdownMermaidZoom,
+  getMarkdownMermaidInlineBodyHeight,
   getMarkdownMermaidZoomBounds
 } from "./mermaid-zoom-geometry";
 
@@ -63,5 +64,52 @@ describe("clampMarkdownMermaidZoom", () => {
     expect(clampMarkdownMermaidZoom(0.5, zoomBounds)).toBe(1);
     expect(clampMarkdownMermaidZoom(2, zoomBounds)).toBe(2);
     expect(clampMarkdownMermaidZoom(4, zoomBounds)).toBe(2.5);
+  });
+});
+
+describe("getMarkdownMermaidInlineBodyHeight", () => {
+  it("shrinks ultra-wide horizontal flowcharts to minHeight instead of leaving tall blank gaps", () => {
+    /** 23 节点横向流程图（3612x70）在 618px 宽内等比缩放后仅约 12px 高，应收敛到最小高度。 */
+    const bodyHeight = getMarkdownMermaidInlineBodyHeight({
+      naturalWidth: 3612,
+      naturalHeight: 70,
+      viewportWidth: 618,
+      paddingY: 48,
+      fitRatio: 0.92,
+      minHeight: 112,
+      maxHeight: 400
+    });
+
+    expect(bodyHeight).toBe(112);
+  });
+
+  it("fits moderately short diagrams proportionally between minHeight and maxHeight", () => {
+    /** 适中高度的横向图应按自身比例撑开，不额外放大也不强占最大高度。 */
+    const bodyHeight = getMarkdownMermaidInlineBodyHeight({
+      naturalWidth: 600,
+      naturalHeight: 150,
+      viewportWidth: 618,
+      paddingY: 48,
+      fitRatio: 0.92,
+      minHeight: 112,
+      maxHeight: 400
+    });
+
+    expect(bodyHeight).toBe(212);
+  });
+
+  it("caps tall diagrams at maxHeight", () => {
+    /** 竖向长图应封顶在最大高度上限，避免把正文撑出多屏。 */
+    const bodyHeight = getMarkdownMermaidInlineBodyHeight({
+      naturalWidth: 640,
+      naturalHeight: 1300,
+      viewportWidth: 618,
+      paddingY: 48,
+      fitRatio: 0.92,
+      minHeight: 112,
+      maxHeight: 400
+    });
+
+    expect(bodyHeight).toBe(400);
   });
 });
