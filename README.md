@@ -1,43 +1,78 @@
-# Scribdown
+<p align="center">
+  <img src="./apps/docs/public/logo.svg" width="76" alt="Scribdown logo" />
+</p>
 
-Scribdown 提供统一的 Markdown 渲染体验，可同时作为浏览器插件与 VS Code 插件运行，复用同一套渲染核心与视觉组件。
+<h1 align="center">Scribdown</h1>
 
-快速链接：[进入文档站](https://share-man-man.github.io/scribdown/)
+<p align="center">
+  Read Markdown like hand-drawn sketchbook notes — across your browser and VS Code.
+</p>
 
-## 界面截图
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
 
-Scribdown 的手绘风格 Markdown 渲染效果：
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/scribdown/cfdaapmbiekdlifhkikehddnbdppfjoa"><strong>Chrome Web Store</strong></a> ·
+  <a href="https://marketplace.visualstudio.com/items?itemName=ShareManMan.scribdown-markdown-preview"><strong>VS Code Marketplace</strong></a> ·
+  <a href="https://share-man-man.github.io/scribdown/en/">Documentation</a> ·
+  <a href="./PRIVACY.md">Privacy</a>
+</p>
 
-![Scribdown Markdown 渲染效果](./apps/docs/public/ui-render.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/60ee09ac-24d7-4e89-8854-400656c713ec" alt="Scribdown live walkthrough" width="100%" />
+</p>
 
-- **多端一致**：浏览器插件与 VS Code 插件共用渲染核心与视觉组件。
-- **安全默认**：原始 HTML 经 `rehype-sanitize` + `DOMPurify` 双层清洗。
+## Install
 
-技术栈：`TypeScript` · `React` · `remark`/`rehype` · `shiki`，`pnpm workspace` + `Turborepo` 管理的 Monorepo。
+- **Browser Extension**: Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/scribdown/cfdaapmbiekdlifhkikehddnbdppfjoa) — open any `.md` link or local Markdown file to read immediately.
+- **VS Code Extension**: Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=ShareManMan.scribdown-markdown-preview) — run `Scribdown: Open Scribdown Preview` on any Markdown file.
 
-## 快速上手
+## Features
 
-```bash
-mise install   # 安装固定工具链（Node 24.18.0 / pnpm 11.4.0）
-pnpm install   # 安装依赖
-pnpm dev       # 并行启动所有 apps dev
-```
+- **Warm Paper & Night Mode**: Paper grain texture, sketched borders, and gentle ink contrast that follow system light and dark themes automatically.
+- **Same Experience Everywhere**: One consistent hand-drawn reading experience across browser tabs and VS Code side-by-side editing.
+- **Rich Markdown Support**: Tables, task lists, footnotes, YAML frontmatter cards, callouts, collapsible sections, highlighter marks, and math equations.
+- **Interactive Reading Tools**: Resizable table-of-contents drawer, adjustable reading width and density, 10 interface languages, and clean paginated PDF export.
+- **Live Sync & Local Files**: Auto-refresh for local `.md` files in the browser; instant live preview, bidirectional scroll sync, and cursor highlight in VS Code.
+- **Private & Safe by Default**: Built-in HTML sanitization with zero accounts, tracking, or analytics.
 
-> 更完整的环境要求与上手步骤见文档站「[快速上手](./apps/docs/guide/quick-start.md)」。
+## Preview
 
-## 仓库结构
+### Editorial Layout & Outline Drawer
 
-```txt
-apps/        浏览器插件、VS Code 插件、文档站、渲染预览沙盒
-packages/    markdown-renderer（渲染核心）、ui-handdrawn（视觉组件）、shared（常量枚举）
-```
+Warm paper typography paired with a collapsible, resizable table-of-contents sidebar for effortless navigation across long documents.
 
-详细的包依赖与模块职责见文档站「[架构设计](./apps/docs/dev/architecture.md)」。
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9e100266-3964-4418-83ad-45684a4516f5" alt="Scribdown layout and table of contents sidebar" width="100%" />
+</p>
 
-## 文档
+### Syntax Highlighting & One-Click Copy
 
-| 类型 | 入口 | 说明 |
-| --- | --- | --- |
-| 文档站 | [在线访问](https://share-man-man.github.io/scribdown/) · [`apps/docs`](./apps/docs) | 产品介绍、快速上手、设计体系与开发文档（Rspress，`pnpm --filter @scribdown/docs dev`） |
-| 设计资产 | [`design/README.md`](./design/README.md) | Pencil 源文件、导出图与设计资产说明 |
-| 开发 Wiki | [`wiki/Home.md`](./wiki/Home.md) | 架构、模块、发布流程等内部文档 |
+Crisp code highlighting with fixed line numbers, hand-drawn language ribbons, and instant copy feedback.
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/0f9a0eda-4a00-458c-9ab5-eb2199220494" alt="Scribdown syntax highlighting and copy button" width="100%" />
+</p>
+
+### Interactive Mermaid Diagrams
+
+Flowcharts and sequence diagrams render inline with zoom, pan, and fullscreen inspection built in.
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c050e674-13ba-4d01-b8ce-b4c64d5ee4e8" alt="Scribdown Mermaid diagram rendering" width="100%" />
+</p>
+
+### Quick Browser Controls
+
+Toggle rendering on demand and configure local `.md` file auto-refresh directly from the extension popup.
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b660e382-e3df-4713-af23-96dbb8666cb2" alt="Scribdown browser extension popup" width="100%" />
+</p>
+
+---
+
+Looking to contribute or build locally? See [AGENTS.md](./AGENTS.md) and the [Documentation](https://share-man-man.github.io/scribdown/en/).
+
+Released under the [MIT License](./LICENSE) · [Privacy Policy](./PRIVACY.md).
