@@ -11,6 +11,18 @@ export const PROJECT_NAME = "Scribdown";
 export const PROJECT_HOMEPAGE_URL = "https://share-man-man.github.io/scribdown/";
 
 /**
+ * Chrome 应用商店上架地址。
+ */
+export const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/scribdown/cfdaapmbiekdlifhkikehddnbdppfjoa";
+
+/**
+ * Visual Studio Code 插件市场上架地址。
+ */
+export const VSCODE_MARKETPLACE_URL =
+  "https://marketplace.visualstudio.com/items?itemName=ShareManMan.scribdown-markdown-preview";
+
+/**
  * 当前项目固定 Node.js LTS 版本。
  */
 export const NODE_LTS_VERSION = "24.18.0";
