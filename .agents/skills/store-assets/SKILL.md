@@ -71,6 +71,7 @@ STORE_ASSETS_SKIP_BUILD=1 .agents/skills/store-assets/scripts/prepare.sh
 - `buildDir`：含 `manifest.json` 的产物目录。
 - `workDir`：工作区，会被清空重建，**必须落在 .gitignore 忽略的路径下**。
 - `pages`：需要注入垫片的扩展页面。
+- `assets`（可选）：将仓库内其他路径的静态文件拷入演示站点（`{ "站点内路径": "仓库相对路径" }`），便于复用共享 fixture 而不在 `.store-assets/pages/` 留副本。
 - `shots`：每张素材的文件名、页面路径、画布尺寸。
 
 **seed.js**：素材里出现的每条数据都来自这里。键名和结构必须与扩展真实使用的一致——**字段对不上时界面会静默少渲染一块而不是报错**，所以出图后必须逐张看，不能只看脚本是否成功。
@@ -86,6 +87,7 @@ STORE_ASSETS_SKIP_BUILD=1 .agents/skills/store-assets/scripts/prepare.sh
 | `?click=<可访问名>` | 点击第一个可访问名包含该文本的按钮 / 链接 |
 | `?clickIn=<行内文本>::<按钮名>` | 在含该文本的最小容器内点击按钮 |
 | `?ready=<CSS 选择器>` | 等该选择器命中后才算就绪 |
+| `?scrollTo=<CSS 选择器>` | 就绪后将匹配元素滚入视口中央（可用 `?scrollToIndex=<n>` 指定第 n 个匹配项） |
 | `?settle=<毫秒>` | 就绪前额外等待，默认 600 |
 
 列表里每行都有同名的「编辑」按钮时必须用 `clickIn`：直接按文本搜容器会命中整张表格，拿到的永远是第一行的按钮。

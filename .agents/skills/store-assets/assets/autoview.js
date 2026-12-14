@@ -16,6 +16,8 @@
  *       会命中整张表格，拿到的永远是第一行的按钮。
  *   ?ready=<CSS 选择器>
  *       等该选择器命中后才算就绪；不给则点击完成即算就绪。
+ *   ?scrollTo=<CSS 选择器>
+ *       就绪后将该选择器命中的元素滚入视口中央（配合 ?scrollToIndex=<n> 可选第 n 个匹配项，默认 0）。
  *   ?settle=<毫秒>
  *       就绪前额外等待，留给弹窗动画、代码高亮等异步渲染。默认 600。
  */
@@ -31,6 +33,10 @@
   ];
   /** 就绪判定使用的 CSS 选择器。 */
   const readySelector = params.get('ready');
+  /** 需要滚入视口的目标 CSS 选择器。 */
+  const scrollToSelector = params.get('scrollTo');
+  /** 滚入视口目标在匹配列表中的下标，默认 0。 */
+  const scrollToIndex = Math.max(0, Number(params.get('scrollToIndex') ?? 0) || 0);
   /** 就绪前的额外等待时间（毫秒）。 */
   const settleMs = Number(params.get('settle') ?? 600);
 
@@ -44,7 +50,7 @@
   /** 无需交互时，等页面渲染完再报就绪的时间（毫秒）。 */
   const IDLE_SETTLE_MS = 800;
 
-  if (steps.length === 0 && !readySelector) {
+  if (steps.length === 0 && !readySelector && !scrollToSelector) {
     window.addEventListener('load', () => {
       setTimeout(() => {
         window.__assetReady = true;
@@ -149,6 +155,43 @@
   }
 
   /**
+   * 将目标元素对齐到其最近滚动容器顶部下方留白处（默认 36px），避免上方元素裁切入镜。
+   * @param targetElement 需要对齐的 DOM 元素
+   */
+  function scrollTargetToTop(targetElement) {
+    /** 向上查找最近的纵向滚动容器。 */
+    let scrollContainer = targetElement.parentElement;
+    while (scrollContainer && scrollContainer !== document.documentElement) {
+      /** 当前祖先元素的 overflow-y 计算值。 */
+      const overflowY = getComputedStyle(scrollContainer).overflowY;
+      if (
+        (overflowY === 'auto' || overflowY === 'scroll') &&
+        scrollContainer.scrollHeight > scrollContainer.clientHeight
+      ) {
+        break;
+      }
+      scrollContainer = scrollContainer.parentElement;
+    }
+
+    /** 目标元素与滚动容器顶部之间的留白像素。 */
+    const TOP_MARGIN_PX = 36;
+    if (scrollContainer && scrollContainer !== document.documentElement) {
+      /** 滚动容器在视口中的矩形。 */
+      const containerRect = scrollContainer.getBoundingClientRect();
+      /** 目标元素在视口中的矩形。 */
+      const targetRect = targetElement.getBoundingClientRect();
+      scrollContainer.scrollTop = Math.max(
+        0,
+        scrollContainer.scrollTop + (targetRect.top - containerRect.top) - TOP_MARGIN_PX,
+      );
+      return;
+    }
+
+    targetElement.scrollIntoView({ block: 'start', behavior: 'instant' });
+    window.scrollBy(0, -TOP_MARGIN_PX);
+  }
+
+  /**
    * 依次执行点击指令并等待就绪条件。
    */
   async function run() {
@@ -165,7 +208,19 @@
       if (readySelector) {
         await waitFor(() => document.querySelector(readySelector));
       }
+      /** 需要滚入视口的目标元素（若指定了 scrollTo）。 */
+      let scrollTarget = null;
+      if (scrollToSelector) {
+        scrollTarget = await waitFor(
+          () => document.querySelectorAll(scrollToSelector)[scrollToIndex] ?? null,
+        );
+        scrollTargetToTop(scrollTarget);
+      }
       await new Promise((resolve) => setTimeout(resolve, settleMs));
+      // 关键步骤：异步图表/字体在 settle 期间可能引起上方高度变化，截图前再精准对齐一次。
+      if (scrollTarget) {
+        scrollTargetToTop(scrollTarget);
+      }
     } catch (error) {
       // 照常置就绪：拍一张能看出哪里不对的图，比让脚本干等到超时有用。
       // 但必须把失败留痕——否则点击没生效、等待条件写错时，截图脚本会把

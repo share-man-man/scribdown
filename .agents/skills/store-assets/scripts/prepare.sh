@@ -47,12 +47,22 @@ if [ -d "$REPO_ROOT/.store-assets/pages" ]; then
   cp -R "$REPO_ROOT/.store-assets/pages/." "$SITE_DIR/pages/"
 fi
 
-# 构建产出的 HTML 里没有垫片，必须在入口脚本之前插进去
-python3 - "$SITE_DIR" "$CONFIG" <<'PY'
-import json, pathlib, re, sys
+# 拷入 config.json 声明的外部素材文件，并在构建产出的 HTML 入口脚本之前注入垫片
+python3 - "$SITE_DIR" "$CONFIG" "$REPO_ROOT" <<'PY'
+import json, pathlib, re, shutil, sys
 
 site = pathlib.Path(sys.argv[1])
 config = json.load(open(sys.argv[2]))
+repo_root = pathlib.Path(sys.argv[3])
+
+for dest_rel, src_rel in config.get("assets", {}).items():
+    src_path = repo_root / src_rel
+    dest_path = site / dest_rel
+    if not src_path.exists():
+        raise SystemExit(f"config.json 的 assets 源文件不存在：{src_rel}")
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src_path, dest_path)
+    print(f"    素材 {src_rel} -> {dest_rel}")
 
 # 顺序有意义：seed 先挂数据，chrome-shim 才读得到；两者都要早于页面入口模块
 HEAD = (
