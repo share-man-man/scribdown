@@ -106,8 +106,7 @@ export const SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME = "scribdown-toolbar-btn";
 /**
  * 工具栏目录面板 class。
  */
-export const SCRIBDOWN_TOOLBAR_TOC_PANEL_CLASS_NAME =
-  "scribdown-toolbar-toc-panel";
+export const SCRIBDOWN_TOOLBAR_TOC_PANEL_CLASS_NAME = "scribdown-toolbar-toc-panel";
 
 /**
  * 工具栏「当前章节指示器」class：位于目录按钮左侧，随滚动展示当前可视区所属标题。
@@ -148,6 +147,12 @@ export const SCRIBDOWN_TOC_RESIZING_CLASS_NAME = "is-toc-resizing";
 export const TOC_WIDTH_CSS_VAR = "--scribdown-toc-width";
 
 /**
+ * 正文内联 Mermaid 内容区高度的 CSS 自定义属性名：由运行时按图表适配宽度后的实际高度写入，
+ * 使矮扁横向图表收缩高度、避免出现大片上下留白。
+ */
+export const MERMAID_BODY_HEIGHT_CSS_VAR = "--scribdown-mermaid-body-height";
+
+/**
  * 工具栏挂载时用于包裹 container 已有内容的 wrapper class，作为 flex 流中的正文 item，与 TOC 横向并列。
  * 自身 flex:1 填满 TOC 之外的剩余宽度，并作为内部滚动层的定位上下文（position:relative）。
  */
@@ -173,20 +178,17 @@ export const SCRIBDOWN_TOOLBAR_MENU_CLASS_NAME = "scribdown-toolbar-menu";
 /**
  * 工具栏「更多」下拉菜单单个菜单项 class。
  */
-export const SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME =
-  "scribdown-toolbar-menu-item";
+export const SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME = "scribdown-toolbar-menu-item";
 
 /**
  * 工具栏「更多」下拉菜单内子项分组容器 class（例：宽度选择下拉）。
  */
-export const SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME =
-  "scribdown-toolbar-menu-group";
+export const SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME = "scribdown-toolbar-menu-group";
 
 /**
  * 工具栏「更多」下拉菜单内子项 class（例：宽度具体档位）。
  */
-export const SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME =
-  "scribdown-toolbar-menu-sub-item";
+export const SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME = "scribdown-toolbar-menu-sub-item";
 
 /**
  * 工具栏菜单子项左侧勾选占位 class。
@@ -203,14 +205,12 @@ export const SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_LABEL_CLASS_NAME =
 /**
  * 工具栏菜单「下拉选择」触发行的文字标签 class（例：页面宽度）。
  */
-export const SCRIBDOWN_TOOLBAR_MENU_SELECT_LABEL_CLASS_NAME =
-  "scribdown-toolbar-menu-select-label";
+export const SCRIBDOWN_TOOLBAR_MENU_SELECT_LABEL_CLASS_NAME = "scribdown-toolbar-menu-select-label";
 
 /**
  * 工具栏菜单「下拉选择」触发行的当前值展示 class。
  */
-export const SCRIBDOWN_TOOLBAR_MENU_SELECT_VALUE_CLASS_NAME =
-  "scribdown-toolbar-menu-select-value";
+export const SCRIBDOWN_TOOLBAR_MENU_SELECT_VALUE_CLASS_NAME = "scribdown-toolbar-menu-select-value";
 
 /**
  * 工具栏菜单「下拉选择」触发行的 chevron 箭头 class。
@@ -227,26 +227,22 @@ export const SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME =
 /**
  * 工具栏目录侧栏顶部标题行 class。
  */
-export const SCRIBDOWN_TOOLBAR_TOC_PANEL_TITLE_CLASS_NAME =
-  "scribdown-toolbar-toc-panel-title";
+export const SCRIBDOWN_TOOLBAR_TOC_PANEL_TITLE_CLASS_NAME = "scribdown-toolbar-toc-panel-title";
 
 /**
  * 工具栏目录侧栏右上角关闭按钮 class。
  */
-export const SCRIBDOWN_TOOLBAR_TOC_PANEL_CLOSE_CLASS_NAME =
-  "scribdown-toolbar-toc-panel-close";
+export const SCRIBDOWN_TOOLBAR_TOC_PANEL_CLOSE_CLASS_NAME = "scribdown-toolbar-toc-panel-close";
 
 /**
  * 工具栏目录侧栏「暂无标题」空态 class。
  */
-export const SCRIBDOWN_TOOLBAR_TOC_PANEL_EMPTY_CLASS_NAME =
-  "scribdown-toolbar-toc-panel-empty";
+export const SCRIBDOWN_TOOLBAR_TOC_PANEL_EMPTY_CLASS_NAME = "scribdown-toolbar-toc-panel-empty";
 
 /**
  * 工具栏当前章节指示器的可见文本 class。
  */
-export const SCRIBDOWN_TOOLBAR_CURRENT_TEXT_CLASS_NAME =
-  "scribdown-toolbar-current-text";
+export const SCRIBDOWN_TOOLBAR_CURRENT_TEXT_CLASS_NAME = "scribdown-toolbar-current-text";
 
 /**
  * localStorage 中保存页面内容宽度的 key。

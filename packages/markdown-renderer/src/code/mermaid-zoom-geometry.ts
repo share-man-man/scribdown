@@ -94,8 +94,7 @@ function getMarkdownMermaidZoomBounds(
 
   if (measurableTextHeights.length > 0) {
     /** 当前图表文字高度的中位数。 */
-    const medianTextHeight =
-      measurableTextHeights[Math.floor(measurableTextHeights.length / 2)];
+    const medianTextHeight = measurableTextHeights[Math.floor(measurableTextHeights.length / 2)];
     maximumZoom = (currentZoom * MERMAID_INSPECT_TEXT_HEIGHT) / medianTextHeight;
   } else {
     /** 无文字可测时，使用图表最长边平方根作为绝对缩放上限。 */
@@ -111,9 +110,63 @@ function getMarkdownMermaidZoomBounds(
   };
 }
 
-export type { MarkdownMermaidZoomBounds, MarkdownMermaidZoomBoundsOptions };
+/**
+ * 正文内联 Mermaid 自适应高度计算参数。
+ */
+interface MarkdownMermaidInlineBodyHeightOptions {
+  /** 图表固有宽度。 */
+  naturalWidth: number;
+  /** 图表固有高度。 */
+  naturalHeight: number;
+  /** 扣除水平内边距并预留安全比例后的可用宽度。 */
+  viewportWidth: number;
+  /** 容器垂直内边距总和。 */
+  paddingY: number;
+  /** 图表相对可用视口的安全留白比例。 */
+  fitRatio: number;
+  /** 容器允许的最小高度。 */
+  minHeight: number;
+  /** 容器允许的最大高度。 */
+  maxHeight: number;
+}
+
+/**
+ * 计算正文内联 Mermaid 容器的自适应高度，避免超宽矮图被固定高度撑出大片上下留白。
+ * 仅依赖图表固有尺寸与容器宽度，不依赖缩放倍率，避免缩放时高度抖动。
+ * @param options 图表固有尺寸与容器约束参数。
+ * @returns 夹取到 [minHeight, maxHeight] 区间后的像素高度。
+ */
+function getMarkdownMermaidInlineBodyHeight(
+  options: MarkdownMermaidInlineBodyHeightOptions
+): number {
+  /** SVG 固有宽度的安全值。 */
+  const naturalWidth = Math.max(options.naturalWidth, 1);
+  /** SVG 固有高度的安全值。 */
+  const naturalHeight = Math.max(options.naturalHeight, 1);
+  /** 安全留白比例兜底值。 */
+  const fitRatio = Math.max(options.fitRatio, Number.EPSILON);
+  /** 仅按宽度适配时的缩放比例（不放大原图）。 */
+  const fitWidthScale = Math.min(1, Math.max(options.viewportWidth, 1) / naturalWidth);
+  /** 适配宽度后的图表绘制高度。 */
+  const fittedHeight = naturalHeight * fitWidthScale;
+  /** 容纳该高度并保留上下安全留白所需的容器高度。 */
+  const desiredHeight = Math.ceil(fittedHeight / fitRatio + options.paddingY);
+  /** 合法的最小高度下限。 */
+  const safeMinHeight = Math.max(0, options.minHeight);
+  /** 合法的最大高度上限。 */
+  const safeMaxHeight = Math.max(safeMinHeight, options.maxHeight);
+
+  return Math.round(Math.min(safeMaxHeight, Math.max(safeMinHeight, desiredHeight)));
+}
+
+export type {
+  MarkdownMermaidInlineBodyHeightOptions,
+  MarkdownMermaidZoomBounds,
+  MarkdownMermaidZoomBoundsOptions
+};
 export {
   clampMarkdownMermaidZoom,
+  getMarkdownMermaidInlineBodyHeight,
   getMarkdownMermaidZoomBounds,
   readMarkdownMermaidTextHeights,
   MERMAID_FIT_VIEW_ZOOM
