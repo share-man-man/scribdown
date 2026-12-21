@@ -165,6 +165,41 @@ export const TOC_WIDTH_CSS_VAR = "--scribdown-toc-width";
 export const MERMAID_BODY_HEIGHT_CSS_VAR = "--scribdown-mermaid-body-height";
 
 /**
+ * 手绘边框确定性随机种子的 data 属性名：由 hydration 按块内容稳定哈希写入，便于调试与测试验证。
+ */
+export const FRAME_SEED_DATA_ATTRIBUTE = "data-scribdown-frame-seed";
+
+/**
+ * 手绘边框顶边平铺相位偏移的 CSS 自定义属性名（单位 px）。
+ */
+export const FRAME_OFFSET_TOP_CSS_VAR = "--scribdown-frame-offset-top";
+
+/**
+ * 手绘边框底边平铺相位偏移的 CSS 自定义属性名（单位 px）。
+ */
+export const FRAME_OFFSET_BOTTOM_CSS_VAR = "--scribdown-frame-offset-bottom";
+
+/**
+ * 手绘边框左边平铺相位偏移的 CSS 自定义属性名（单位 px）。
+ */
+export const FRAME_OFFSET_LEFT_CSS_VAR = "--scribdown-frame-offset-left";
+
+/**
+ * 手绘边框右边平铺相位偏移的 CSS 自定义属性名（单位 px）。
+ */
+export const FRAME_OFFSET_RIGHT_CSS_VAR = "--scribdown-frame-offset-right";
+
+/**
+ * 手绘边框横边平铺尺寸的 CSS 自定义属性名（形如 `196px 6px`）。
+ */
+export const FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR = "--scribdown-frame-edge-tile-horizontal";
+
+/**
+ * 手绘边框竖边平铺尺寸的 CSS 自定义属性名（形如 `6px 204px`）。
+ */
+export const FRAME_EDGE_TILE_VERTICAL_CSS_VAR = "--scribdown-frame-edge-tile-vertical";
+
+/**
  * 工具栏挂载时用于包裹 container 已有内容的 wrapper class，作为 flex 流中的正文 item，与 TOC 横向并列。
  * 自身 flex:1 填满 TOC 之外的剩余宽度，并作为内部滚动层的定位上下文（position:relative）。
  */

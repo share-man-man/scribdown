@@ -7,6 +7,8 @@
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
   padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 16px
     calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 24px;
+  border-radius: var(--scribdown-frame-radius);
+  overflow: hidden;
   background: var(--scribdown-color-blockquote-bg);
 }
 

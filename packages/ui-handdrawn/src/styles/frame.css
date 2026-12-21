@@ -1,33 +1,102 @@
-/* 手绘卡片边框：横边撑满容器宽度，竖边按固定笔触平铺。
+/* 手绘卡片边框：四条平铺直边 + 四个手绘圆角 SVG 九宫格拼贴（单伪元素 + mask-composite）。
    以 .scribdown-frame 作为可复用的「边框」基底，由内容折叠块（.scribdown-details）、
-   目录根（.scribdown-toc）等元素显式 opt-in 引入；blockquote 形态单一、无歧义，
-   直接以元素选择器复用同一圈边，避免重复声明这段 ::after。
-   工具栏及菜单也复用笔触；定位由消费方保留，避免覆盖 fixed / absolute。
-   底色不在此处声明，交由各消费方自行决定（卡片用 surface，引用块用 blockquote-bg）。 */
-/* 关键步骤：笔触变量同时提供给正文和正文外的浮动控件。 */
+   目录根（.scribdown-toc）、元数据卡片（.scribdown-frontmatter）等显式 opt-in 引入；
+   正文外框、引用块、代码块、图片/视频框、Mermaid 与工具栏/菜单统一复用同一套九宫格遮罩。
+   定位与底色由各消费方自行保留，避免覆盖 fixed / absolute 或表面背景。 */
+/* 关键步骤：边条与四角笔触变量同时提供给正文和正文外的浮动控件。 */
 :is(
   .scribdown-markdown,
   .scribdown-frame,
   .scribdown-toolbar,
   .scribdown-toolbar-menu,
-  .scribdown-mermaid
+  .scribdown-mermaid,
+  .scribdown-code-block,
+  .scribdown-image-frame,
+  .scribdown-video-frame
 ) {
   --scribdown-frame-edge-horizontal: url("../assets/rough-line-horizontal.svg");
   --scribdown-frame-edge-vertical: url("../assets/rough-line-vertical.svg");
+  /* 四角独立手绘圆角 SVG（独立随机种子，避免镜像对称的机械感）。 */
+  --scribdown-frame-corner-tl: url("../assets/rough-corner-tl.svg");
+  --scribdown-frame-corner-tr: url("../assets/rough-corner-tr.svg");
+  --scribdown-frame-corner-br: url("../assets/rough-corner-br.svg");
+  --scribdown-frame-corner-bl: url("../assets/rough-corner-bl.svg");
   /* SVG 形状与主题颜色分离，浅色和深色主题共用同一资产。 */
   --scribdown-frame-edge-color: var(--scribdown-color-accent);
-  /* 横竖笔触按固定长度平铺，避免拉伸。 */
+  /* 横竖笔触按固定长度平铺，避免拉伸；hydration 会按稳定种子在 ±14px 内微调周期。 */
   --scribdown-frame-edge-tile-horizontal: 200px 6px;
   --scribdown-frame-edge-tile-vertical: 6px 200px;
+  /* 四边平铺相位偏移默认值（px）；由 hydrateFrameBorders 按每张卡片的确定性种子覆写。 */
+  --scribdown-frame-offset-top: 0px;
+  --scribdown-frame-offset-bottom: 43px;
+  --scribdown-frame-offset-left: 79px;
+  --scribdown-frame-offset-right: 137px;
+  /* 四角直边挖空半径：与 20px 角 SVG 的 13px 切点对齐，并留出 2px 羽化过渡。 */
+  --scribdown-frame-corner-cut: 14px;
+  /* 四角 SVG 渲染尺寸：略大于挖空半径，让角笔触尾端向直边搭接约 4~5px 消除接缝。 */
+  --scribdown-frame-corner-size: 20px;
+  /* 配套容器底色圆角：与笔触圆弧同心（圆弧半径 ~10px + 边条外缘 3px），防止背景溢角。 */
+  --scribdown-frame-radius: 13px 13.5px 12.5px 13.5px;
+}
+
+/* 纯 CSS 兜底：未经过 hydration（静态 HTML 单独消费样式包）时，仍按相邻序号错开四边相位。 */
+.scribdown-markdown
+  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
+    [data-scribdown-frame-seed]
+  ):nth-child(5n + 2) {
+  --scribdown-frame-offset-top: 73px;
+  --scribdown-frame-offset-bottom: 131px;
+  --scribdown-frame-offset-left: 29px;
+  --scribdown-frame-offset-right: 167px;
+}
+
+.scribdown-markdown
+  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
+    [data-scribdown-frame-seed]
+  ):nth-child(5n + 3) {
+  --scribdown-frame-offset-top: 149px;
+  --scribdown-frame-offset-bottom: 19px;
+  --scribdown-frame-offset-left: 113px;
+  --scribdown-frame-offset-right: 59px;
+}
+
+.scribdown-markdown
+  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
+    [data-scribdown-frame-seed]
+  ):nth-child(5n + 4) {
+  --scribdown-frame-offset-top: 37px;
+  --scribdown-frame-offset-bottom: 173px;
+  --scribdown-frame-offset-left: 163px;
+  --scribdown-frame-offset-right: 11px;
+}
+
+.scribdown-markdown
+  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
+    [data-scribdown-frame-seed]
+  ):nth-child(5n) {
+  --scribdown-frame-offset-top: 109px;
+  --scribdown-frame-offset-bottom: 83px;
+  --scribdown-frame-offset-left: 47px;
+  --scribdown-frame-offset-right: 191px;
 }
 
 .scribdown-markdown .scribdown-frame {
   position: relative;
   box-sizing: border-box;
+  border-radius: var(--scribdown-frame-radius);
 }
 
-:is(.scribdown-frame, .scribdown-toolbar, .scribdown-toolbar-menu, .scribdown-mermaid)::after,
-.scribdown-markdown blockquote::after {
+:is(
+  .scribdown-frame,
+  .scribdown-toolbar,
+  .scribdown-toolbar-menu,
+  .scribdown-mermaid,
+  .scribdown-code-block,
+  .scribdown-image-frame,
+  .scribdown-video-frame
+)::after,
+.scribdown-markdown blockquote::after,
+.scribdown-markdown::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -37,10 +106,10 @@
     var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
     var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
   background-position:
-    left top,
-    20% bottom,
-    left 40%,
-    right top;
+    var(--scribdown-frame-offset-top) top,
+    var(--scribdown-frame-offset-bottom) bottom,
+    left var(--scribdown-frame-offset-left),
+    right var(--scribdown-frame-offset-right);
   background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
   background-size:
     var(--scribdown-frame-edge-tile-horizontal), var(--scribdown-frame-edge-tile-horizontal),
@@ -48,8 +117,17 @@
 }
 
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-  :is(.scribdown-frame, .scribdown-toolbar, .scribdown-toolbar-menu, .scribdown-mermaid)::after,
-  .scribdown-markdown blockquote::after {
+  :is(
+    .scribdown-frame,
+    .scribdown-toolbar,
+    .scribdown-toolbar-menu,
+    .scribdown-mermaid,
+    .scribdown-code-block,
+    .scribdown-image-frame,
+    .scribdown-video-frame
+  )::after,
+  .scribdown-markdown blockquote::after,
+  .scribdown-markdown::before {
     /* 关键步骤：用 mask 保留 SVG 形状，描边色交给 background-color，便于主题化。 */
     background-color: var(--scribdown-frame-edge-color);
     background-image: none;
@@ -57,10 +135,10 @@
       var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
       var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
     -webkit-mask-position:
-      left top,
-      20% bottom,
-      left 40%,
-      right top;
+      var(--scribdown-frame-offset-top) top,
+      var(--scribdown-frame-offset-bottom) bottom,
+      left var(--scribdown-frame-offset-left),
+      right var(--scribdown-frame-offset-right);
     -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
     -webkit-mask-size:
       var(--scribdown-frame-edge-tile-horizontal), var(--scribdown-frame-edge-tile-horizontal),
@@ -70,14 +148,147 @@
       var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
       var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
     mask-position:
-      left top,
-      20% bottom,
-      left 40%,
-      right top;
+      var(--scribdown-frame-offset-top) top,
+      var(--scribdown-frame-offset-bottom) bottom,
+      left var(--scribdown-frame-offset-left),
+      right var(--scribdown-frame-offset-right);
     mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
     mask-size:
       var(--scribdown-frame-edge-tile-horizontal), var(--scribdown-frame-edge-tile-horizontal),
       var(--scribdown-frame-edge-tile-vertical), var(--scribdown-frame-edge-tile-vertical);
     mask-mode: alpha, alpha, alpha, alpha;
+  }
+}
+
+@supports ((mask-image: url("")) and (mask-composite: intersect)) {
+  :is(
+    .scribdown-frame,
+    .scribdown-toolbar,
+    .scribdown-toolbar-menu,
+    .scribdown-mermaid,
+    .scribdown-code-block,
+    .scribdown-image-frame,
+    .scribdown-video-frame
+  )::after,
+  .scribdown-markdown blockquote::after,
+  .scribdown-markdown::before {
+    /* 关键步骤：12 层遮罩自下而上合成：
+       9-12 层平铺四条直边（add）→ 5-8 层用径向渐变羽化抠掉四角（intersect）→ 1-4 层叠回手绘圆角（add）。 */
+    -webkit-mask-image:
+      var(--scribdown-frame-corner-tl), var(--scribdown-frame-corner-tr),
+      var(--scribdown-frame-corner-br), var(--scribdown-frame-corner-bl),
+      radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
+      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
+    -webkit-mask-position:
+      left top,
+      right top,
+      right bottom,
+      left bottom,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      var(--scribdown-frame-offset-top) top,
+      var(--scribdown-frame-offset-bottom) bottom,
+      left var(--scribdown-frame-offset-left),
+      right var(--scribdown-frame-offset-right);
+    -webkit-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+      repeat-x, repeat-x, repeat-y, repeat-y;
+    -webkit-mask-size:
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-vertical),
+      var(--scribdown-frame-edge-tile-vertical);
+    -webkit-mask-mode:
+      alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
+    -webkit-mask-composite:
+      source-over, source-over, source-over, source-over, source-in, source-in, source-in,
+      source-in, source-over, source-over, source-over, source-over;
+    mask-image:
+      var(--scribdown-frame-corner-tl), var(--scribdown-frame-corner-tr),
+      var(--scribdown-frame-corner-br), var(--scribdown-frame-corner-bl),
+      radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
+      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
+    mask-position:
+      left top,
+      right top,
+      right bottom,
+      left bottom,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      var(--scribdown-frame-offset-top) top,
+      var(--scribdown-frame-offset-bottom) bottom,
+      left var(--scribdown-frame-offset-left),
+      right var(--scribdown-frame-offset-right);
+    mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+      repeat-x, repeat-x, repeat-y, repeat-y;
+    mask-size:
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-vertical),
+      var(--scribdown-frame-edge-tile-vertical);
+    mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
+    mask-composite:
+      add, add, add, add, intersect, intersect, intersect, intersect, add, add, add, add;
   }
 }

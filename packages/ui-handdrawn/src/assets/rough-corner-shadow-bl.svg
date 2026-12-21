@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <!-- 复用 rough-line-shadow-* 同款笔触毛边扰动滤镜，保证角与直边质感统一 -->
+    <filter id="roughen" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="35" />
+      <feDisplacementMap in="SourceGraphic" scale="1.4" />
+    </filter>
+  </defs>
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" filter="url(#roughen)">
+    <path d="M22.33 18.79 C20.67 18.87, 14.42 19.26, 12.07 19.24 C9.72 19.22, 9.41 19.23, 8.23 18.68 C7.04 18.13, 5.93 16.91, 4.95 15.95 C3.98 14.99, 2.84 14.03, 2.35 12.93 C1.87 11.83, 2.15 11.27, 2.03 9.34 C1.91 7.41, 1.59 2.57, 1.65 1.34" stroke-width="2.76" opacity="0.9" />
+    <path d="M20.96 22.16 C19.88 22.17, 15.55 22.37, 13.82 22.08 C12.09 21.8, 11.7 20.88, 10.6 20.45 C9.5 20.02, 8.06 20.34, 7.22 19.52 C6.38 18.69, 6.12 16.82, 5.54 15.48 C4.97 14.14, 4.1 13.53, 3.8 11.46 C3.5 9.38, 3.71 4.42, 3.73 3.04" stroke-width="2.55" opacity="0.44" />
+  </g>
+</svg>

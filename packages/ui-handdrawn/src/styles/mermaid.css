@@ -9,7 +9,7 @@
   padding: 0;
   background: var(--scribdown-color-surface);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--scribdown-frame-radius);
   box-shadow: none;
   transform: rotate(-0.18deg);
   width: min(100%, 720px);
@@ -356,6 +356,8 @@
   margin: 0;
   border: 0;
   border-radius: 0;
+  --scribdown-frame-corner-cut: -4px;
+  --scribdown-frame-corner-size: 0px;
   box-shadow: none;
   transform: none;
   background: transparent;

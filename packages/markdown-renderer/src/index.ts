@@ -31,7 +31,7 @@ import { hydrateMarkdownVideos, rehypeVideoFigures } from "./media/videos";
 import { createScribdownSanitizeSchema, sanitizeHtmlWithDomPurify } from "./sanitize";
 import { remarkCallouts } from "./syntax/callouts";
 import { remarkDefinitionLists } from "./syntax/definition-lists";
-import { rehypeFrameClass } from "./syntax/frame";
+import { hydrateFrameBorders, rehypeFrameClass } from "./syntax/frame";
 import { remarkFrontmatterMetadata } from "./syntax/frontmatter";
 import { remarkHighlightMark } from "./syntax/highlight-mark";
 import { hydrateMathBlocks, remarkMathBoundaries, typesetMarkdownMath } from "./syntax/math";
@@ -165,6 +165,8 @@ export function hydrateMarkdown(
   hydrateMathBlocks(rootElement);
   // 关键步骤：为行内 [TOC] 绑定折叠与标题跳转；滚动实现由宿主注入，缺省原生平滑。
   hydrateToc(rootElement, options.scrollToHeading ?? defaultScrollToHeading);
+  // 关键步骤：所有带手绘边框的块级容器落定后，按内容稳定哈希分配四边平铺相位偏差。
+  hydrateFrameBorders(rootElement);
 }
 
 /**

@@ -21,8 +21,11 @@
   gap: 2px;
   padding: 2px;
   background: var(--scribdown-color-surface);
-  /* 关键步骤：frame.css 用复用的 SVG 笔触绘制外框。 */
+  /* 关键步骤：工具栏高度紧凑，缩小九宫格角尺寸并保留 overflow: visible 避免裁切下拉菜单与提示。 */
+  --scribdown-frame-corner-cut: 9px;
+  --scribdown-frame-corner-size: 14px;
   border: 0;
+  border-radius: 9px;
 }
 
 .scribdown-toolbar-btn {
@@ -196,6 +199,7 @@
   background: var(--scribdown-color-surface);
   /* 下拉菜单与工具栏共用 SVG 手绘边框。 */
   border: 0;
+  border-radius: var(--scribdown-frame-radius);
   /* 关键步骤：菜单默认隐藏并保留过渡，open 后再淡入。 */
   opacity: 0;
   transform: translateY(-4px);

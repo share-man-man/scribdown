@@ -1,12 +1,17 @@
 /* 交互外框与未增强的静态表格共用墨色。 */
 .scribdown-markdown :is(.scribdown-table, table) {
   --scribdown-table-ink-token: var(--scribdown-color-accent);
-  /* 表格外框最终填充色，配合 code-block 边条 mask 使用。 */
+  /* 表格外框最终填充色，配合粗墨边条与四角 mask 使用。 */
   --scribdown-table-border-fill: color-mix(
     in srgb,
     var(--scribdown-table-ink-token) 88%,
     transparent
   );
+  /* 表格粗墨九宫格四角裁切半径与资产尺寸（24×24，留出与 12px 粗墨直边的搭接区）。 */
+  --scribdown-table-corner-cut: 16px;
+  --scribdown-table-corner-size: 24px;
+  /* 表格外框圆角：与粗墨圆弧轮廓同心，避免单元格底色探出圆角外。 */
+  --scribdown-table-radius: 12.5px 13px 13.5px 13px;
 }
 
 .scribdown-markdown table {
@@ -47,6 +52,7 @@
   max-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  border-radius: var(--scribdown-table-radius);
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
   box-shadow: none;
 }
@@ -54,11 +60,14 @@
 /* 表格交互壳层：复制按钮固定在右上角，不随表格横向滚动。 */
 .scribdown-markdown .scribdown-table {
   position: relative;
+  border-radius: var(--scribdown-table-radius);
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
 }
 
 .scribdown-markdown .scribdown-table > table {
   margin: 0;
+  /* 关键步骤：内层表格按壳层 padding(4px) 同心内缩圆角，让四角单元格底色和表头排线顺着粗墨弧线裁切。 */
+  border-radius: 8.5px 9px 9.5px 9px;
 }
 
 /* 原生表格随正文流使用自身外框。 */
@@ -277,6 +286,29 @@
   background-color: var(--scribdown-table-row-hover-fill);
 }
 
+/* 关键步骤：打印或无外层裁剪时，为原生表格四角单元格补上同心内圆角，避免直角底色探出外框。 */
+.scribdown-markdown table > thead > tr:first-child > :first-child,
+.scribdown-markdown table > tbody:first-child > tr:first-child > :first-child,
+.scribdown-markdown table > tr:first-child > :first-child {
+  border-top-left-radius: 8.5px;
+}
+
+.scribdown-markdown table > thead > tr:first-child > :last-child,
+.scribdown-markdown table > tbody:first-child > tr:first-child > :last-child,
+.scribdown-markdown table > tr:first-child > :last-child {
+  border-top-right-radius: 9px;
+}
+
+.scribdown-markdown table > tbody > tr:last-child > :first-child,
+.scribdown-markdown table > tr:last-child > :first-child {
+  border-bottom-left-radius: 9px;
+}
+
+.scribdown-markdown table > tbody > tr:last-child > :last-child,
+.scribdown-markdown table > tr:last-child > :last-child {
+  border-bottom-right-radius: 9.5px;
+}
+
 /* 关键步骤：thead 使用独立纹理层，确保文本与边线不受遮挡。 */
 .scribdown-markdown thead th {
   position: relative;
@@ -289,6 +321,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
+  border-radius: inherit;
   pointer-events: none;
   background-image: var(--scribdown-table-head-shadow-svg);
   background-position: center;
@@ -359,17 +392,17 @@
   }
 
   .scribdown-markdown :is(.scribdown-table, table)::after {
-    /* 关键步骤：保持代码块边条形状，改用绿色 token 着色。 */
+    /* 关键步骤：保持表格粗墨边条形状，改用绿色 token 着色。 */
     background-color: var(--scribdown-table-border-fill);
     background-image: none;
     -webkit-mask-image:
       var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
       var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
     -webkit-mask-position:
-      left top,
-      left bottom,
-      left top,
-      right top;
+      left var(--scribdown-frame-offset-top, 2px) top -4px,
+      left var(--scribdown-frame-offset-bottom, 0px) bottom -1px,
+      left -4px top var(--scribdown-frame-offset-left, 0px),
+      right -1px top var(--scribdown-frame-offset-right, 0px);
     -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
     -webkit-mask-size:
       var(--scribdown-table-border-tile-horizontal), var(--scribdown-table-border-tile-horizontal),
@@ -379,14 +412,137 @@
       var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
       var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
     mask-position:
-      left 2px top -4px,
-      left 0px bottom -1px,
-      left -4px top 0px,
-      right -1px top 0px;
+      left var(--scribdown-frame-offset-top, 2px) top -4px,
+      left var(--scribdown-frame-offset-bottom, 0px) bottom -1px,
+      left -4px top var(--scribdown-frame-offset-left, 0px),
+      right -1px top var(--scribdown-frame-offset-right, 0px);
     mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
     mask-size:
       var(--scribdown-table-border-tile-horizontal), var(--scribdown-table-border-tile-horizontal),
       var(--scribdown-table-border-tile-vertical), var(--scribdown-table-border-tile-vertical);
     mask-mode: alpha, alpha, alpha, alpha;
+  }
+}
+
+@supports ((mask-image: url("")) and (mask-composite: intersect)) {
+  .scribdown-markdown :is(.scribdown-table, table)::after {
+    /* 关键步骤：12 层粗墨九宫格遮罩：
+       9-12 层平铺粗墨四边（add）→ 5-8 层径向羽化挖空四角（intersect）→ 1-4 层叠回粗墨圆角（add）。 */
+    -webkit-mask-image:
+      var(--scribdown-rough-corner-shadow-tl), var(--scribdown-rough-corner-shadow-tr),
+      var(--scribdown-rough-corner-shadow-br), var(--scribdown-rough-corner-shadow-bl),
+      radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
+      var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
+    -webkit-mask-position:
+      left top,
+      right top,
+      right bottom,
+      left bottom,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      left var(--scribdown-frame-offset-top, 2px) top -4px,
+      left var(--scribdown-frame-offset-bottom, 0px) bottom -1px,
+      left -4px top var(--scribdown-frame-offset-left, 0px),
+      right -1px top var(--scribdown-frame-offset-right, 0px);
+    -webkit-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+      repeat-x, repeat-x, repeat-y, repeat-y;
+    -webkit-mask-size:
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      var(--scribdown-table-border-tile-horizontal),
+      var(--scribdown-table-border-tile-horizontal),
+      var(--scribdown-table-border-tile-vertical),
+      var(--scribdown-table-border-tile-vertical);
+    -webkit-mask-mode:
+      alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
+    -webkit-mask-composite:
+      source-over, source-over, source-over, source-over, source-in, source-in, source-in,
+      source-in, source-over, source-over, source-over, source-over;
+    mask-image:
+      var(--scribdown-rough-corner-shadow-tl), var(--scribdown-rough-corner-shadow-tr),
+      var(--scribdown-rough-corner-shadow-br), var(--scribdown-rough-corner-shadow-bl),
+      radial-gradient(
+        circle at 0 0,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 0 100%,
+        transparent calc(var(--scribdown-table-corner-cut) - 2px),
+        #000 calc(var(--scribdown-table-corner-cut) + 2px)
+      ),
+      var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
+      var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
+    mask-position:
+      left top,
+      right top,
+      right bottom,
+      left bottom,
+      0 0,
+      0 0,
+      0 0,
+      0 0,
+      left var(--scribdown-frame-offset-top, 2px) top -4px,
+      left var(--scribdown-frame-offset-bottom, 0px) bottom -1px,
+      left -4px top var(--scribdown-frame-offset-left, 0px),
+      right -1px top var(--scribdown-frame-offset-right, 0px);
+    mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+      repeat-x, repeat-x, repeat-y, repeat-y;
+    mask-size:
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      var(--scribdown-table-corner-size) var(--scribdown-table-corner-size),
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      var(--scribdown-table-border-tile-horizontal),
+      var(--scribdown-table-border-tile-horizontal),
+      var(--scribdown-table-border-tile-vertical),
+      var(--scribdown-table-border-tile-vertical);
+    mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
+    mask-composite:
+      add, add, add, add, intersect, intersect, intersect, intersect, add, add, add, add;
   }
 }
