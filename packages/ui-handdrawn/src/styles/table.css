@@ -88,7 +88,11 @@
 
   .scribdown-content-scroll .scribdown-app {
     --scribdown-table-available-width: calc(
-      100cqi - 2 * (var(--scribdown-space-5) + var(--scribdown-space-3))
+      100cqi - 2 *
+        (
+          var(--scribdown-app-padding-inline, var(--scribdown-space-5)) +
+            var(--scribdown-paper-padding-inline, var(--scribdown-space-3)) + 1px
+        )
     );
   }
 

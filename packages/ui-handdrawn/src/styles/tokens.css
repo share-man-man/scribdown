@@ -60,9 +60,14 @@
     var(--scribdown-color-text-primary)
   );
   /* 纸面颗粒：低饱和的褐色噪点，呼应"米黄毛边纸"。 */
-  --scribdown-palette-light-paper-grain: rgba(132, 96, 44, 0.10);
+  --scribdown-palette-light-paper-grain: rgba(132, 96, 44, 0.1);
   /* 纸面纤维：浅青苔色丝纹，与 accent 同源。 */
   --scribdown-palette-light-paper-fiber: rgba(67, 107, 91, 0.06);
+  /* 纸张裁切外缘细边色。 */
+  --scribdown-palette-light-paper-edge: rgba(168, 138, 98, 0.46);
+  /* 干净纸片贴桌外阴影（不含内侧漫反射或暗角晕染）。 */
+  --scribdown-palette-light-paper-shadow:
+    0 1px 2px rgba(47, 38, 32, 0.08), 0 8px 24px -8px rgba(47, 38, 32, 0.12);
   /* 偏移阴影：保留手绘的"墨晕"感，避免过黑。 */
   --scribdown-palette-light-shadow-sm: 2px 3px 0 rgba(47, 38, 32, 0.13);
   --scribdown-palette-light-shadow-md: 4px 6px 0 rgba(47, 38, 32, 0.18);
@@ -114,9 +119,14 @@
     var(--scribdown-color-text-primary)
   );
   /* 夜间纸面颗粒：暖琥珀微噪。 */
-  --scribdown-palette-dark-paper-grain: rgba(211, 170, 87, 0.10);
+  --scribdown-palette-dark-paper-grain: rgba(211, 170, 87, 0.1);
   /* 夜间纸面纤维：薄荷青丝纹。 */
   --scribdown-palette-dark-paper-fiber: rgba(126, 187, 171, 0.07);
+  /* 夜间纸张裁切外缘细边色。 */
+  --scribdown-palette-dark-paper-edge: rgba(104, 84, 62, 0.48);
+  /* 夜间干净纸片贴桌外阴影。 */
+  --scribdown-palette-dark-paper-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.42), 0 10px 28px -8px rgba(0, 0, 0, 0.46);
   /* 阴影更深以拉开层次。 */
   --scribdown-palette-dark-shadow-sm: 2px 3px 0 rgba(0, 0, 0, 0.36);
   --scribdown-palette-dark-shadow-md: 4px 6px 0 rgba(0, 0, 0, 0.48);
@@ -132,15 +142,15 @@
      此处取通用性优先，如需重新消除该抖动，应改为指定单一覆盖双文种的字体。 */
   /* 正文：衬线一档。西文取 modern-font-stacks 的 Transitional 组，中文接宋体系。 */
   --scribdown-font-body:
-    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman",
-    "Songti SC", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", "Songti SC",
+    "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
   /* 标题：楷体一档。Kaiti SC(macOS) / KaiTi(Windows) 均为系统自带；
      Linux 少有楷体，回退到宋体系与正文一致。西文段与正文保持同族，避免标题正文西文风格打架。 */
   --scribdown-font-heading:
-    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman",
-    "Kaiti SC", STKaiti, KaiTi, "AR PL UKai CN", "Songti SC", "SimSun", serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", "Kaiti SC",
+    STKaiti, KaiTi, "AR PL UKai CN", "Songti SC", "SimSun", serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
   /* 代码：GitHub Primer 同款。ui-monospace 仅 Safari 实现，Chrome/Edge/Firefox 会跳过，
      真正生效的是其后的系统等宽字体，故不可省略 Menlo / Consolas / Liberation Mono。 */
   --scribdown-font-code:
@@ -202,6 +212,8 @@
   --scribdown-color-blockquote-link-visited: var(--scribdown-palette-light-blockquote-link-visited);
   --scribdown-paper-grain: var(--scribdown-palette-light-paper-grain);
   --scribdown-paper-fiber: var(--scribdown-palette-light-paper-fiber);
+  --scribdown-paper-edge: var(--scribdown-palette-light-paper-edge);
+  --scribdown-paper-shadow: var(--scribdown-palette-light-paper-shadow);
   --scribdown-shadow-sm: var(--scribdown-palette-light-shadow-sm);
   --scribdown-shadow-md: var(--scribdown-palette-light-shadow-md);
 }
@@ -225,9 +237,13 @@
     --scribdown-color-blockquote-bg: var(--scribdown-palette-dark-blockquote-bg);
     --scribdown-color-blockquote-text: var(--scribdown-palette-dark-blockquote-text);
     --scribdown-color-blockquote-link: var(--scribdown-palette-dark-blockquote-link);
-    --scribdown-color-blockquote-link-visited: var(--scribdown-palette-dark-blockquote-link-visited);
+    --scribdown-color-blockquote-link-visited: var(
+      --scribdown-palette-dark-blockquote-link-visited
+    );
     --scribdown-paper-grain: var(--scribdown-palette-dark-paper-grain);
     --scribdown-paper-fiber: var(--scribdown-palette-dark-paper-fiber);
+    --scribdown-paper-edge: var(--scribdown-palette-dark-paper-edge);
+    --scribdown-paper-shadow: var(--scribdown-palette-dark-paper-shadow);
     --scribdown-shadow-sm: var(--scribdown-palette-dark-shadow-sm);
     --scribdown-shadow-md: var(--scribdown-palette-dark-shadow-md);
   }
@@ -257,6 +273,8 @@
   --scribdown-color-blockquote-link-visited: var(--scribdown-palette-dark-blockquote-link-visited);
   --scribdown-paper-grain: var(--scribdown-palette-dark-paper-grain);
   --scribdown-paper-fiber: var(--scribdown-palette-dark-paper-fiber);
+  --scribdown-paper-edge: var(--scribdown-palette-dark-paper-edge);
+  --scribdown-paper-shadow: var(--scribdown-palette-dark-paper-shadow);
   --scribdown-shadow-sm: var(--scribdown-palette-dark-shadow-sm);
   --scribdown-shadow-md: var(--scribdown-palette-dark-shadow-md);
 }

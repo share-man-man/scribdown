@@ -8,6 +8,9 @@
   padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 16px
     calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 24px;
   border-radius: var(--scribdown-frame-radius);
+  /* 关键步骤：左侧由纵向笔触色条（blockquote-bar）收边，左上与左下保持直角，避免色条两端被圆角裁切。 */
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
   overflow: hidden;
   background: var(--scribdown-color-blockquote-bg);
 }

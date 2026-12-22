@@ -488,16 +488,20 @@ html.rp-dark .home-stage__tab.is-active {
   text-align: center;
 }
 
-/* 关键步骤：试玩舞台外层已有 .scribdown-frame 手绘描边，隐藏内层正文重复边框并收紧上下留白。 */
+/* 关键步骤：试玩舞台外层已有 .scribdown-frame 手绘描边，隐藏内层正文纸张边框、叠纸阴影与书脊折痕。 */
 .home-playground__article.scribdown-markdown {
   max-width: none;
   margin: 0;
   padding: 1.25rem 1.5rem 1.5rem;
+  border: 0;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
   font-size: 15px;
 }
 
-.home-playground__article.scribdown-markdown::before {
+.home-playground__article.scribdown-markdown::before,
+.home-playground__article.scribdown-markdown::after {
   display: none;
 }
 

@@ -99,7 +99,7 @@
 .scribdown-markdown::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: var(--scribdown-frame-inset, 0);
   pointer-events: none;
   border-radius: inherit;
   background-image:
@@ -161,6 +161,8 @@
 }
 
 @supports ((mask-image: url("")) and (mask-composite: intersect)) {
+  /* 关键步骤：正文载体（.scribdown-markdown）使用近直角裁纸轮廓，不套用 13px 卡片大圆角挖空；
+     仅正文内的卡片、引用块、代码块、媒体框与浮动工具栏使用九宫格圆角合成。 */
   :is(
     .scribdown-frame,
     .scribdown-toolbar,
@@ -169,9 +171,7 @@
     .scribdown-code-block,
     .scribdown-image-frame,
     .scribdown-video-frame
-  )::after,
-  .scribdown-markdown blockquote::after,
-  .scribdown-markdown::before {
+  )::after {
     /* 关键步骤：12 层遮罩自下而上合成：
        9-12 层平铺四条直边（add）→ 5-8 层用径向渐变羽化抠掉四角（intersect）→ 1-4 层叠回手绘圆角（add）。 */
     -webkit-mask-image:
@@ -290,5 +290,83 @@
     mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
     mask-composite:
       add, add, add, add, intersect, intersect, intersect, intersect, add, add, add, add;
+  }
+
+  /* 关键步骤：引用块与提示块左侧由纵向笔触色条（blockquote-bar）直角收边，
+     仅在右上与右下两个角做径向挖空并叠回手绘圆角，左侧顶/底直边直接延伸至直角交点。 */
+  .scribdown-markdown :is(blockquote, .scribdown-callout)::after {
+    -webkit-mask-image:
+      var(--scribdown-frame-corner-tr), var(--scribdown-frame-corner-br),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
+      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
+    -webkit-mask-position:
+      right top,
+      right bottom,
+      0 0,
+      0 0,
+      var(--scribdown-frame-offset-top) top,
+      var(--scribdown-frame-offset-bottom) bottom,
+      left var(--scribdown-frame-offset-left),
+      right var(--scribdown-frame-offset-right);
+    -webkit-mask-repeat:
+      no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+    -webkit-mask-size:
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      100% 100%,
+      100% 100%,
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-vertical),
+      var(--scribdown-frame-edge-tile-vertical);
+    -webkit-mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
+    -webkit-mask-composite:
+      source-over, source-over, source-in, source-in, source-over, source-over, source-over,
+      source-over;
+    mask-image:
+      var(--scribdown-frame-corner-tr), var(--scribdown-frame-corner-br),
+      radial-gradient(
+        circle at 100% 0,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      radial-gradient(
+        circle at 100% 100%,
+        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
+        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+      ),
+      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
+      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
+    mask-position:
+      right top,
+      right bottom,
+      0 0,
+      0 0,
+      var(--scribdown-frame-offset-top) top,
+      var(--scribdown-frame-offset-bottom) bottom,
+      left var(--scribdown-frame-offset-left),
+      right var(--scribdown-frame-offset-right);
+    mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
+    mask-size:
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
+      100% 100%,
+      100% 100%,
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-horizontal),
+      var(--scribdown-frame-edge-tile-vertical),
+      var(--scribdown-frame-edge-tile-vertical);
+    mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
+    mask-composite: add, add, intersect, intersect, add, add, add, add;
   }
 }

@@ -43,7 +43,8 @@
   );
 
   position: relative;
-  border-radius: var(--scribdown-frame-radius);
+  /* 关键步骤：正文纸片载体采用利落的近直角裁切轮廓，与文内圆角卡片形成载体层级区分。 */
+  border-radius: 1.5px 2px 2px 1.5px;
   background-color: var(--scribdown-color-surface);
   background-image:
     radial-gradient(circle at 24% 14%, var(--scribdown-paper-grain) 0 1px, transparent 1.7px),
@@ -57,9 +58,32 @@
   font-weight: 400;
   color: var(--scribdown-color-text-primary);
   word-break: break-word;
+  @media screen {
+    /* 屏幕阅读保持干净清透的纸片底色与轻柔贴桌外阴影；内边距 24px 配合外层 12px 保持 768px 版心宽度。 */
+    border: 1px solid var(--scribdown-paper-edge);
+    box-shadow: var(--scribdown-paper-shadow);
+    padding-block: clamp(
+      16px,
+      calc(var(--scribdown-paper-padding-block, 24px) * var(--scribdown-density-spacing, 1)),
+      36px
+    );
+    padding-inline: var(--scribdown-paper-padding-inline, clamp(14px, 3vw, 24px));
+  }
 }
 
-/* 外层边框统一由 frame.css 的 .scribdown-markdown::before 九宫格规则绘制。 */
+/* 关键步骤：正文外缘保留极克制的微毛边纤维起伏（仅作用于 ::before 以免影响子级引用块描边）；
+   打印保持 inset: 0 避免外扩触发额外空白 PDF 页。 */
+.scribdown-markdown::before {
+  --scribdown-frame-edge-color: var(--scribdown-paper-edge);
+  opacity: 0.22;
+  z-index: 2;
+}
+
+@media screen {
+  .scribdown-markdown::before {
+    --scribdown-frame-inset: -1px;
+  }
+}
 
 .scribdown-markdown > :first-child {
   margin-top: 0;
