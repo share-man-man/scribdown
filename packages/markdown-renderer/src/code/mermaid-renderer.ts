@@ -36,6 +36,7 @@ import { unified } from "unified";
 import { visit } from "unist-util-visit";
 
 import { CODE_BLOCK_HYDRATED_DATA_KEY } from "./code-block-chrome";
+import { hashStringFnv1a } from "../syntax/frame";
 import {
   copyMarkdownTextWithFeedback,
   createMarkdownCopyButton,
@@ -69,6 +70,7 @@ import {
   MERMAID_FIT_VIEW_ZOOM,
   type MarkdownMermaidZoomBounds
 } from "./mermaid-zoom-geometry";
+import { applyMermaidPencilRoundedNodes } from "./mermaid-pencil-nodes";
 import { createMarkdownMermaidThemeVariables } from "./mermaid-theme";
 
 // 两个场景共用的图表标签。
@@ -88,6 +90,12 @@ let mermaidRenderIdCounter = 0;
 
 // Mermaid 流程图长文案的最大排版宽度，超出后由 Mermaid 参与换行和节点尺寸计算。
 const MERMAID_FLOWCHART_WRAPPING_WIDTH_PX = 200;
+
+// Mermaid 节点手绘配置（Mermaid 11 Rough.js 风格），与 Manuscript 手稿画风保持一致。
+const MERMAID_LOOK_HAND_DRAWN = "handDrawn";
+
+// Mermaid 手绘模式随机种子模数，保证确定性种子始终为正整数且跨渲染稳定。
+const MERMAID_HAND_DRAWN_SEED_MODULO = 100000;
 
 // Mermaid 工具按钮动作 dataset 键。
 const MERMAID_CONTROL_ACTION_DATA_KEY = "scribdownMermaidAction";
@@ -543,6 +551,15 @@ async function loadMermaid(): Promise<MermaidApi | undefined> {
 }
 
 /**
+ * 按图表源码计算稳定的正整数手绘随机种子，确保同一图表跨次渲染笔触完全一致。
+ * @param mermaidSource Mermaid 源码文本。
+ * @returns `[1, MERMAID_HAND_DRAWN_SEED_MODULO]` 范围内的确定性种子。
+ */
+function computeMermaidHandDrawnSeed(mermaidSource: string): number {
+  return (hashStringFnv1a(mermaidSource) % MERMAID_HAND_DRAWN_SEED_MODULO) + 1;
+}
+
+/**
  * 使用图表当前 CSS token 配置 Mermaid，并在全局队列中完成一次渲染。
  * @param mermaidApi Mermaid API 句柄。
  * @param figureElement 当前图表外层元素。
@@ -560,12 +577,17 @@ async function renderMermaidWithProjectTheme(
   const renderResultPromise = mermaidRenderQueuePromise
     .catch(() => undefined)
     .then(async () => {
-      // startOnLoad=false 由 hydrate 控制时机；strict 阻断脚本注入。
+      // 按图表源码稳定哈希生成确定性手绘种子，避免同一图表重复渲染时节点抖动跳变。
+      const handDrawnSeed = computeMermaidHandDrawnSeed(mermaidSource);
+      // startOnLoad=false 由 hydrate 控制时机；strict 阻断脚本注入；
+      // look="handDrawn" 开启 Mermaid 11 Rough.js 手绘节点与连线；
       // base 主题允许以当前元素解析出的 Scribdown CSS token 覆盖配色。
       mermaidApi.initialize({
         startOnLoad: false,
         securityLevel: "strict",
         theme: "base",
+        look: MERMAID_LOOK_HAND_DRAWN,
+        handDrawnSeed,
         markdownAutoWrap: true,
         themeVariables: createMarkdownMermaidThemeVariables(figureElement),
         flowchart: {
@@ -606,11 +628,13 @@ async function renderMermaidWithProjectTheme(
  * @param figureElement mermaid 外层 figure 容器。
  * @param canvasElement SVG 挂载点。
  * @param mermaidSource mermaid 源码文本。
+ * @param initialZoom 渲染完成后应用的缩放倍率，默认回落到视图初始倍率。
  */
 async function renderMermaidIntoCanvas(
   figureElement: HTMLElement,
   canvasElement: HTMLElement,
-  mermaidSource: string
+  mermaidSource: string,
+  initialZoom: number = VIEWER_DEFAULT_ZOOM
 ): Promise<void> {
   try {
     // 按需取得 Mermaid 渲染 API。
@@ -636,19 +660,69 @@ async function renderMermaidIntoCanvas(
 
     canvasElement.innerHTML = svg;
     bindFunctions?.(canvasElement);
+    // 关键步骤：把 Mermaid 节点统一升级为铅笔圆角边框与石墨颗粒质感（文字不经过滤镜，保持清晰）。
+    const renderedSvgElement = canvasElement.querySelector<SVGSVGElement>(":scope > svg");
+    if (renderedSvgElement) {
+      // 读取当前图表生效的主题变量，作为兜底底色与铅笔边框色。
+      const themeVars = createMarkdownMermaidThemeVariables(figureElement);
+      applyMermaidPencilRoundedNodes(
+        renderedSvgElement,
+        renderId,
+        computeMermaidHandDrawnSeed(mermaidSource),
+        {
+          nodeBackground:
+            typeof themeVars?.nodeBkg === "string" ? themeVars.nodeBkg : "transparent",
+          clusterBackground:
+            typeof themeVars?.clusterBkg === "string" ? themeVars.clusterBkg : "transparent",
+          pencilBorderColor:
+            typeof themeVars?.nodeBorder === "string" ? themeVars.nodeBorder : "currentColor"
+        }
+      );
+    }
     // 两种场景共用同一套尺寸计算与交互激活。
     const rendererState = ensureMarkdownMermaidRendererState(figureElement);
-    if (rendererState) completeMarkdownMermaidRender(rendererState);
+    if (rendererState) completeMarkdownMermaidRender(rendererState, initialZoom);
   } catch (renderError: unknown) {
     showMermaidFallback(figureElement, canvasElement, mermaidSource, renderError);
   }
 }
 
 /**
+ * 主题切换后重新按当前 CSS token 渲染容器内已加载的 Mermaid 图表，同时保留各自当前缩放倍率。
+ * @param rootElement 包含 Markdown 渲染结果的根节点。
+ */
+function rerenderMermaidBlocksForTheme(rootElement: ParentNode): void {
+  /** 已完成渲染且仍在文档树中的 Mermaid 图表集合。 */
+  const loadedFigures = rootElement.querySelectorAll<HTMLElement>(
+    `.${MERMAID_FIGURE_CLASS_NAME}.${MERMAID_FIGURE_LOADED_CLASS_NAME}`
+  );
+  loadedFigures.forEach((figureElement) => {
+    if (!figureElement.isConnected) {
+      return;
+    }
+    /** 图表画布挂载节点。 */
+    const canvasElement = figureElement.querySelector<HTMLElement>(`.${MERMAID_CANVAS_CLASS_NAME}`);
+    /** 从原文属性解析出的 Mermaid 图表源码。 */
+    const mermaidSource = parseMarkdownMermaidSource(readMarkdownSource(figureElement) ?? "");
+    if (!canvasElement || mermaidSource.length === 0) {
+      return;
+    }
+    /** 当前图表缩放倍率，重绘后原样恢复避免跳动。 */
+    const currentZoom =
+      mermaidRendererStateByFigureElement.get(figureElement)?.zoomValue ?? VIEWER_DEFAULT_ZOOM;
+    void renderMermaidIntoCanvas(figureElement, canvasElement, mermaidSource, currentZoom);
+  });
+}
+
+/**
  * SVG 就绪后启用图表控件并适配画布。
  * @param state 当前独立实例。
+ * @param targetZoom 渲染完成后的目标缩放倍率。
  */
-function completeMarkdownMermaidRender(state: MarkdownMermaidRendererState): void {
+function completeMarkdownMermaidRender(
+  state: MarkdownMermaidRendererState,
+  targetZoom: number = VIEWER_DEFAULT_ZOOM
+): void {
   state.figureElement.classList.remove(MERMAID_FIGURE_LOADING_CLASS_NAME);
   state.figureElement.classList.add(MERMAID_FIGURE_LOADED_CLASS_NAME);
   // 以 SVG 固有尺寸作为缩放基准。
@@ -669,7 +743,7 @@ function completeMarkdownMermaidRender(state: MarkdownMermaidRendererState): voi
   state.modeButtonElement.disabled = false;
   state.sceneButtonElement.disabled = false;
   refreshMarkdownMermaidRendererZoomBounds(state);
-  updateMarkdownMermaidRendererZoom(state, VIEWER_DEFAULT_ZOOM);
+  updateMarkdownMermaidRendererZoom(state, targetZoom);
   observeMarkdownMermaidRendererSize(state);
 }
 
@@ -1515,4 +1589,9 @@ function readSvgNaturalDimensions(canvasElement: HTMLElement): {
   return { width: 720, height: 480 };
 }
 
-export { createMarkdownMermaidRenderer, hydrateMermaidBlocks, MERMAID_LANGUAGE_ID };
+export {
+  createMarkdownMermaidRenderer,
+  hydrateMermaidBlocks,
+  MERMAID_LANGUAGE_ID,
+  rerenderMermaidBlocksForTheme
+};

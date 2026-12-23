@@ -6,6 +6,7 @@ import {
   CONTENT_DENSITY_STORAGE_KEY,
   CONTENT_DENSITY_MIN,
   CONTENT_DENSITY_MAX,
+  CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE,
   CONTENT_DENSITY_STEP,
   DEFAULT_CONTENT_DENSITY,
   LocaleType,
@@ -53,7 +54,10 @@ describe("content density", () => {
     expect(slider.max).toBe(String(CONTENT_DENSITY_MAX));
     expect(slider.step).toBe(String(CONTENT_DENSITY_STEP));
     expect(slider.valueAsNumber).toBe(DEFAULT_CONTENT_DENSITY);
-    expect(slider.getAttribute("aria-valuetext")).toContain("标准");
+    expect(slider.getAttribute("aria-valuetext")).toBe("100%");
+    expect(slider.getAttribute(CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE)).toBe("true");
+    // 关键步骤：紧凑程度区域不再展示「紧凑 / 宽松 / 标准」辅助文案，仅保留标题与百分比数值。
+    expect(slider.closest(".scribdown-toolbar-density")?.textContent).toBe("紧凑程度100%");
     container.querySelector<HTMLButtonElement>(".scribdown-toolbar-btn--more")!.click();
     slider.value = "120";
     slider.dispatchEvent(new Event("input", { bubbles: true }));
@@ -64,16 +68,26 @@ describe("content density", () => {
       Number(document.documentElement.style.getPropertyValue(CONTENT_DENSITY_LINE_HEIGHT_CSS_VAR))
     ).toBeCloseTo(1.75);
     expect(slider.getAttribute("aria-valuetext")).toBe("120%");
+    expect(slider.getAttribute(CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE)).toBe("false");
     expect(container.querySelector(".scribdown-toolbar-menu")?.classList.contains("is-open")).toBe(
       true
     );
     expect(localStorage.getItem(CONTENT_DENSITY_STORAGE_KEY)).toBeNull();
     slider.dispatchEvent(new Event("change", { bubbles: true }));
     expect(localStorage.getItem(CONTENT_DENSITY_STORAGE_KEY)).toBe("120");
+    // 回到 100% 后标准态属性切回 true，供样式恢复标准态手柄圆点色。
+    slider.value = String(DEFAULT_CONTENT_DENSITY);
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(slider.getAttribute(CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE)).toBe("true");
     // 关键步骤：重挂载后检查滑块与正文都恢复中间值，而非只恢复三档端点。
     document.documentElement.style.removeProperty(CONTENT_DENSITY_SPACING_CSS_VAR);
     mountMarkdownToolbar(container);
     expect(container.querySelector<HTMLInputElement>('input[type="range"]')?.value).toBe("120");
+    expect(
+      container
+        .querySelector<HTMLInputElement>('input[type="range"]')
+        ?.getAttribute(CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE)
+    ).toBe("false");
     expect(document.documentElement.style.getPropertyValue(CONTENT_DENSITY_SPACING_CSS_VAR)).toBe(
       "1.2"
     );

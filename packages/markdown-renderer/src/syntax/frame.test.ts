@@ -1,35 +1,35 @@
 // @vitest-environment jsdom
-import {
-  FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR,
-  FRAME_EDGE_TILE_VERTICAL_CSS_VAR,
-  FRAME_OFFSET_BOTTOM_CSS_VAR,
-  FRAME_OFFSET_LEFT_CSS_VAR,
-  FRAME_OFFSET_RIGHT_CSS_VAR,
-  FRAME_OFFSET_TOP_CSS_VAR,
-  FRAME_SEED_DATA_ATTRIBUTE
-} from "@scribdown/shared";
+import { FRAME_SEED_DATA_ATTRIBUTE, SYNTAX_RAND_CSS_VAR } from "@scribdown/shared";
 import { describe, expect, it } from "vitest";
 
 import { hydrateMarkdown, renderMarkdown } from "../index";
-import { computeFrameBorderVariation, hydrateFrameBorders } from "./frame";
+import { computeSyntaxRandomFactor, hydrateFrameBorders } from "./frame";
 
-describe("frame border deterministic repeat seed", () => {
-  it("computes identical offsets for the same fingerprint", () => {
+describe("unified syntax deterministic random factor", () => {
+  it("computes identical seed and normalized rand factor for the same fingerprint", () => {
     // 同一指纹第一次计算结果。
-    const first = computeFrameBorderVariation("div|scribdown-callout||Note#0");
+    const first = computeSyntaxRandomFactor("div|scribdown-callout||Note#0");
     // 同一指纹第二次计算结果，用于断言确定性一致。
-    const second = computeFrameBorderVariation("div|scribdown-callout||Note#0");
+    const second = computeSyntaxRandomFactor("div|scribdown-callout||Note#0");
 
     expect(first).toEqual(second);
-    expect(first.offsetTopPx).toBeGreaterThanOrEqual(0);
-    expect(first.offsetTopPx).toBeLessThan(200);
-    expect(first.tileHorizontalPx).toBeGreaterThanOrEqual(186);
-    expect(first.tileHorizontalPx).toBeLessThanOrEqual(214);
+    expect(first.rand).toBeGreaterThanOrEqual(0);
+    expect(first.rand).toBeLessThan(1);
   });
 
-  it("assigns distinct stable seeds across multiple cards and duplicate content", async () => {
-    // 构造多张同类卡片（含两张完全相同内容）验证错位与重复渲染稳定性。
+  it("seeds all syntax nodes deterministically while keeping outermost article unshifted", async () => {
+    // 构造覆盖标题、列表、任务项、引用、代码块、表格、图片与行内元素的完整 Markdown。
     const markdown = [
+      "# 主标题",
+      "",
+      "## 副标题",
+      "",
+      "包含 `行内代码`、==高亮==、~~删除线~~ 与 <u>下划线</u>。",
+      "",
+      "- 无序一",
+      "- 无序二",
+      "- [x] 已完成任务",
+      "",
       "> 第一段引用",
       "",
       "> 第二段引用",
@@ -42,12 +42,20 @@ describe("frame border deterministic repeat seed", () => {
       "",
       "```ts",
       "const beta = 2;",
-      "```"
+      "```",
+      "",
+      "| 列 A | 列 B |",
+      "| --- | --- |",
+      "| 1 | 2 |",
+      "",
+      "![山谷](/valley.png)",
+      "",
+      "![森林](/forest.png)"
     ].join("\n");
 
     // 渲染后的安全 HTML 文本。
     const renderedHtml = await renderMarkdown(markdown);
-    // 第一次渲染的正文根节点。
+    // 第一次渲染的正文根节点（整页纸 article）。
     const rootFirst = document.createElement("article");
     rootFirst.className = "scribdown-markdown";
     rootFirst.innerHTML = renderedHtml;
@@ -59,50 +67,54 @@ describe("frame border deterministic repeat seed", () => {
     hydrateMarkdown(rootFirst);
     hydrateMarkdown(rootSecond);
 
-    // 第一次渲染中的全部引用块。
-    const quotesFirst = Array.from(rootFirst.querySelectorAll<HTMLElement>("blockquote"));
-    // 第二次渲染中的全部引用块。
-    const quotesSecond = Array.from(rootSecond.querySelectorAll<HTMLElement>("blockquote"));
-    // 第一次渲染中的全部代码块。
-    const codeBlocksFirst = Array.from(
-      rootFirst.querySelectorAll<HTMLElement>(".scribdown-code-block")
-    );
+    // 最外层整页纸 article 保持端正稳定，不写入随机因子或种子。
+    expect(rootFirst.getAttribute(FRAME_SEED_DATA_ATTRIBUTE)).toBeNull();
+    expect(rootFirst.style.getPropertyValue(SYNTAX_RAND_CSS_VAR)).toBe("");
 
-    expect(quotesFirst).toHaveLength(3);
-    expect(codeBlocksFirst).toHaveLength(2);
-
-    // 同一卡片两次渲染得到完全一致的种子与偏移。
-    expect(quotesFirst[0].getAttribute(FRAME_SEED_DATA_ATTRIBUTE)).toBe(
-      quotesSecond[0].getAttribute(FRAME_SEED_DATA_ATTRIBUTE)
-    );
-    expect(quotesFirst[0].style.getPropertyValue(FRAME_OFFSET_TOP_CSS_VAR)).toBe(
-      quotesSecond[0].style.getPropertyValue(FRAME_OFFSET_TOP_CSS_VAR)
-    );
+    // 各类语法节点均写入 [0, 1) 归一化随机因子，且跨次渲染完全一致。
+    const selectors = [
+      "h1",
+      "h2",
+      "code:not(pre code)",
+      "mark",
+      "del",
+      "u",
+      "li",
+      "blockquote",
+      ".scribdown-code-block",
+      ".scribdown-table",
+      ".scribdown-image-frame"
+    ];
+    for (const selector of selectors) {
+      // 第一次渲染命中的首个节点。
+      const nodeFirst = rootFirst.querySelector<HTMLElement>(selector);
+      // 第二次渲染命中的首个节点。
+      const nodeSecond = rootSecond.querySelector<HTMLElement>(selector);
+      expect(nodeFirst, `missing ${selector}`).not.toBeNull();
+      // 节点上的随机因子文本。
+      const randText = nodeFirst!.style.getPropertyValue(SYNTAX_RAND_CSS_VAR);
+      expect(randText).toMatch(/^0(?:\.\d{1,4})?$/u);
+      expect(randText).toBe(nodeSecond!.style.getPropertyValue(SYNTAX_RAND_CSS_VAR));
+    }
 
     // 不同内容与重复内容的三张引用卡各自得到不同种子，避免同相位克隆。
-    const quoteSeeds = new Set(
-      quotesFirst.map((quote) => quote.getAttribute(FRAME_SEED_DATA_ATTRIBUTE))
-    );
-    expect(quoteSeeds.size).toBe(3);
+    const quotes = Array.from(rootFirst.querySelectorAll<HTMLElement>("blockquote"));
+    expect(quotes).toHaveLength(3);
+    expect(new Set(quotes.map((el) => el.getAttribute(FRAME_SEED_DATA_ATTRIBUTE))).size).toBe(3);
 
-    // 两个代码块也得到不同的平铺偏差，并同时写入四边偏移和周期变量。
-    expect(codeBlocksFirst[0].getAttribute(FRAME_SEED_DATA_ATTRIBUTE)).not.toBe(
-      codeBlocksFirst[1].getAttribute(FRAME_SEED_DATA_ATTRIBUTE)
+    // 两个代码块和两张图片各自得到不同的随机因子。
+    const codeBlocks = Array.from(rootFirst.querySelectorAll<HTMLElement>(".scribdown-code-block"));
+    expect(codeBlocks).toHaveLength(2);
+    expect(codeBlocks[0].style.getPropertyValue(SYNTAX_RAND_CSS_VAR)).not.toBe(
+      codeBlocks[1].style.getPropertyValue(SYNTAX_RAND_CSS_VAR)
     );
-    expect(codeBlocksFirst[0].style.getPropertyValue(FRAME_OFFSET_BOTTOM_CSS_VAR)).toMatch(
-      /^\d+px$/u
+
+    const imageFrames = Array.from(
+      rootFirst.querySelectorAll<HTMLElement>(".scribdown-image-frame")
     );
-    expect(codeBlocksFirst[0].style.getPropertyValue(FRAME_OFFSET_LEFT_CSS_VAR)).toMatch(
-      /^\d+px$/u
-    );
-    expect(codeBlocksFirst[0].style.getPropertyValue(FRAME_OFFSET_RIGHT_CSS_VAR)).toMatch(
-      /^\d+px$/u
-    );
-    expect(codeBlocksFirst[0].style.getPropertyValue(FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR)).toMatch(
-      /^\d+px 6px$/u
-    );
-    expect(codeBlocksFirst[0].style.getPropertyValue(FRAME_EDGE_TILE_VERTICAL_CSS_VAR)).toMatch(
-      /^6px \d+px$/u
+    expect(imageFrames).toHaveLength(2);
+    expect(imageFrames[0].style.getPropertyValue(SYNTAX_RAND_CSS_VAR)).not.toBe(
+      imageFrames[1].style.getPropertyValue(SYNTAX_RAND_CSS_VAR)
     );
   });
 
@@ -129,37 +141,26 @@ describe("frame border deterministic repeat seed", () => {
     expect(loadingFigure.getAttribute(FRAME_SEED_DATA_ATTRIBUTE)).toBe(
       loadedFigure.getAttribute(FRAME_SEED_DATA_ATTRIBUTE)
     );
+    expect(loadingFigure.style.getPropertyValue(SYNTAX_RAND_CSS_VAR)).toBe(
+      loadedFigure.style.getPropertyValue(SYNTAX_RAND_CSS_VAR)
+    );
   });
 
-  it("seeds table wrappers with offsets without overriding 12px shadow tile sizes", async () => {
-    // 含两个表格的 Markdown，验证表格壳层获取独立种子且不写入 6px 细边周期变量。
-    const markdown = [
-      "| 列 A | 列 B |",
-      "| --- | --- |",
-      "| 1 | 2 |",
-      "",
-      "| 列 C | 列 D |",
-      "| --- | --- |",
-      "| 3 | 4 |"
-    ].join("\n");
+  it("mounts animation-paper peg holes and four corner trim marks idempotently", () => {
+    /** 正文纸张容器。 */
+    const article = document.createElement("article");
+    article.className = "scribdown-markdown";
+    article.innerHTML = "<p>正文段落</p>";
 
-    // 渲染后的 HTML 文本。
-    const renderedHtml = await renderMarkdown(markdown);
-    // 测试用正文容器。
-    const rootElement = document.createElement("article");
-    rootElement.className = "scribdown-markdown";
-    rootElement.innerHTML = renderedHtml;
+    hydrateMarkdown(article);
+    hydrateMarkdown(article);
 
-    hydrateMarkdown(rootElement);
-
-    // 全部表格壳层节点。
-    const tableWrappers = Array.from(rootElement.querySelectorAll<HTMLElement>(".scribdown-table"));
-    expect(tableWrappers).toHaveLength(2);
-    expect(tableWrappers[0].getAttribute(FRAME_SEED_DATA_ATTRIBUTE)).not.toBe(
-      tableWrappers[1].getAttribute(FRAME_SEED_DATA_ATTRIBUTE)
-    );
-    expect(tableWrappers[0].style.getPropertyValue(FRAME_OFFSET_TOP_CSS_VAR)).toMatch(/^\d+px$/u);
-    expect(tableWrappers[0].style.getPropertyValue(FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR)).toBe("");
-    expect(tableWrappers[0].style.getPropertyValue(FRAME_EDGE_TILE_VERTICAL_CSS_VAR)).toBe("");
+    /** 纸张壳层装饰节点，应仅挂载一次且对无障碍树隐藏。 */
+    const decors = article.querySelectorAll(":scope > .scribdown-sheet-decor");
+    expect(decors).toHaveLength(1);
+    expect(decors[0].getAttribute("aria-hidden")).toBe("true");
+    expect(decors[0].querySelectorAll(".scribdown-sheet-peg-hole")).toHaveLength(2);
+    expect(decors[0].querySelectorAll(".scribdown-sheet-peg-slot")).toHaveLength(1);
+    expect(decors[0].querySelectorAll(".scribdown-sheet-trim")).toHaveLength(4);
   });
 });

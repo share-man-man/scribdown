@@ -111,9 +111,19 @@ export const SOURCE_LINE_OFFSCREEN_HINT_BOTTOM_CLASS_NAME =
 export const SCRIBDOWN_TOOLBAR_CLASS_NAME = "scribdown-toolbar";
 
 /**
+ * 浮动工具栏最小化状态修饰 class：收起章节指示器、目录与更多入口，仅保留右上角紧凑展开按钮。
+ */
+export const SCRIBDOWN_TOOLBAR_MINIMIZED_CLASS_NAME = "scribdown-toolbar--minimized";
+
+/**
  * 工具栏单个按钮 class。
  */
 export const SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME = "scribdown-toolbar-btn";
+
+/**
+ * 浮动工具栏最小化后用于恢复展开的按钮修饰 class。
+ */
+export const SCRIBDOWN_TOOLBAR_RESTORE_BTN_CLASS_NAME = "scribdown-toolbar-btn--restore";
 
 /**
  * 工具栏目录面板 class。
@@ -165,9 +175,16 @@ export const TOC_WIDTH_CSS_VAR = "--scribdown-toc-width";
 export const MERMAID_BODY_HEIGHT_CSS_VAR = "--scribdown-mermaid-body-height";
 
 /**
- * 手绘边框确定性随机种子的 data 属性名：由 hydration 按块内容稳定哈希写入，便于调试与测试验证。
+ * 手绘边框确定性随机种子的 data 属性名：由 hydration 按节点内容稳定哈希写入，便于调试与测试验证。
  */
 export const FRAME_SEED_DATA_ATTRIBUTE = "data-scribdown-frame-seed";
+
+/**
+ * 语法节点统一确定性随机因子的 CSS 自定义属性名（取值范围 `[0, 1)`，保留 4 位小数）。
+ * 边框相位、标题下划线偏移、列表图标微旋、图片与胶带微倾等所有手绘扰动均由 CSS 基于该单一因子派生；
+ * 最外层 `.scribdown-markdown` 整页纸不写入该变量，保持端正稳定。
+ */
+export const SYNTAX_RAND_CSS_VAR = "--scribdown-rand";
 
 /**
  * 手绘边框顶边平铺相位偏移的 CSS 自定义属性名（单位 px）。
@@ -198,6 +215,21 @@ export const FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR = "--scribdown-frame-edge-tile-h
  * 手绘边框竖边平铺尺寸的 CSS 自定义属性名（形如 `6px 204px`）。
  */
 export const FRAME_EDGE_TILE_VERTICAL_CSS_VAR = "--scribdown-frame-edge-tile-vertical";
+
+/**
+ * 相纸图片微倾斜角度的 CSS 自定义属性名（形如 `-0.7deg`）。
+ */
+export const IMAGE_ROTATE_CSS_VAR = "--scribdown-image-rotate";
+
+/**
+ * 图片左上角胶带微倾斜角度的 CSS 自定义属性名（形如 `-34.2deg`）。
+ */
+export const IMAGE_TAPE_LEFT_ROTATE_CSS_VAR = "--scribdown-image-tape-left-rotate";
+
+/**
+ * 图片右上角胶带微倾斜角度的 CSS 自定义属性名（形如 `26.5deg`）。
+ */
+export const IMAGE_TAPE_RIGHT_ROTATE_CSS_VAR = "--scribdown-image-tape-right-rotate";
 
 /**
  * 工具栏挂载时用于包裹 container 已有内容的 wrapper class，作为 flex 流中的正文 item，与 TOC 横向并列。
@@ -272,6 +304,33 @@ export const SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME =
   "scribdown-toolbar-menu-group-choices";
 
 /**
+ * 工具栏侧向弹出的手绘子菜单浮层外壳 class（承载非滚动九宫格钢笔边框，包裹内部可滚动 listbox）。
+ */
+export const SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME = "scribdown-toolbar-menu-popover";
+
+/**
+ * 工具栏菜单分组「侧向手绘浮层」共用修饰 class（页面宽度与语言子菜单共用）。
+ */
+export const SCRIBDOWN_TOOLBAR_MENU_GROUP_POPOVER_CLASS_NAME =
+  "scribdown-toolbar-menu-group--popover";
+
+/**
+ * 工具栏菜单「页面宽度」分组修饰 class。
+ */
+export const SCRIBDOWN_TOOLBAR_MENU_GROUP_WIDTH_CLASS_NAME = "scribdown-toolbar-menu-group--width";
+
+/**
+ * 工具栏菜单「主题切换」分组修饰 class。
+ */
+export const SCRIBDOWN_TOOLBAR_MENU_GROUP_THEME_CLASS_NAME = "scribdown-toolbar-menu-group--theme";
+
+/**
+ * 工具栏菜单「语言切换」分组修饰 class。
+ */
+export const SCRIBDOWN_TOOLBAR_MENU_GROUP_LANGUAGE_CLASS_NAME =
+  "scribdown-toolbar-menu-group--language";
+
+/**
  * 工具栏目录侧栏顶部标题行 class。
  */
 export const SCRIBDOWN_TOOLBAR_TOC_PANEL_TITLE_CLASS_NAME = "scribdown-toolbar-toc-panel-title";
@@ -338,9 +397,6 @@ export const SCRIBDOWN_TOOLBAR_DENSITY_CLASS_NAME = "scribdown-toolbar-density";
 
 /** 手绘轨道与原生滑块共用的定位容器。 */
 export const SCRIBDOWN_TOOLBAR_DENSITY_SLIDER_CLASS_NAME = "scribdown-toolbar-density-slider";
-
-/** 紧凑程度滑块端点提示。 */
-export const SCRIBDOWN_TOOLBAR_DENSITY_LABELS_CLASS_NAME = "scribdown-toolbar-density-labels";
 
 /** 打印前等待正文图片、图表和字体的最长时间，超时由宿主询问用户是否继续。 */
 export const PRINT_RESOURCE_TIMEOUT_MS = 15_000;

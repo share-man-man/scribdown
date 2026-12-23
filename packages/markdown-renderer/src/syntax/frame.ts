@@ -1,29 +1,38 @@
 /**
- * 手绘边框增强：
+ * 手绘质感增强：
  * 1. rehypeFrameClass：为用户手写的内容折叠块 <details> 打上 scribdown-details + scribdown-frame，
  *    并为其 summary 打上折叠箭头 class；
- * 2. hydrateFrameBorders：在 DOM hydration 阶段，为每个带手绘边框的块级容器按内容稳定哈希
- *    生成确定性平铺相位偏移与轻微周期变化，避免相邻多个卡片边框出现复制粘贴般的同相位纹路。
+ * 2. hydrateFrameBorders：在 DOM hydration 阶段，为正文内每个语法节点按内容稳定哈希写入
+ *    统一的确定性随机因子 `--scribdown-rand`（[0, 1)），由 CSS 按该单一因子派生边框相位、
+ *    标题下划线偏移、列表 / 任务图标微旋、图片与胶带微倾等全部手绘扰动；
+ *    最外层 `.scribdown-markdown` 整页纸保持稳定，不写入随机因子或偏移。
  */
 
 import {
+  CALLOUT_CLASS_NAME,
   CODE_BLOCK_CLASS_NAME,
   DETAILS_CLASS_NAME,
   DISCLOSURE_SUMMARY_CLASS_NAME,
   FRAME_CLASS_NAME,
-  FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR,
-  FRAME_EDGE_TILE_VERTICAL_CSS_VAR,
-  FRAME_OFFSET_BOTTOM_CSS_VAR,
-  FRAME_OFFSET_LEFT_CSS_VAR,
-  FRAME_OFFSET_RIGHT_CSS_VAR,
-  FRAME_OFFSET_TOP_CSS_VAR,
   FRAME_SEED_DATA_ATTRIBUTE,
+  FRONTMATTER_CLASS_NAME,
   IMAGE_FRAME_CLASS_NAME,
   MARKDOWN_SOURCE_DATA_ATTRIBUTE,
+  MATH_DISPLAY_CLASS_NAME,
+  MATH_ERROR_CLASS_NAME,
+  MATH_INLINE_CLASS_NAME,
   MERMAID_FIGURE_CLASS_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
+  SHEET_DECOR_CLASS_NAME,
+  SHEET_PEGS_CLASS_NAME,
+  SHEET_PEG_HOLE_CLASS_NAME,
+  SHEET_PEG_SLOT_CLASS_NAME,
+  SHEET_TRIM_CLASS_NAME,
+  SHEET_TRIM_CORNER_CLASS_NAMES,
+  SYNTAX_RAND_CSS_VAR,
   TABLE_WRAPPER_CLASS_NAME,
   TOC_CLASS_NAME,
+  TOC_ITEM_CLASS_PREFIX,
   VIDEO_FRAME_CLASS_NAME
 } from "@scribdown/shared";
 
@@ -40,45 +49,45 @@ const FNV1A_PRIME = 0x01000193;
 // 内容指纹参与哈希的最大字符数，防止超大代码块或长引用反复扫描全文。
 const FRAME_FINGERPRINT_MAX_LENGTH = 256;
 
-// 横竖边条基础厚度（px），必须与 rough-line-horizontal / vertical 的画布厚度一致。
-const FRAME_EDGE_THICKNESS_PX = 6;
-
-// 边条平铺相位偏移上限（px，对应 200px 基础周期）。
-const FRAME_OFFSET_RANGE_PX = 200;
-
-// 边条平铺长度的微调范围（px）：±14px 内微幅拉伸周期，避免相邻卡片波浪同频锁相。
-const FRAME_TILE_LENGTH_MIN_PX = 186;
-const FRAME_TILE_LENGTH_SPAN_PX = 29;
-
-// 需要分配确定性手绘边框种子的容器选择器（统一引用 @scribdown/shared 类名常量）。
-const FRAME_BORDER_TARGET_SELECTOR = [
+// 需要分配统一确定性随机因子 `--scribdown-rand` 的语法节点选择器（不包含最外层整页纸容器）。
+const SYNTAX_RANDOM_TARGET_SELECTOR = [
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  `li:not(.${TOC_ITEM_CLASS_PREFIX})`,
   `.${FRAME_CLASS_NAME}`,
+  `.${FRONTMATTER_CLASS_NAME}`,
+  `.${TOC_CLASS_NAME}`,
+  `.${DETAILS_CLASS_NAME}`,
   "blockquote",
+  `.${CALLOUT_CLASS_NAME}`,
   `.${CODE_BLOCK_CLASS_NAME}`,
   `.${MERMAID_FIGURE_CLASS_NAME}`,
   `.${IMAGE_FRAME_CLASS_NAME}`,
   `.${VIDEO_FRAME_CLASS_NAME}`,
-  `.${TABLE_WRAPPER_CLASS_NAME}`
+  `.${TABLE_WRAPPER_CLASS_NAME}`,
+  `.${MATH_DISPLAY_CLASS_NAME}`,
+  `.${MATH_ERROR_CLASS_NAME}.${MATH_INLINE_CLASS_NAME}`,
+  "hr",
+  "mark",
+  "del",
+  "s",
+  "u",
+  "code:not(pre code)",
+  "kbd"
 ].join(", ");
 
 /**
- * 单个手绘边框计算出的确定性平铺参数。
+ * 单个语法节点计算出的确定性随机种子与归一化随机因子。
  */
-interface FrameBorderVariation {
+interface SyntaxRandomFactor {
   /** 确定性 32 位无符号种子。 */
   seed: number;
-  /** 顶边横移相位（px）。 */
-  offsetTopPx: number;
-  /** 底边横移相位（px）。 */
-  offsetBottomPx: number;
-  /** 左边纵移相位（px）。 */
-  offsetLeftPx: number;
-  /** 右边纵移相位（px）。 */
-  offsetRightPx: number;
-  /** 横边平铺周期（px）。 */
-  tileHorizontalPx: number;
-  /** 竖边平铺周期（px）。 */
-  tileVerticalPx: number;
+  /** 归一化确定性随机因子，范围 `[0, 1)`，保留 4 位小数。 */
+  rand: number;
 }
 
 /**
@@ -166,47 +175,28 @@ function createSeededRandom(seed: number): () => number {
 }
 
 /**
- * 根据指纹字符串计算确定性的四边平铺相位与轻微周期偏差。
- * @param fingerprint 唯一描述卡片内容与同内容出现序号的指纹字符串。
- * @returns 包含确定性种子、四边偏移与横竖平铺周期的参数对象。
+ * 根据节点指纹计算统一的确定性种子与归一化随机因子 `[0, 1)`。
+ * @param fingerprint 唯一描述节点类型、内容与同内容出现序号的指纹字符串。
+ * @returns 包含 32 位无符号种子与 4 位小数随机因子的对象。
  */
-function computeFrameBorderVariation(fingerprint: string): FrameBorderVariation {
+function computeSyntaxRandomFactor(fingerprint: string): SyntaxRandomFactor {
   // 由内容指纹哈希得到的稳定 32 位种子。
   const seed = hashStringFnv1a(fingerprint);
-  // 绑定当前种子的伪随机序列，依次采样 6 个独立维度。
-  const nextRandom = createSeededRandom(seed);
-  // 顶边平铺相位偏移（px）。
-  const offsetTopPx = Math.floor(nextRandom() * FRAME_OFFSET_RANGE_PX);
-  // 底边平铺相位偏移（px）。
-  const offsetBottomPx = Math.floor(nextRandom() * FRAME_OFFSET_RANGE_PX);
-  // 左边平铺相位偏移（px）。
-  const offsetLeftPx = Math.floor(nextRandom() * FRAME_OFFSET_RANGE_PX);
-  // 右边平铺相位偏移（px）。
-  const offsetRightPx = Math.floor(nextRandom() * FRAME_OFFSET_RANGE_PX);
-  // 横边平铺周期（px），轻微变化以打破多卡对齐共振。
-  const tileHorizontalPx =
-    FRAME_TILE_LENGTH_MIN_PX + Math.floor(nextRandom() * FRAME_TILE_LENGTH_SPAN_PX);
-  // 竖边平铺周期（px），轻微变化以打破多卡对齐共振。
-  const tileVerticalPx =
-    FRAME_TILE_LENGTH_MIN_PX + Math.floor(nextRandom() * FRAME_TILE_LENGTH_SPAN_PX);
+  // 归一化随机因子（0 <= rand < 1），供 CSS 各处用三角函数与 calc 派生多维度扰动。
+  const rand = Number(createSeededRandom(seed)().toFixed(4));
 
   return {
     seed,
-    offsetTopPx,
-    offsetBottomPx,
-    offsetLeftPx,
-    offsetRightPx,
-    tileHorizontalPx,
-    tileVerticalPx
+    rand
   };
 }
 
 /**
- * 提取单个边框容器的稳定内容指纹（不依赖行号或瞬态交互 class，避免重排/加载完成时边框跳动）。
- * @param element 目标边框容器元素。
+ * 提取单个语法节点的稳定内容指纹（不依赖行号或瞬态交互 class，避免重排/加载完成时跳动）。
+ * @param element 目标语法元素。
  * @returns 归一化后的基础指纹文本。
  */
-function buildFrameBaseFingerprint(element: HTMLElement): string {
+function buildSyntaxBaseFingerprint(element: HTMLElement): string {
   // 标签名，用于区分同类文本但语义不同的元素。
   const tagName = element.tagName.toLowerCase();
   // 仅保留稳定的语义类名，过滤加载/交互瞬态修饰类。
@@ -238,63 +228,106 @@ function buildFrameBaseFingerprint(element: HTMLElement): string {
 }
 
 /**
- * 为已渲染容器内的所有手绘边框元素注入稳定、确定性的平铺相位偏移与周期微调。
- * 同一内容重复渲染结果完全一致；即使内容完全相同的两张卡片，也会按出现序号错开相位。
+ * 为已渲染容器内的所有语法节点注入统一的确定性随机因子 `--scribdown-rand`（[0, 1)）。
+ * 同一内容重复渲染结果完全一致；内容相同的同类节点会按出现序号错开随机因子；
+ * 最外层整页纸容器（`.scribdown-markdown` / `<article>`）保持端正稳定，不写入随机因子。
  * @param rootElement 包含 Markdown 渲染结果的根节点（通常为 `.scribdown-markdown`）。
  */
 function hydrateFrameBorders(rootElement: ParentNode): void {
-  // 待注入种子的边框元素列表。
-  const targetElements: HTMLElement[] = [];
-
-  // 关键步骤：若根节点自身即为 Markdown 外框容器，也一并纳入种子分配。
-  if (
-    "classList" in rootElement &&
-    "style" in rootElement &&
-    (rootElement as HTMLElement).classList.contains(SCRIBDOWN_MARKDOWN_CLASS_NAME)
-  ) {
-    targetElements.push(rootElement as HTMLElement);
-  }
-
-  // 收集正文内所有带九宫格手绘边框的子容器（用 Array.from 兼容未启用 dom.iterable 的 TS 配置）。
-  const descendants = Array.from(
-    rootElement.querySelectorAll<HTMLElement>(FRAME_BORDER_TARGET_SELECTOR)
+  // 关键步骤：仅收集正文内部的语法子节点，显式排除最外层整页纸容器本身。
+  const targetElements = Array.from(
+    rootElement.querySelectorAll<HTMLElement>(SYNTAX_RANDOM_TARGET_SELECTOR)
   );
-  for (const element of descendants) {
-    targetElements.push(element);
-  }
 
-  // 记录相同基础指纹的出现次数，保证两张内容完全一致的卡片依然错开相位。
+  // 记录相同基础指纹的出现次数，保证内容完全一致的两个节点依然错开随机因子。
   const seenFingerprintCounts = new Map<string, number>();
 
   for (const element of targetElements) {
-    // 当前容器的基础内容指纹。
-    const baseFingerprint = buildFrameBaseFingerprint(element);
-    // 相同内容卡片的稳定序号（从 0 起算）。
+    // 当前语法节点的基础内容指纹。
+    const baseFingerprint = buildSyntaxBaseFingerprint(element);
+    // 相同内容节点的稳定序号（从 0 起算）。
     const occurrenceIndex = seenFingerprintCounts.get(baseFingerprint) ?? 0;
     seenFingerprintCounts.set(baseFingerprint, occurrenceIndex + 1);
 
-    // 结合出现序号的最终指纹与确定性平铺参数。
-    const variation = computeFrameBorderVariation(`${baseFingerprint}#${occurrenceIndex}`);
+    // 结合出现序号的最终指纹与确定性随机因子。
+    const factor = computeSyntaxRandomFactor(`${baseFingerprint}#${occurrenceIndex}`);
 
-    // 关键步骤：写入可追踪的稳定种子属性与四边平铺变量，交由 frame.css / table.css 消费。
-    element.setAttribute(FRAME_SEED_DATA_ATTRIBUTE, String(variation.seed));
-    element.style.setProperty(FRAME_OFFSET_TOP_CSS_VAR, `${variation.offsetTopPx}px`);
-    element.style.setProperty(FRAME_OFFSET_BOTTOM_CSS_VAR, `${variation.offsetBottomPx}px`);
-    element.style.setProperty(FRAME_OFFSET_LEFT_CSS_VAR, `${variation.offsetLeftPx}px`);
-    element.style.setProperty(FRAME_OFFSET_RIGHT_CSS_VAR, `${variation.offsetRightPx}px`);
-
-    // 表格外框使用 12px 粗墨独立平铺周期，避免把 6px 细边周期覆写到表格壳层上。
-    if (!element.classList.contains(TABLE_WRAPPER_CLASS_NAME)) {
-      element.style.setProperty(
-        FRAME_EDGE_TILE_HORIZONTAL_CSS_VAR,
-        `${variation.tileHorizontalPx}px ${FRAME_EDGE_THICKNESS_PX}px`
-      );
-      element.style.setProperty(
-        FRAME_EDGE_TILE_VERTICAL_CSS_VAR,
-        `${FRAME_EDGE_THICKNESS_PX}px ${variation.tileVerticalPx}px`
-      );
-    }
+    // 关键步骤：仅写入单一可追踪种子与归一化随机因子，边框相位/倾角/下划线偏移均由 CSS 派生。
+    element.setAttribute(FRAME_SEED_DATA_ATTRIBUTE, String(factor.seed));
+    element.style.setProperty(SYNTAX_RAND_CSS_VAR, String(factor.rand));
   }
 }
 
-export { computeFrameBorderVariation, hydrateFrameBorders, rehypeFrameClass };
+/**
+ * 为正文纸张容器（`.scribdown-markdown`）挂载动画用纸定位孔与四角水色铅笔构图角线。
+ * 装饰层设为 `aria-hidden="true"` 且置于末尾，避免干扰 `:first-child` 与无障碍朗读，重复调用幂等。
+ * @param rootElement 包含 Markdown 渲染结果的根节点（可以是纸张容器自身或其祖先）。
+ */
+function hydrateSheetDecor(rootElement: ParentNode): void {
+  /** 需要挂载壳层装饰的正文纸张节点列表。 */
+  const sheetElements: HTMLElement[] = [];
+  if (
+    "classList" in rootElement &&
+    rootElement instanceof Element &&
+    rootElement.classList.contains(SCRIBDOWN_MARKDOWN_CLASS_NAME)
+  ) {
+    sheetElements.push(rootElement as HTMLElement);
+  } else {
+    sheetElements.push(
+      ...Array.from(rootElement.querySelectorAll<HTMLElement>(`.${SCRIBDOWN_MARKDOWN_CLASS_NAME}`))
+    );
+  }
+
+  for (const sheetElement of sheetElements) {
+    // 关键步骤：幂等检查，避免重复 hydrate 叠加多套定位孔或构图角线。
+    if (sheetElement.querySelector(`:scope > .${SHEET_DECOR_CLASS_NAME}`)) {
+      continue;
+    }
+
+    /** 所属 document，用于创建纸张壳层装饰节点。 */
+    const ownerDocument = sheetElement.ownerDocument;
+    if (!ownerDocument) {
+      continue;
+    }
+
+    /** 纸张壳层装饰外容器。 */
+    const decorElement = ownerDocument.createElement("div");
+    decorElement.className = SHEET_DECOR_CLASS_NAME;
+    decorElement.setAttribute("aria-hidden", "true");
+
+    /** 顶部居中动画用纸定位孔组（左圆孔 + 中长槽 + 右圆孔）。 */
+    const pegsElement = ownerDocument.createElement("div");
+    pegsElement.className = SHEET_PEGS_CLASS_NAME;
+    /** 左侧圆形定位孔。 */
+    const leftHoleElement = ownerDocument.createElement("i");
+    leftHoleElement.className = SHEET_PEG_HOLE_CLASS_NAME;
+    /** 中央长条定位槽。 */
+    const centerSlotElement = ownerDocument.createElement("i");
+    centerSlotElement.className = SHEET_PEG_SLOT_CLASS_NAME;
+    /** 右侧圆形定位孔。 */
+    const rightHoleElement = ownerDocument.createElement("i");
+    rightHoleElement.className = SHEET_PEG_HOLE_CLASS_NAME;
+    pegsElement.append(leftHoleElement, centerSlotElement, rightHoleElement);
+    decorElement.appendChild(pegsElement);
+
+    /** 四角构图角线方位修饰类列表。 */
+    const cornerClassNames = Object.values(SHEET_TRIM_CORNER_CLASS_NAMES);
+    for (const cornerClassName of cornerClassNames) {
+      /** 单枚构图角线装饰元素。 */
+      const trimElement = ownerDocument.createElement("i");
+      trimElement.className = `${SHEET_TRIM_CLASS_NAME} ${cornerClassName}`;
+      decorElement.appendChild(trimElement);
+    }
+
+    sheetElement.appendChild(decorElement);
+  }
+}
+
+export {
+  computeSyntaxRandomFactor,
+  createSeededRandom,
+  hashStringFnv1a,
+  hydrateFrameBorders,
+  hydrateSheetDecor,
+  rehypeFrameClass
+};

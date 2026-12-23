@@ -3,6 +3,8 @@
  */
 
 import {
+  UI_ICON_CLASS_NAME,
+  UI_ICON_VARIANT_CLASS_NAMES,
   VIEWER_CONTROL_BUTTON_CLASS_NAME,
   VIEWER_ZOOM_GROUP_CLASS_NAME,
   VIEWER_ZOOM_VALUE_CLASS_NAME
@@ -10,28 +12,17 @@ import {
 
 import { VIEWER_ZOOM_IN_TEXT, VIEWER_ZOOM_OUT_TEXT } from "./viewer-shared";
 
-// 查看器选择模式图标。
-const VIEWER_SELECT_MODE_ICON_SVG =
-  '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">' +
-  '<path d="M4.2 2.8 15 10.2l-5.1 1.1-2.7 4.4L4.2 2.8Z" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+// 查看器选择模式手绘图标（单色 SVG mask，颜色随 currentColor 注入）。
+const VIEWER_SELECT_MODE_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.selectMode}" aria-hidden="true"></span>`;
 
-// 查看器拖拽模式图标。
-const VIEWER_DRAG_MODE_ICON_SVG =
-  '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">' +
-  '<path d="M6.4 9.1V5.7a1.2 1.2 0 0 1 2.4 0v2.6-4a1.2 1.2 0 0 1 2.4 0v4-3.1a1.2 1.2 0 0 1 2.4 0v3.5-2a1.2 1.2 0 0 1 2.4 0v4.1c0 3.7-2.2 6.1-5.7 6.1-2 0-3.2-.8-4.3-2.2L3.8 12a1.3 1.3 0 0 1 1.9-1.8l.7.7V9.1Z" ' +
-  'fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+// 查看器拖拽模式手绘图标。
+const VIEWER_DRAG_MODE_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.dragMode}" aria-hidden="true"></span>`;
 
-// 查看器重置缩放图标。
-const VIEWER_RESET_ZOOM_ICON_SVG =
-  '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">' +
-  '<path d="M5.1 6.2H2.7V3.8M3.1 6a7 7 0 1 1-.1 7.7" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<path d="M10 7.2v5.6M8.6 8.5 10 7.2" fill="none" stroke="currentColor" ' +
-  'stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+// 查看器重置缩放手绘图标。
+const VIEWER_RESET_ZOOM_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.resetZoom}" aria-hidden="true"></span>`;
+
+// 查看器关闭手绘图标（单色钢笔叉，颜色随 currentColor 注入）。
+const VIEWER_CLOSE_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.close}" aria-hidden="true"></span>`;
 
 /**
  * 共用缩放控件的可访问名称。
@@ -136,6 +127,7 @@ function createMarkdownViewerZoomControls(
 export {
   createMarkdownViewerControlButton,
   createMarkdownViewerZoomControls,
+  VIEWER_CLOSE_ICON_SVG,
   VIEWER_DRAG_MODE_ICON_SVG,
   VIEWER_RESET_ZOOM_ICON_SVG,
   VIEWER_SELECT_MODE_ICON_SVG

@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  FRAME_CLASS_NAME,
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   getActiveLocale,
   IMAGE_VIEWER_VIEWPORT_CLASS_NAME,
   LocalePreference,
   LocaleType,
+  SCRIBDOWN_THEME_DARK_CLASS_NAME,
+  SCRIBDOWN_THEME_LIGHT_CLASS_NAME,
   SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME,
+  THEME_PREFERENCE_STORAGE_KEY,
+  ThemePreference,
   setActiveLocale
 } from "@scribdown/shared";
 
@@ -20,6 +27,11 @@ beforeAll(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
+  document.documentElement.classList.remove(
+    SCRIBDOWN_THEME_DARK_CLASS_NAME,
+    SCRIBDOWN_THEME_LIGHT_CLASS_NAME
+  );
+  localStorage.removeItem(THEME_PREFERENCE_STORAGE_KEY);
   setActiveLocale(LocaleType.SimplifiedChinese);
 });
 
@@ -59,10 +71,11 @@ describe("hydrateMarkdown", () => {
     const gutterLines = figureElement?.querySelectorAll(".scribdown-code-block__gutter-line");
     expect(gutterLines).toHaveLength(4);
 
-    // 复制按钮携带原始代码文本与可访问名称。
+    // 复制按钮复用通用 scribdown-copy-button 组件，携带原始代码文本与可访问名称。
     const copyButton = figureElement?.querySelector<HTMLButtonElement>(
       "button.scribdown-code-block__copy"
     );
+    expect(copyButton?.classList.contains("scribdown-copy-button")).toBe(true);
     expect(copyButton?.getAttribute("aria-label")).toBe("复制代码");
     expect(copyButton?.dataset.scribdownCodeSource).toContain("const a = 1;");
   });
@@ -115,7 +128,9 @@ describe("hydrateMarkdown", () => {
       "100%"
     );
     expect(zoomGroupElement?.querySelector("button[aria-label='放大图表']")).not.toBeNull();
-    expect(controlsElement?.querySelector("button[aria-label='重置缩放'] svg")).not.toBeNull();
+    expect(
+      controlsElement?.querySelector("button[aria-label='重置缩放'] .scribdown-ui-icon--reset-zoom")
+    ).not.toBeNull();
     expect(controlsElement?.querySelector("button[aria-label='复制内容']")).not.toBeNull();
     expect(controlsElement?.querySelector("button[aria-label='全屏查看图表']")).not.toBeNull();
   });
@@ -245,6 +260,17 @@ describe("hydrateMarkdown", () => {
     /** 放大图片后承接横向和纵向滚动的视口。 */
     const viewport = document.querySelector(`dialog[open] .${IMAGE_VIEWER_VIEWPORT_CLASS_NAME}`);
     expect(viewport?.classList.contains(SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME)).toBe(true);
+    // 图片查看器缩放组、重置按钮与关闭按钮均套用紧凑铅笔圆角边框与手绘关闭图标。
+    expect(
+      document.querySelectorAll(
+        `dialog[open] .scribdown-image-viewer__controls > .${FRAME_PENCIL_COMPACT_CLASS_NAME}`
+      )
+    ).toHaveLength(3);
+    expect(
+      document.querySelector(
+        "dialog[open] .scribdown-image-viewer__button--close .scribdown-ui-icon--close"
+      )
+    ).not.toBeNull();
   });
 });
 
@@ -268,9 +294,9 @@ describe("mountMarkdownToolbar", () => {
       ".scribdown-content-area > .scribdown-content-scroll"
     );
     expect(contentScroll?.querySelector("h2")).not.toBeNull();
-    /** 页面宽度和语言各有一个可独立滚动的选择列表。 */
+    /** 页面宽度、主题和语言各有一个可独立滚动的选择列表。 */
     const choiceLists = Array.from(container.querySelectorAll('[role="listbox"]'));
-    expect(choiceLists).toHaveLength(2);
+    expect(choiceLists).toHaveLength(3);
     for (const scrollRegion of [contentScroll, tocPanel, ...choiceLists]) {
       expect(scrollRegion?.classList.contains(SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME)).toBe(true);
     }
@@ -306,16 +332,36 @@ describe("mountMarkdownToolbar", () => {
     );
     mountMarkdownToolbar(container, { scrollToHeading: () => {}, onLocaleChange, onExportPdf });
     expect(container.querySelector('[role="menu"]')?.textContent).toContain("导出 PDF");
+    /** 顶部操作区菜单项文案列表，用于确认「最小化菜单」排在「导出 PDF」之前。 */
+    const topActionLabels = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[role="menu"] > button[role="menuitem"]')
+    ).map((element) => element.textContent?.trim());
+    expect(topActionLabels).toEqual(["回到顶部", "最小化菜单", "导出 PDF"]);
 
     /** 「更多」按钮，展开后才能操作语言切换器。 */
     const moreButton = container.querySelector<HTMLButtonElement>(".scribdown-toolbar-btn--more");
     moreButton?.click();
 
-    /** 语言下拉触发行，在两个 select 类型菜单项中按可见文案定位。 */
-    const languageTrigger = Array.from(
+    /** 页面宽度下拉触发行与语言下拉触发行。 */
+    const selectTriggers = Array.from(
       container.querySelectorAll<HTMLButtonElement>(".scribdown-toolbar-menu-item--select")
-    ).find((element) => element.textContent?.includes("语言"));
+    );
+    /** 页面宽度下拉触发行，用于验证与语言浮层对齐且互斥展开。 */
+    const widthTrigger = selectTriggers.find((element) => element.textContent?.includes("宽度"));
+    /** 语言下拉触发行，在两个 select 类型菜单项中按可见文案定位。 */
+    const languageTrigger = selectTriggers.find((element) => element.textContent?.includes("语言"));
+    widthTrigger?.click();
+    expect(
+      widthTrigger?.parentElement?.querySelector(
+        `.${SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME}.${FRAME_CLASS_NAME} > [role="listbox"]`
+      )
+    ).not.toBeNull();
+    expect(widthTrigger?.getAttribute("aria-expanded")).toBe("true");
+
     languageTrigger?.click();
+    // 展开语言浮层时，页面宽度浮层自动收起避免两个侧向浮层重叠。
+    expect(widthTrigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(languageTrigger?.getAttribute("aria-expanded")).toBe("true");
 
     /** 语言下拉自身包含的选项，排除同一菜单内页面宽度的四个选项。 */
     const languageOptions = languageTrigger?.parentElement?.querySelectorAll<HTMLButtonElement>(
@@ -324,6 +370,12 @@ describe("mountMarkdownToolbar", () => {
     expect(
       languageTrigger?.parentElement?.classList.contains("scribdown-toolbar-menu-group--language")
     ).toBe(true);
+    // 语言子菜单由非滚动手绘外框外壳包裹可滚动列表。
+    expect(
+      languageTrigger?.parentElement?.querySelector(
+        `.${SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME}.${FRAME_CLASS_NAME} > [role="listbox"]`
+      )
+    ).not.toBeNull();
     expect(languageOptions).toHaveLength(10);
     expect(Array.from(languageOptions ?? []).map((option) => option.textContent?.trim())).toEqual([
       "English",
@@ -377,5 +429,165 @@ describe("mountMarkdownToolbar", () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe("");
     englishMoreButton?.click();
     expect(englishMoreButton?.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("minimizes the floating toolbar from the More menu and restores it cleanly", async () => {
+    /** 最小化交互测试的宿主容器。 */
+    const container = document.createElement("div");
+    container.className = "scribdown-markdown";
+    container.innerHTML = await renderMarkdown("## 章节一");
+    document.body.append(container);
+
+    mountMarkdownToolbar(container, { scrollToHeading: () => {} });
+
+    /** 浮动工具栏根节点。 */
+    const toolbar = container.querySelector<HTMLElement>(".scribdown-toolbar");
+    /** 「更多」触发按钮。 */
+    const moreButton = container.querySelector<HTMLButtonElement>(".scribdown-toolbar-btn--more");
+    /** 最小化后的角落展开按钮。 */
+    const restoreButton = container.querySelector<HTMLButtonElement>(
+      ".scribdown-toolbar-btn--restore"
+    );
+    expect(toolbar).not.toBeNull();
+    expect(restoreButton?.getAttribute("aria-label")).toBe("展开菜单");
+
+    moreButton?.click();
+    expect(moreButton?.getAttribute("aria-expanded")).toBe("true");
+
+    /** 「更多」菜单中的最小化操作项。 */
+    const minimizeItem = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("button[role=menuitem]")
+    ).find((item) => item.textContent === "最小化菜单");
+    expect(minimizeItem).not.toBeUndefined();
+
+    minimizeItem?.click();
+    // 关键步骤：点击最小化后关闭下拉、工具栏切为最小化态，焦点转至角落展开按钮。
+    expect(toolbar?.classList.contains("scribdown-toolbar--minimized")).toBe(true);
+    expect(moreButton?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(restoreButton);
+
+    // 重挂载同一容器时延续最小化态，避免实时刷新打断阅读。
+    mountMarkdownToolbar(container, { scrollToHeading: () => {} });
+    /** 重挂载后的新工具栏节点。 */
+    const remountedToolbar = container.querySelector<HTMLElement>(".scribdown-toolbar");
+    /** 重挂载后的展开按钮。 */
+    const remountedRestoreButton = container.querySelector<HTMLButtonElement>(
+      ".scribdown-toolbar-btn--restore"
+    );
+    /** 重挂载后的「更多」按钮。 */
+    const remountedMoreButton = container.querySelector<HTMLButtonElement>(
+      ".scribdown-toolbar-btn--more"
+    );
+    expect(remountedToolbar?.classList.contains("scribdown-toolbar--minimized")).toBe(true);
+
+    remountedRestoreButton?.click();
+    expect(remountedToolbar?.classList.contains("scribdown-toolbar--minimized")).toBe(false);
+    expect(document.activeElement).toBe(remountedMoreButton);
+  });
+
+  it("switches theme between System, Light and Dark from the More menu", async () => {
+    /** 主题切换测试的宿主容器。 */
+    const container = document.createElement("div");
+    container.className = "scribdown-markdown";
+    container.innerHTML = await renderMarkdown("## 章节一");
+    document.body.append(container);
+
+    mountMarkdownToolbar(container, { scrollToHeading: () => {} });
+
+    /** 「更多」按钮。 */
+    const moreButton = container.querySelector<HTMLButtonElement>(".scribdown-toolbar-btn--more");
+    moreButton?.click();
+
+    /** 菜单中全部侧向浮层触发行。 */
+    const selectTriggers = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(".scribdown-toolbar-menu-item--select")
+    );
+    /** 主题下拉触发行。 */
+    const themeTrigger = selectTriggers.find((element) => element.textContent?.includes("主题"));
+    /** 语言下拉触发行，用于验证与主题浮层互斥展开。 */
+    const languageTrigger = selectTriggers.find((element) => element.textContent?.includes("语言"));
+    expect(themeTrigger).not.toBeUndefined();
+    expect(themeTrigger?.textContent).toContain("跟随系统");
+
+    themeTrigger?.click();
+    expect(themeTrigger?.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      themeTrigger?.parentElement?.querySelector(
+        `.${SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME}.${FRAME_CLASS_NAME} > [role="listbox"]`
+      )
+    ).not.toBeNull();
+
+    /** 主题浮层内的三个选项按钮。 */
+    const themeOptions = Array.from(
+      themeTrigger?.parentElement?.querySelectorAll<HTMLButtonElement>(
+        ".scribdown-toolbar-menu-sub-item[role=option]"
+      ) ?? []
+    );
+    expect(themeOptions.map((option) => option.textContent?.trim())).toEqual([
+      "跟随系统",
+      "浅色",
+      "深色"
+    ]);
+
+    // 切换到深色主题：写入深色类、持久化本地存储并收起浮层。
+    themeOptions[2]?.click();
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_DARK_CLASS_NAME)).toBe(true);
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_LIGHT_CLASS_NAME)).toBe(
+      false
+    );
+    expect(localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY)).toBe(ThemePreference.Dark);
+    expect(themeTrigger?.textContent).toContain("深色");
+    expect(themeTrigger?.getAttribute("aria-expanded")).toBe("false");
+
+    // 展开语言浮层后再点主题浮层，两者互斥收起。
+    languageTrigger?.click();
+    expect(languageTrigger?.getAttribute("aria-expanded")).toBe("true");
+    themeTrigger?.click();
+    expect(languageTrigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(themeTrigger?.getAttribute("aria-expanded")).toBe("true");
+
+    // 切换到浅色主题。
+    themeOptions[1]?.click();
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_LIGHT_CLASS_NAME)).toBe(
+      true
+    );
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_DARK_CLASS_NAME)).toBe(
+      false
+    );
+    expect(localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY)).toBe(ThemePreference.Light);
+
+    // 切回跟随系统：清除两个强制主题类，交回系统偏好。
+    themeTrigger?.click();
+    themeOptions[0]?.click();
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_LIGHT_CLASS_NAME)).toBe(
+      false
+    );
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_DARK_CLASS_NAME)).toBe(
+      false
+    );
+    expect(localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY)).toBe(ThemePreference.System);
+
+    // 宿主提供 onThemeChange 时交由宿主回调处理。
+    /** 宿主主题切换回调桩。 */
+    const onThemeChange = vi.fn();
+    mountMarkdownToolbar(container, {
+      scrollToHeading: () => {},
+      themePreference: ThemePreference.Dark,
+      onThemeChange
+    });
+    expect(document.documentElement.classList.contains(SCRIBDOWN_THEME_DARK_CLASS_NAME)).toBe(true);
+    /** 重挂载后的主题触发行。 */
+    const hostThemeTrigger = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(".scribdown-toolbar-menu-item--select")
+    ).find((element) => element.textContent?.includes("主题"));
+    hostThemeTrigger?.click();
+    /** 重挂载后的浅色主题选项。 */
+    const hostLightOption = Array.from(
+      hostThemeTrigger?.parentElement?.querySelectorAll<HTMLButtonElement>(
+        ".scribdown-toolbar-menu-sub-item[role=option]"
+      ) ?? []
+    ).find((option) => option.textContent?.trim() === "浅色");
+    hostLightOption?.click();
+    expect(onThemeChange).toHaveBeenCalledWith(ThemePreference.Light);
   });
 });

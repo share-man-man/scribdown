@@ -77,10 +77,10 @@ export function createMarkdownMermaidThemeVariables(
 
   return {
     background,
-    // 主节点使用页面底色，与 Mermaid body 的 surface 混合背景拉开明度层次。
+    // 主节点使用页面底色 + 铅笔线色边框（border），与 Manuscript 手稿的铅笔圆角节点风格对齐。
     primaryColor: background,
     primaryTextColor: textPrimary,
-    primaryBorderColor: accent,
+    primaryBorderColor: border,
     secondaryColor: surface,
     secondaryTextColor: textPrimary,
     secondaryBorderColor: border,
@@ -92,8 +92,13 @@ export function createMarkdownMermaidThemeVariables(
     arrowheadColor: textSecondary,
     mainBkg: background,
     nodeBkg: background,
-    nodeBorder: accent,
+    nodeBorder: border,
     nodeTextColor: textPrimary,
+    // 时序图参与者盒子同步使用铅笔线色与纸面底色，消除 Mermaid 默认灰框。
+    actorBkg: background,
+    actorBorder: border,
+    actorTextColor: textPrimary,
+    actorLineColor: border,
     // 分组使用 surface 层级，避免与内部 node 的 background 底色融成同一块。
     clusterBkg: surface,
     clusterBorder: border,

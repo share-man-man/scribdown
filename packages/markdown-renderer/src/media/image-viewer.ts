@@ -4,6 +4,7 @@
  */
 
 import {
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   IMAGE_VIEWER_BUTTON_CLASS_NAME,
   IMAGE_VIEWER_CAPTION_CLASS_NAME,
   IMAGE_VIEWER_CAPTION_GROUP_CLASS_NAME,
@@ -24,10 +25,10 @@ import {
 import {
   createMarkdownViewerControlButton,
   createMarkdownViewerZoomControls,
+  VIEWER_CLOSE_ICON_SVG,
   VIEWER_RESET_ZOOM_ICON_SVG
 } from "../core/viewer-controls";
 import {
-  VIEWER_CLOSE_TEXT,
   VIEWER_DEFAULT_ZOOM,
   VIEWER_FIT_RATIO,
   VIEWER_MAX_ZOOM,
@@ -230,7 +231,7 @@ function createMarkdownImageViewerState(ownerDocument: Document): MarkdownImageV
   const hintElement = ownerDocument.createElement("p");
   // 图片查看器按钮区域。
   const controlsElement = ownerDocument.createElement("div");
-  // 共用缩放按钮组及子节点。
+  // 共用缩放按钮组及子节点（套用统一紧凑铅笔圆角边框）。
   const {
     groupElement: zoomGroupElement,
     zoomOutButtonElement,
@@ -243,23 +244,27 @@ function createMarkdownImageViewerState(ownerDocument: Document): MarkdownImageV
       zoomOut: t("image.zoomOut"),
       zoomIn: t("image.zoomIn")
     },
-    [],
+    [FRAME_PENCIL_COMPACT_CLASS_NAME],
     [IMAGE_VIEWER_BUTTON_CLASS_NAME],
     [IMAGE_VIEWER_ZOOM_VALUE_CLASS_NAME]
   );
-  // 重置缩放按钮。
+  // 重置缩放按钮（套用统一紧凑铅笔圆角边框）。
   const resetButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     t("image.zoomReset"),
     VIEWER_RESET_ZOOM_ICON_SVG,
-    [IMAGE_VIEWER_BUTTON_CLASS_NAME]
+    [IMAGE_VIEWER_BUTTON_CLASS_NAME, FRAME_PENCIL_COMPACT_CLASS_NAME]
   );
-  // 关闭按钮。
+  // 关闭按钮（套用统一紧凑铅笔圆角边框与手绘钢笔关闭图标）。
   const closeButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     t("image.close"),
-    VIEWER_CLOSE_TEXT,
-    [IMAGE_VIEWER_BUTTON_CLASS_NAME, IMAGE_VIEWER_CLOSE_BUTTON_CLASS_NAME]
+    VIEWER_CLOSE_ICON_SVG,
+    [
+      IMAGE_VIEWER_BUTTON_CLASS_NAME,
+      IMAGE_VIEWER_CLOSE_BUTTON_CLASS_NAME,
+      FRAME_PENCIL_COMPACT_CLASS_NAME
+    ]
   );
   // 图片滚动视口。
   const viewportElement = ownerDocument.createElement("div");

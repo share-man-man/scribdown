@@ -54,12 +54,12 @@ async function readPreviewStyles(page: Page) {
     return {
       paperColor: paper.backgroundColor,
       textColor: paper.color,
-      paperGrain: paper.backgroundImage,
-      headingMark: getComputedStyle(article.querySelector("h1 span")!).backgroundImage,
+      paperGrain: readStroke(article, "::after"),
       inlineCodeColor: inlineCode.backgroundColor,
       inlineCodeShadow: inlineCode.boxShadow,
       tableFrames,
       strokes: {
+        headingBand: readStroke(article.querySelector("h1")!, "::before"),
         calloutIcon: readStroke(article.querySelector(".scribdown-callout__title")!, "::before"),
         codeTag: readStroke(article.querySelector(".scribdown-code-block__lang")!, "::before"),
         codeFrame: readStroke(article.querySelector(".scribdown-code-block")!, "::after"),
@@ -87,8 +87,9 @@ for (const { scheme, opposite, className } of themes) {
     await page.goto(fixtureUrl);
     /** 先验证屏幕笔触已着色，防止预览和打印同时缺失也能通过比较。 */
     const screen = await readPreviewStyles(page);
-    expect(screen.paperGrain).toContain("gradient(");
-    expect(screen.headingMark).toContain("url(");
+    expect(screen.paperGrain.mask).toContain("paper-grain.svg");
+    expect(screen.paperGrain.content).toBe('""');
+    expect(screen.paperGrain.color).not.toBe("rgba(0, 0, 0, 0)");
     expect(screen.tableFrames).toHaveLength(1);
     for (const stroke of [...screen.tableFrames, ...Object.values(screen.strokes)]) {
       expect(stroke.mask).toContain("url(");
@@ -119,10 +120,13 @@ test("打印隐藏预览控件并让正文正常分页", async ({ page }) => {
   await expect(scroll).toHaveCSS("overflow", "auto");
 
   await page.emulateMedia({ media: "print" });
-  // 只保护手绘边框所在的透明层，读者仍可选择白纸或预览纸色。
+  // 只保护手绘边框与纸纹所在的透明层，读者仍可选择白纸或预览纸色。
   await expect(page.locator("article")).toHaveCSS("print-color-adjust", "economy");
   await expect(page.locator("article")).toHaveCSS("print-color-adjust", "exact", {
     pseudo: "before"
+  });
+  await expect(page.locator("article")).toHaveCSS("print-color-adjust", "exact", {
+    pseudo: "after"
   });
   await expect(page.locator(".scribdown-frame").first()).toHaveCSS("print-color-adjust", "exact", {
     pseudo: "after"
@@ -501,6 +505,7 @@ test("正文与各内容块复用手绘滚动条，高对比度下交还系统�
       expect(content.track).toBe("none");
       expect(content.thumb).toBe("none");
     } else {
+      // 滚动条采用铅笔平铺轨道 + 蜡笔平铺滑块设计。
       expect(content.track).toContain("url(");
       expect(content.thumb).toContain("url(");
     }
