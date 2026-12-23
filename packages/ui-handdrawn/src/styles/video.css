@@ -12,12 +12,11 @@
   width: 100%;
   padding: 6px;
   overflow: visible;
-  background:
-    radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
-    color-mix(in srgb, var(--scribdown-color-surface) 92%, var(--scribdown-color-border) 8%);
-  background-size:
-    32px 29px,
-    auto;
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 92%,
+    var(--scribdown-color-border) 8%
+  );
   border-radius: var(--scribdown-frame-radius);
   box-shadow: none;
 }
@@ -47,26 +46,66 @@
   display: none;
 }
 
+/* 失败态：对齐图片失败态与块级非法公式，采用直角朱色铅笔虚线出头框。 */
 .scribdown-markdown .scribdown-video-frame--failed {
+  --scribdown-video-failed-overshoot: 4px;
+  --scribdown-video-offset-top: calc(
+    (sin(var(--scribdown-rand, 0.41) * 17.3rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-video-offset-bottom: calc(
+    (cos(var(--scribdown-rand, 0.41) * 29.7rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-video-offset-left: calc(
+    (sin(var(--scribdown-rand, 0.41) * 53.1rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-video-offset-right: calc(
+    (cos(var(--scribdown-rand, 0.41) * 79.9rad) * 0.5 + 0.5) * 200px
+  );
+
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 180px;
   padding: var(--scribdown-space-4);
-  background:
-    radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
-    color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  border-radius: 0;
+  background: transparent;
 }
 
 .scribdown-markdown .scribdown-video-frame--failed::after {
-  background-image:
-    var(--scribdown-rough-line-dash-horizontal), var(--scribdown-rough-line-dash-horizontal),
-    var(--scribdown-rough-line-dash-vertical), var(--scribdown-rough-line-dash-vertical);
-  background-size:
-    64px 8px,
-    64px 8px,
-    8px 64px,
-    8px 64px;
+  inset: calc(-1 * var(--scribdown-video-failed-overshoot));
+  border-radius: 0;
+  background-color: var(--scribdown-color-danger);
+  background-image: none;
+  -webkit-mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  -webkit-mask-position:
+    var(--scribdown-video-offset-top) calc(var(--scribdown-video-failed-overshoot) - 4px),
+    var(--scribdown-video-offset-bottom) calc(100% - var(--scribdown-video-failed-overshoot) + 4px),
+    calc(var(--scribdown-video-failed-overshoot) - 4px) var(--scribdown-video-offset-left),
+    calc(100% - var(--scribdown-video-failed-overshoot) + 4px) var(--scribdown-video-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  -webkit-mask-composite: source-over, source-over, source-over, source-over;
+  mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  mask-position:
+    var(--scribdown-video-offset-top) calc(var(--scribdown-video-failed-overshoot) - 4px),
+    var(--scribdown-video-offset-bottom) calc(100% - var(--scribdown-video-failed-overshoot) + 4px),
+    calc(var(--scribdown-video-failed-overshoot) - 4px) var(--scribdown-video-offset-left),
+    calc(100% - var(--scribdown-video-failed-overshoot) + 4px) var(--scribdown-video-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  mask-composite: add, add, add, add;
 }
 
 .scribdown-markdown .scribdown-video-frame--failed .scribdown-video {

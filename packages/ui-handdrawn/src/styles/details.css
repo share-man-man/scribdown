@@ -1,27 +1,86 @@
-/* 内容折叠块：用户在 Markdown 中手写的原生 <details>，渲染时打标为 .scribdown-details。
-   手绘边框统一由 .scribdown-frame 提供（见 frame.css），此处只负责折叠块自身的盒模型与排版。 */
+/* 内容折叠块：用户在 Markdown 中手写的原生 <details>（与 ::: details 容器），
+   对齐原型采用直角铅笔实线出头框（pencil-line-*），横竖线在四角自然交叉。 */
 .scribdown-markdown .scribdown-details {
-  width: fit-content;
+  --scribdown-details-overshoot: var(--scribdown-brush-pencil-overshoot);
+  /* 四边平铺相位统一由节点随机因子 --scribdown-rand 派生。 */
+  --scribdown-details-offset-top: calc(
+    (sin(var(--scribdown-rand, 0.17) * 17.3rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-details-offset-bottom: calc(
+    (cos(var(--scribdown-rand, 0.17) * 29.7rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-details-offset-left: calc(
+    (sin(var(--scribdown-rand, 0.17) * 53.1rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-details-offset-right: calc(
+    (cos(var(--scribdown-rand, 0.17) * 79.9rad) * 0.5 + 0.5) * 200px
+  );
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
-  margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
+  margin: var(--scribdown-details-overshoot) 0
+    calc(
+      var(--scribdown-space-3) * var(--scribdown-density-spacing, 1) +
+        var(--scribdown-details-overshoot)
+    );
   padding: 10px 16px;
-  background: var(--scribdown-color-surface);
+  border-radius: 0;
+  background: transparent;
+}
+
+.scribdown-markdown .scribdown-details::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--scribdown-details-overshoot));
+  pointer-events: none;
+  /* 铅笔辅助线色：横竖两对线贯穿外扩区域，在四角自然出头交叉；相位由 --scribdown-rand 派生。 */
+  background-color: var(--scribdown-color-border);
+  -webkit-mask-image:
+    var(--scribdown-brush-pencil-line-horizontal), var(--scribdown-brush-pencil-line-horizontal),
+    var(--scribdown-brush-pencil-line-vertical), var(--scribdown-brush-pencil-line-vertical);
+  -webkit-mask-position:
+    var(--scribdown-details-offset-top) calc(var(--scribdown-details-overshoot) - 4px),
+    var(--scribdown-details-offset-bottom) calc(100% - var(--scribdown-details-overshoot) + 4px),
+    calc(var(--scribdown-details-overshoot) - 4px) var(--scribdown-details-offset-left),
+    calc(100% - var(--scribdown-details-overshoot) + 4px) var(--scribdown-details-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  mask-image:
+    var(--scribdown-brush-pencil-line-horizontal), var(--scribdown-brush-pencil-line-horizontal),
+    var(--scribdown-brush-pencil-line-vertical), var(--scribdown-brush-pencil-line-vertical);
+  mask-position:
+    var(--scribdown-details-offset-top) calc(var(--scribdown-details-overshoot) - 4px),
+    var(--scribdown-details-offset-bottom) calc(100% - var(--scribdown-details-overshoot) + 4px),
+    calc(var(--scribdown-details-overshoot) - 4px) var(--scribdown-details-offset-left),
+    calc(100% - var(--scribdown-details-overshoot) + 4px) var(--scribdown-details-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
 }
 
 .scribdown-markdown .scribdown-details[open] {
-  padding-bottom: var(--scribdown-space-4);
+  padding-bottom: var(--scribdown-space-3);
 }
 
 /* 展开 / 收起箭头复用目录的手绘图标，由 disclosure.css 的 .scribdown-disclosure-summary 提供。 */
 .scribdown-markdown .scribdown-details > summary {
   font-family: var(--scribdown-font-heading);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .scribdown-markdown .scribdown-details > summary + * {
-  margin-top: calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
+  margin-top: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1));
 }
 
 .scribdown-markdown .scribdown-details > :last-child {

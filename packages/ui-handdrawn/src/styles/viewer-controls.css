@@ -1,5 +1,7 @@
 /* 图片 / Mermaid 查看器共用的顶部按钮与缩放按钮组。 */
 .scribdown-viewer-control-button {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -20,16 +22,39 @@
   line-height: 1;
 }
 
-.scribdown-viewer-control-button svg {
+/* 对齐原型蜡笔悬停/激活交互：图标与文字下方垫一层蜡笔点染，默认隐藏，hover/active/pressed 显色。 */
+.scribdown-viewer-control-button::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
   pointer-events: none;
+  background-color: var(--scribdown-color-crayon-sky);
+  opacity: 0;
+  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+  transition:
+    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
+    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-.scribdown-viewer-control-button:hover {
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 76%,
-    var(--scribdown-color-mark) 24%
-  );
+.scribdown-viewer-control-button svg,
+.scribdown-viewer-control-button .scribdown-ui-icon {
+  pointer-events: none;
+  --scribdown-ui-icon-size: 16px;
+}
+
+.scribdown-viewer-control-button:hover:not(:disabled)::after {
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
+}
+
+.scribdown-viewer-control-button:active:not(:disabled)::after {
+  opacity: var(--scribdown-crayon-under-opacity);
+}
+
+.scribdown-viewer-control-button[aria-pressed="true"]::after {
+  background-color: var(--scribdown-color-crayon-grass);
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.85);
 }
 
 .scribdown-viewer-control-button:focus-visible {
@@ -72,14 +97,6 @@
   border-bottom-right-radius: inherit;
 }
 
-.scribdown-viewer-zoom-group .scribdown-viewer-control-button:hover {
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 76%,
-    var(--scribdown-color-mark) 24%
-  );
-}
-
 .scribdown-viewer-zoom-group .scribdown-viewer-control-button:focus-visible {
   position: relative;
   z-index: 1;
@@ -104,4 +121,65 @@
   font-family: var(--scribdown-font-code);
   font-size: var(--scribdown-viewer-zoom-value-font-size, 12px);
   font-weight: 700;
+}
+
+/* 紧凑铅笔圆角边框态（.scribdown-frame--pencil-compact）：由 frame.css 绘于 ::before，
+   背景内收 2px 杜绝溢边，缩放组内部竖分隔线改用铅笔竖线（pencil-line-vertical）。 */
+:is(
+  .scribdown-viewer-control-button,
+  .scribdown-viewer-zoom-group
+).scribdown-frame--pencil-compact {
+  position: relative;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  box-shadow: none;
+  background-clip: padding-box;
+  overflow: visible;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact .scribdown-viewer-control-button {
+  width: calc(var(--scribdown-viewer-control-size, 28px) - 4px);
+  height: calc(var(--scribdown-viewer-control-size, 28px) - 4px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact
+  .scribdown-viewer-control-button:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact
+  .scribdown-viewer-control-button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact .scribdown-viewer-zoom-value {
+  position: relative;
+  height: calc(var(--scribdown-viewer-control-size, 28px) - 4px);
+  border-left: 0;
+  border-right: 0;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact .scribdown-viewer-zoom-value::before,
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact .scribdown-viewer-zoom-value::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 6px;
+  pointer-events: none;
+  background-color: color-mix(in srgb, currentColor 72%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-line-vertical) 0 0 / 6px 200px repeat-y;
+  mask: var(--scribdown-brush-pencil-line-vertical) 0 0 / 6px 200px repeat-y;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact .scribdown-viewer-zoom-value::before {
+  left: -3px;
+}
+
+.scribdown-viewer-zoom-group.scribdown-frame--pencil-compact .scribdown-viewer-zoom-value::after {
+  right: -3px;
 }

@@ -1,15 +1,84 @@
-/* 原生手绘滚动条：透明无轨背景，仅保留 rect-shadow.svg 沿滑块方向等比平铺。
-   底色复用主题 token，排线保留源 SVG 自带颜色，不复制配色或图片数据。
+/* ─── 标准纯 CSS 滚动阴影（CSS Scroll-Driven Animations + @property）───
+   四个方向的阴影强度默认 0%：容器不可滚动时 timeline 处于 inactive，自动保持 0%（无多余阴影）；
+   可滚动时按滚动进度平滑显隐（顶部/左侧随滚入渐显，底部/右侧提示仍有内容并在触底/触右时渐隐）。
+   供代码块、表格与目录抽屉统一复用。 */
+@property --scribdown-scroll-shadow-top {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --scribdown-scroll-shadow-bottom {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --scribdown-scroll-shadow-left {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --scribdown-scroll-shadow-right {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes scribdown-scroll-shadow-top-in {
+  from {
+    --scribdown-scroll-shadow-top: 0%;
+  }
+  to {
+    --scribdown-scroll-shadow-top: 62%;
+  }
+}
+
+@keyframes scribdown-scroll-shadow-bottom-out {
+  from {
+    --scribdown-scroll-shadow-bottom: 58%;
+  }
+  to {
+    --scribdown-scroll-shadow-bottom: 0%;
+  }
+}
+
+@keyframes scribdown-scroll-shadow-left-in {
+  from {
+    --scribdown-scroll-shadow-left: 0%;
+  }
+  to {
+    --scribdown-scroll-shadow-left: 62%;
+  }
+}
+
+@keyframes scribdown-scroll-shadow-right-out {
+  from {
+    --scribdown-scroll-shadow-right: 58%;
+  }
+  to {
+    --scribdown-scroll-shadow-right: 0%;
+  }
+}
+
+/* 原生手绘滚动条：轨道保留无灰底阴影的铅笔细线（pencil-line-vertical / horizontal 无缝 repeat）；
+   滑块采用方案 B（透明底 + 日/夜主题强调色蜡笔资产 --scribdown-scrollbar-thumb-* 直接平铺），
+   绕过 Chromium ::-webkit-scrollbar-thumb 不支持 CSS mask 的限制，使滑块外缘呈现真实起伏蜡笔毛边；
+   hover / active 通过叠加多层同一蜡笔纹理自然加深笔压，不引入任何矩形底色。
    Mermaid 图表视口同时覆盖正文与全屏查看器；工具按钮栏仍保留隐藏滚动条。 */
 :is(
   .scribdown-scrollbar-thin,
   .scribdown-markdown :is(.scribdown-code-block__body, .scribdown-math__scroll, table),
   :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body
 ) {
-  /* 原生回退与 SVG 滑块共用同一底色，代码块可覆盖基础墨色。 */
-  --scribdown-scrollbar-fill: color-mix(
+  /* 标准滚动条（Firefox 兜底）同步采用主题强调色。 */
+  --scribdown-scrollbar-fill: color-mix(in srgb, var(--scribdown-color-accent) 72%, transparent);
+  /* 铅笔轨道中线色（仅绘制 2px 中心细线承托石墨笔触；轨道底色与所在容器纸面完全同色，无灰底阴影）。 */
+  --scribdown-scrollbar-track-surface: var(--scribdown-color-surface);
+  --scribdown-scrollbar-track-line: color-mix(
     in srgb,
-    var(--scribdown-scrollbar-color, var(--scribdown-color-accent)) 48%,
+    var(--scribdown-color-border) 68%,
     transparent
   );
   scrollbar-width: thin;
@@ -25,47 +94,91 @@
       height: 12px;
     }
 
+    /* 纵向轨道：与容器纸面同色消除灰色阴影，再由 soft-light 把铅笔竖线柔和融进 2px 铅笔中线。 */
     &::-webkit-scrollbar-track {
-      background: transparent;
+      background-color: var(--scribdown-scrollbar-track-surface);
+      background-image:
+        var(--scribdown-brush-pencil-line-vertical),
+        linear-gradient(
+          90deg,
+          transparent calc(50% - 1px),
+          var(--scribdown-scrollbar-track-line) 50%,
+          transparent calc(50% + 1px)
+        );
+      background-blend-mode: soft-light, normal;
+      background-position:
+        center top,
+        center top;
+      background-repeat: repeat-y, no-repeat;
+      background-size:
+        var(--scribdown-brush-pencil-line-tile-vertical),
+        100% 100%;
+      border-radius: 0;
     }
 
+    /* 横向轨道：与容器纸面同色消除灰色阴影，铅笔横线无缝 repeat-x。 */
+    &::-webkit-scrollbar-track:horizontal {
+      background-image:
+        var(--scribdown-brush-pencil-line-horizontal),
+        linear-gradient(
+          180deg,
+          transparent calc(50% - 1px),
+          var(--scribdown-scrollbar-track-line) 50%,
+          transparent calc(50% + 1px)
+        );
+      background-position:
+        left center,
+        left center;
+      background-repeat: repeat-x, no-repeat;
+      background-size:
+        var(--scribdown-brush-pencil-line-tile-horizontal),
+        100% 100%;
+    }
+
+    /* 纵向滑块：透明背景直接绘制主题色蜡笔带（12×200 无缝 repeat-y），保留真实起伏外缘。 */
     &::-webkit-scrollbar-thumb {
-      --scribdown-scrollbar-image: url("../assets/rect-shadow.svg");
-      min-width: 28px;
-      min-height: 28px;
-      /* 关键步骤：底色由 token 控制，透明 SVG 排线作为独立纹理叠在上方。 */
-      border: 2px solid transparent;
-      border-radius: 7px 5px 8px 4px;
-      background-color: var(--scribdown-scrollbar-fill);
-      background-image: var(--scribdown-scrollbar-image);
-      background-origin: padding-box;
-      background-clip: padding-box;
+      min-width: 30px;
+      min-height: 30px;
+      border: 0;
+      border-radius: 4px;
+      background-color: transparent;
+      background-image: var(--scribdown-scrollbar-thumb-vertical);
+      background-blend-mode: normal;
       background-position: center top;
       background-repeat: repeat-y;
-      /* 固定笔触高度并保留源图比例；竖向截取中部排线重复，避免复制旋转 SVG。 */
-      background-size: auto 8px;
+      background-size: var(--scribdown-brush-crayon-scrollbar-tile-vertical);
     }
 
+    /* 横向滑块：透明背景直接绘制主题色蜡笔带（200×12 无缝 repeat-x），保留真实起伏外缘。 */
     &::-webkit-scrollbar-thumb:horizontal {
+      background-image: var(--scribdown-scrollbar-thumb-horizontal);
       background-position: left center;
       background-repeat: repeat-x;
+      background-size: var(--scribdown-brush-crayon-scrollbar-tile-horizontal);
     }
 
-    /* 状态反馈只加深底色，排线始终复用同一张 SVG。 */
+    /* 悬停态叠加两遍同款蜡笔纹理模拟复涂加深，外缘仍保持 100% 透明毛边。 */
     &::-webkit-scrollbar-thumb:hover {
-      background-color: color-mix(
-        in srgb,
-        var(--scribdown-scrollbar-color, var(--scribdown-color-accent)) 65%,
-        transparent
-      );
+      background-image:
+        var(--scribdown-scrollbar-thumb-vertical), var(--scribdown-scrollbar-thumb-vertical);
     }
 
+    &::-webkit-scrollbar-thumb:horizontal:hover {
+      background-image:
+        var(--scribdown-scrollbar-thumb-horizontal), var(--scribdown-scrollbar-thumb-horizontal);
+    }
+
+    /* 按下态叠加三遍同款蜡笔纹理呈现重压笔触，依旧无硬直矩形底。 */
     &::-webkit-scrollbar-thumb:active {
-      background-color: color-mix(
-        in srgb,
-        var(--scribdown-scrollbar-color, var(--scribdown-color-accent)) 80%,
-        transparent
-      );
+      background-image:
+        var(--scribdown-scrollbar-thumb-vertical), var(--scribdown-scrollbar-thumb-vertical),
+        var(--scribdown-scrollbar-thumb-vertical);
+    }
+
+    &::-webkit-scrollbar-thumb:horizontal:active {
+      background-image:
+        var(--scribdown-scrollbar-thumb-horizontal), var(--scribdown-scrollbar-thumb-horizontal),
+        var(--scribdown-scrollbar-thumb-horizontal);
     }
 
     &::-webkit-scrollbar-corner {
@@ -85,4 +198,18 @@
       all: revert;
     }
   }
+}
+
+/* 正文外层滚动容器位于桌面背景之上，轨道底色同步桌面色避免露出纸面亮条。 */
+.scribdown-content-scroll {
+  --scribdown-scrollbar-track-surface: var(--scribdown-color-bg);
+}
+
+/* Mermaid 画布背景含 6% 边线调色，轨道底色同步对齐。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body {
+  --scribdown-scrollbar-track-surface: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 94%,
+    var(--scribdown-color-border) 6%
+  );
 }

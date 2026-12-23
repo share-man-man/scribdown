@@ -1,12 +1,38 @@
-/* 渲染失败统一图标：图片 / 视频 / Mermaid 失败态共用的手绘破损画框。
-   渲染器给图标元素额外加 .scribdown-fallback-icon 显式引入；各自的布局间距仍由原类名负责。 */
+/* 渲染失败图标：图片（山水相框 + 裂纹）、视频（胶片帧 + 斜划）与图表（流程图 + 断链叉痕）
+   统一采用 64×52 双层铅笔手绘资产（石墨底稿 + 朱色断裂强调），由渲染器通过 .scribdown-fallback-icon 引入。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-fallback-icon {
+  --scribdown-fallback-base-color: color-mix(
+    in srgb,
+    var(--scribdown-color-text-primary) 72%,
+    var(--scribdown-color-border)
+  );
+  --scribdown-fallback-accent-color: var(--scribdown-color-danger);
+
   position: relative;
   display: block;
   flex: none;
-  width: 60px;
-  height: 48px;
+  width: 64px;
+  height: 52px;
   transform: rotate(-2deg);
+}
+
+/* 图片加载失败专属铅笔图标：山水相框 + 锯齿铅笔裂纹。 */
+.scribdown-markdown .scribdown-image-fallback-icon.scribdown-fallback-icon {
+  --scribdown-fallback-frame-icon: var(--scribdown-brush-pencil-fallback-image-frame);
+  --scribdown-fallback-crack-icon: var(--scribdown-brush-pencil-fallback-image-crack);
+}
+
+/* 视频加载失败专属铅笔图标：胶片卷播放帧 + 斜划铅笔禁播杠。 */
+.scribdown-markdown .scribdown-video-fallback-icon.scribdown-fallback-icon {
+  --scribdown-fallback-frame-icon: var(--scribdown-brush-pencil-fallback-video-frame);
+  --scribdown-fallback-crack-icon: var(--scribdown-brush-pencil-fallback-video-crack);
+}
+
+/* 图表渲染失败专属铅笔图标：手绘流程图节点 + 右支断裂朱色叉痕。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__fallback-icon.scribdown-fallback-icon {
+  --scribdown-fallback-frame-icon: var(--scribdown-brush-pencil-fallback-diagram-frame);
+  --scribdown-fallback-crack-icon: var(--scribdown-brush-pencil-fallback-diagram-crack);
 }
 
 /* 外框与裂痕共用同一画布坐标，分两层 mask 着色。 */
@@ -18,13 +44,13 @@
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-fallback-icon::before {
-  background-color: var(--scribdown-color-text-primary);
+  background-color: var(--scribdown-fallback-base-color);
   -webkit-mask: var(--scribdown-fallback-frame-icon) center / contain no-repeat;
   mask: var(--scribdown-fallback-frame-icon) center / contain no-repeat;
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-fallback-icon::after {
-  background-color: var(--scribdown-color-warning);
+  background-color: var(--scribdown-fallback-accent-color);
   -webkit-mask: var(--scribdown-fallback-crack-icon) center / contain no-repeat;
   mask: var(--scribdown-fallback-crack-icon) center / contain no-repeat;
 }

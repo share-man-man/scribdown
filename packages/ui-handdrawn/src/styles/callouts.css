@@ -1,36 +1,118 @@
-/* 尺寸、留白与侧边笔触继承 blockquote.css；这里设置语义颜色和标题图标。 */
+/* 语义提示块：蜡笔外圈 + 淡淡的蜡笔涂抹背景 + 钢笔图标 + 色铅笔标题。
+   外圈由四条蜡笔平铺色带（crayon-line-*）互相出头组成，背景复用 crayon-fill 低不透明度铺底。 */
 .scribdown-markdown .scribdown-callout {
+  /* 标题与图标颜色（色铅笔，文字级对比）。 */
   --scribdown-callout-color: var(--scribdown-color-link);
-  --scribdown-callout-icon: url("../assets/rough-callout-note.svg");
-  --scribdown-frame-edge-color: var(--scribdown-callout-color);
+  /* 外圈与淡底颜色（蜡笔，装饰级）。 */
+  --scribdown-callout-crayon: var(--scribdown-color-crayon-sky);
+  /* 标题图标（钢笔线稿，统一来自 brushes.css）。 */
+  --scribdown-callout-icon: var(--scribdown-brush-pen-callout-note);
+  /* 外圈出头量：色带越过交点的长度。 */
+  --scribdown-callout-overshoot: 5px;
+  /* 四边平铺相位与淡底纹路相位由统一随机因子 --scribdown-rand 派生。 */
+  --scribdown-callout-offset-top: calc(
+    (sin(var(--scribdown-rand, 0.27) * 17.3rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-callout-offset-bottom: calc(
+    (cos(var(--scribdown-rand, 0.27) * 29.7rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-callout-offset-left: calc(
+    (sin(var(--scribdown-rand, 0.27) * 53.1rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-callout-offset-right: calc(
+    (cos(var(--scribdown-rand, 0.27) * 79.9rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-callout-fill-phase: calc(var(--scribdown-rand, 0.27) * -160px);
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
   color: var(--scribdown-color-text-primary);
-  background: color-mix(in srgb, var(--scribdown-callout-color) 9%, var(--scribdown-color-surface));
+  /* 关键步骤：上下额外留出出头量，避免外圈压到相邻块。 */
+  margin: var(--scribdown-callout-overshoot) 0
+    calc(
+      var(--scribdown-space-3) * var(--scribdown-density-spacing, 1) +
+        var(--scribdown-callout-overshoot)
+    );
+  padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1) + 4px) 18px;
   overflow-wrap: anywhere;
 }
 
-/* 遮罩和尺寸继承 blockquote.css，只覆盖各提示类型的语义颜色。 */
+/* 淡淡的蜡笔涂抹背景：双向平铺 crayon-fill，低不透明度保持正文清晰可读。 */
 .scribdown-markdown .scribdown-callout::before {
-  background-color: var(--scribdown-callout-color);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  pointer-events: none;
+  background-color: var(--scribdown-callout-crayon);
+  opacity: var(--scribdown-callout-wash-opacity);
+  -webkit-mask: var(--scribdown-brush-crayon-fill) var(--scribdown-callout-fill-phase)
+    var(--scribdown-callout-fill-phase) / var(--scribdown-brush-crayon-fill-tile) repeat;
+  mask: var(--scribdown-brush-crayon-fill) var(--scribdown-callout-fill-phase)
+    var(--scribdown-callout-fill-phase) / var(--scribdown-brush-crayon-fill-tile) repeat;
+}
+
+.scribdown-markdown .scribdown-callout::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--scribdown-callout-overshoot));
+  pointer-events: none;
+  background-color: var(--scribdown-callout-crayon);
+  /* 横线贯穿满宽、竖线贯穿满高；色带位于 12px 平铺单元的中线，偏移 = 出头量 - 6px。 */
+  -webkit-mask-image:
+    var(--scribdown-brush-crayon-line-horizontal), var(--scribdown-brush-crayon-line-horizontal),
+    var(--scribdown-brush-crayon-line-vertical), var(--scribdown-brush-crayon-line-vertical);
+  -webkit-mask-position:
+    var(--scribdown-callout-offset-top) calc(var(--scribdown-callout-overshoot) - 6px),
+    var(--scribdown-callout-offset-bottom) calc(100% - var(--scribdown-callout-overshoot) + 6px),
+    calc(var(--scribdown-callout-overshoot) - 6px) var(--scribdown-callout-offset-left),
+    calc(100% - var(--scribdown-callout-overshoot) + 6px) var(--scribdown-callout-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    var(--scribdown-brush-crayon-line-tile-vertical),
+    var(--scribdown-brush-crayon-line-tile-vertical);
+  mask-image:
+    var(--scribdown-brush-crayon-line-horizontal), var(--scribdown-brush-crayon-line-horizontal),
+    var(--scribdown-brush-crayon-line-vertical), var(--scribdown-brush-crayon-line-vertical);
+  mask-position:
+    var(--scribdown-callout-offset-top) calc(var(--scribdown-callout-overshoot) - 6px),
+    var(--scribdown-callout-offset-bottom) calc(100% - var(--scribdown-callout-overshoot) + 6px),
+    calc(var(--scribdown-callout-overshoot) - 6px) var(--scribdown-callout-offset-left),
+    calc(100% - var(--scribdown-callout-overshoot) + 6px) var(--scribdown-callout-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    var(--scribdown-brush-crayon-line-tile-vertical),
+    var(--scribdown-brush-crayon-line-tile-vertical);
 }
 
 .scribdown-markdown .scribdown-callout--tip {
   --scribdown-callout-color: var(--scribdown-color-accent);
-  --scribdown-callout-icon: url("../assets/rough-callout-tip.svg");
+  --scribdown-callout-crayon: var(--scribdown-color-crayon-grass);
+  --scribdown-callout-icon: var(--scribdown-brush-pen-callout-tip);
 }
 
 .scribdown-markdown .scribdown-callout--important {
   --scribdown-callout-color: var(--scribdown-color-link-visited);
-  --scribdown-callout-icon: url("../assets/rough-callout-important.svg");
+  --scribdown-callout-crayon: var(--scribdown-color-crayon-lilac);
+  --scribdown-callout-icon: var(--scribdown-brush-pen-callout-important);
 }
 
 .scribdown-markdown .scribdown-callout--warning {
   --scribdown-callout-color: var(--scribdown-color-warning);
-  --scribdown-callout-icon: url("../assets/rough-callout-warning.svg");
+  --scribdown-callout-crayon: var(--scribdown-color-crayon-sun);
+  --scribdown-callout-icon: var(--scribdown-brush-pen-callout-warning);
 }
 
 .scribdown-markdown .scribdown-callout--caution {
   --scribdown-callout-color: var(--scribdown-color-danger);
-  --scribdown-callout-icon: url("../assets/rough-callout-caution.svg");
+  --scribdown-callout-crayon: var(--scribdown-color-crayon-blush);
+  --scribdown-callout-icon: var(--scribdown-brush-pen-callout-caution);
 }
 
 .scribdown-markdown .scribdown-callout > .scribdown-callout__title {
@@ -38,6 +120,7 @@
   padding-inline-start: 1.75em;
   margin: 0 0 calc(var(--scribdown-space-1) * var(--scribdown-density-spacing, 1));
   color: var(--scribdown-callout-color);
+  font-family: var(--scribdown-font-heading);
   font-weight: 700;
   line-height: 1.5;
 }

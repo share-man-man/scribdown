@@ -1,42 +1,34 @@
-/* InlineCode：轻量纸底，避免和 frame 四边框重复。 */
+/* InlineCode：标准简洁行内代码样式（轻纸底色 + 柔和细边框 + 微圆角），
+   零手绘边框、零混合模式、零 JS，原生兼容单行与跨行折行。 */
 .scribdown-markdown code {
   font-family: var(--scribdown-font-code);
-  font-size: inherit;
+  font-size: 0.9em;
   font-weight: 500;
-  color: inherit;
-  padding: 1px 6px 2px;
-  border-radius: 7px 9px 8px 10px;
-  background: color-mix(
+  color: color-mix(
     in srgb,
-    var(--scribdown-color-surface) 82%,
-    var(--scribdown-color-mark) 18%
+    var(--scribdown-color-code-ink) 38%,
+    var(--scribdown-color-text-primary)
   );
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--scribdown-color-border) 46%, transparent);
+  padding: 0.12em 0.42em;
+  border: 1px solid color-mix(in srgb, var(--scribdown-color-border) 38%, transparent);
+  border-radius: 4px;
+  background-color: var(--scribdown-inline-code-bg);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-/* CodeBlock：简单描边 + 顶部 chrome（语言标签 / 复制按钮） + 正文 + 行号。 */
+/* CodeBlock：暮紫主题手绘外框 + 顶部 chrome（pencil-hatch / pencil-ring 语言标签 / 通用手绘复制按钮） + 正文 + 行号。 */
 .scribdown-markdown .scribdown-code-block {
-  /* 主紫色：用于代码块边框、标签与按钮描边，复用 frame.css 九宫格边框颜色变量。 */
+  /* 暮紫代码块墨色：统一用于外框、顶部斜排线、语言标签、复制按钮与行号滚动阴影。 */
   --scribdown-code-ink: var(--scribdown-color-code-ink);
+  /* 外框用暮紫钢笔线（复用 frame.css 九宫格边框颜色变量）。 */
   --scribdown-frame-edge-color: var(--scribdown-code-ink);
   /* 代码正文文字色跟随当前主题正文颜色。 */
   --scribdown-code-text: var(--scribdown-color-text-primary);
-  /* 语言标签边框色 token。 */
-  --scribdown-code-block-lang-border-token: var(--scribdown-code-ink);
-  /* 语言标签边框填充色。 */
-  --scribdown-code-block-lang-border-fill: color-mix(
+  /* chrome 顶部铅笔斜排线填充色：柔和暮紫斜排线。 */
+  --scribdown-code-chrome-hatch-fill: color-mix(
     in srgb,
-    var(--scribdown-code-block-lang-border-token) 72%,
-    transparent
-  );
-  /* 语言标签排线色 token。 */
-  --scribdown-code-block-lang-hatch-token: var(--scribdown-color-warning);
-  /* 语言标签排线填充色（需与边框色不同）。 */
-  --scribdown-code-block-lang-hatch-fill: color-mix(
-    in srgb,
-    var(--scribdown-code-block-lang-hatch-token) 44%,
+    var(--scribdown-code-ink) 34%,
     transparent
   );
   /* chrome 内容行高度。 */
@@ -48,6 +40,13 @@
   /* 行号列总宽（列宽 + 间距），用于正文缩进与分隔线定位。 */
   --scribdown-code-line-gutter-width: calc(
     var(--scribdown-code-line-number-width) + var(--scribdown-code-line-number-gap)
+  );
+  /* 代码块滚动阴影基色：日间保留柔和暮紫，夜读压暗成深夜阴影。 */
+  --scribdown-code-scroll-shadow: color-mix(
+    in srgb,
+    color-mix(in srgb, #04080a var(--scribdown-scroll-shadow-darken, 0%), var(--scribdown-code-ink))
+      var(--scribdown-scroll-shadow-base-opacity, 52%),
+    transparent
   );
   /* 代码块正文最大高度：取视口 60% 与 32rem 的较小值，避免超长代码块独占屏幕。 */
   --scribdown-code-block-max-height: min(60vh, 32rem);
@@ -86,7 +85,7 @@
   pointer-events: none;
 }
 
-/* 关键步骤：chrome 背景纹理改用 rect-shadow.svg。 */
+/* 关键步骤：chrome 背景纹理使用 pencil-hatch 平铺，颜色由 border token 注入。 */
 .scribdown-markdown .scribdown-code-block__chrome::before {
   content: "";
   position: absolute;
@@ -94,10 +93,10 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background-image: var(--scribdown-code-block-rect-shadow);
-  background-position: left top;
-  background-repeat: repeat-x;
-  background-size: auto 100%;
+  background-color: var(--scribdown-code-chrome-hatch-fill);
+  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+    repeat;
+  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
 }
 
 /* 关键步骤：保证语言标签和复制按钮位于纹理层之上。 */
@@ -123,41 +122,24 @@
 }
 
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-  .scribdown-markdown .scribdown-code-block__chrome::before {
-    /* 关键步骤：使用 mask 仅保留纹理形状，颜色由 token 统一控制。 */
-    background-color: var(--scribdown-code-block-chrome-shadow-fill);
-    background-image: none;
-    -webkit-mask-image: var(--scribdown-code-block-rect-shadow);
-    -webkit-mask-position: left top;
-    -webkit-mask-repeat: repeat-x;
-    -webkit-mask-size: auto 100%;
-    -webkit-mask-mode: alpha;
-    mask-image: var(--scribdown-code-block-rect-shadow);
-    mask-position: left top;
-    mask-repeat: repeat-x;
-    mask-size: auto 100%;
-    mask-mode: alpha;
-  }
-
   .scribdown-markdown .scribdown-code-block__chrome::after {
     background-color: var(--scribdown-code-ink);
     background-image: none;
     -webkit-mask-image: var(--scribdown-frame-edge-horizontal);
     -webkit-mask-repeat: repeat-x;
     -webkit-mask-size: var(--scribdown-frame-edge-tile-horizontal);
-    -webkit-mask-position: 40% bottom;
+    -webkit-mask-position: var(--scribdown-frame-offset-top, 40%) bottom;
     -webkit-mask-mode: alpha;
     mask-image: var(--scribdown-frame-edge-horizontal);
     mask-repeat: repeat-x;
     mask-size: var(--scribdown-frame-edge-tile-horizontal);
-    mask-position: 40% bottom;
+    mask-position: var(--scribdown-frame-offset-top, 40%) bottom;
     mask-mode: alpha;
   }
 }
 
-/* 左侧语言标签：叠加 tag.svg 背景，保留手绘质感。 */
+/* 左侧语言标签：对齐原型使用 pencil-ring 铅笔圈注，暮紫文字与圈线在斜排线上清晰可读。 */
 .scribdown-markdown .scribdown-code-block__lang {
-  /* 关键步骤：用 inline-flex 让文字在 min-height 内纵向居中。 */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,173 +147,38 @@
   isolation: isolate;
   box-sizing: border-box;
   flex-shrink: 0;
-  min-height: 36px;
-  margin-left: 2px;
-  /* 关键步骤：::before 向右溢出 16px，左侧 padding 加宽以让文字在可见标签内水平居中。 */
-  padding: 6px 10px 6px 26px;
-  border-radius: 8px 12px 9px 11px;
+  min-height: 26px;
+  margin-left: 8px;
+  padding: 2px 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 90%, transparent);
   color: var(--scribdown-code-ink);
-  font-family: var(--scribdown-font-code);
+  font-family: var(--scribdown-font-hand);
   font-size: 14px;
-  font-weight: 700;
-  line-height: 1.15;
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   text-align: center;
   white-space: nowrap;
-  text-transform: lowercase;
   pointer-events: auto;
   user-select: none;
 }
 
-/* 关键步骤：语言标签背景分层，body 可重复，左右边界固定在两侧；边框层与排线层拆开着色以独立配置颜色。 */
 .scribdown-markdown .scribdown-code-block__lang::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  box-sizing: border-box;
-  top: 0px;
-  right: -16px;
-  bottom: 0px;
-  left: 0px;
-  padding-right: var(--scribdown-code-block-lang-tag-right-safe-width);
+  z-index: 1;
+  inset: -3px -3px -2px -3px;
   pointer-events: none;
-  background-color: transparent;
-  background-image:
-    linear-gradient(
-      var(--scribdown-code-block-lang-border-fill),
-      var(--scribdown-code-block-lang-border-fill)
-    ),
-    linear-gradient(
-      var(--scribdown-code-block-lang-border-fill),
-      var(--scribdown-code-block-lang-border-fill)
-    ),
-    linear-gradient(
-      var(--scribdown-code-block-lang-border-fill),
-      var(--scribdown-code-block-lang-border-fill)
-    ),
-    linear-gradient(
-      var(--scribdown-code-block-lang-hatch-fill),
-      var(--scribdown-code-block-lang-hatch-fill)
-    ),
-    linear-gradient(
-      var(--scribdown-code-block-lang-hatch-fill),
-      var(--scribdown-code-block-lang-hatch-fill)
-    );
-  background-repeat: no-repeat, no-repeat, repeat-x, no-repeat, repeat-x;
-  background-position:
-    left center,
-    right center,
-    left center,
-    right center,
-    left center;
-  background-size:
-    auto 100%,
-    auto 100%,
-    auto 100%,
-    auto 100%,
-    auto 100%;
-  background-origin: border-box, border-box, content-box, border-box, content-box;
-  background-clip: border-box, border-box, content-box, border-box, content-box;
-  -webkit-mask-image:
-    var(--scribdown-code-block-lang-tag-left-line),
-    var(--scribdown-code-block-lang-tag-right-outline),
-    var(--scribdown-code-block-lang-tag-body-outline),
-    var(--scribdown-code-block-lang-tag-right-hatch),
-    var(--scribdown-code-block-lang-tag-body-hatch);
-  -webkit-mask-repeat: no-repeat, no-repeat, repeat-x, no-repeat, repeat-x;
-  -webkit-mask-position:
-    left center,
-    right center,
-    left center,
-    right center,
-    left center;
-  -webkit-mask-size:
-    auto 100%,
-    auto 100%,
-    auto 100%,
-    auto 100%,
-    auto 100%;
-  -webkit-mask-origin: border-box, border-box, content-box, border-box, content-box;
-  -webkit-mask-clip: border-box, border-box, content-box, border-box, content-box;
-  -webkit-mask-mode: alpha, alpha, alpha, alpha, alpha;
-  mask-image:
-    var(--scribdown-code-block-lang-tag-left-line),
-    var(--scribdown-code-block-lang-tag-right-outline),
-    var(--scribdown-code-block-lang-tag-body-outline),
-    var(--scribdown-code-block-lang-tag-right-hatch),
-    var(--scribdown-code-block-lang-tag-body-hatch);
-  mask-repeat: no-repeat, no-repeat, repeat-x, no-repeat, repeat-x;
-  mask-position:
-    left center,
-    right center,
-    left center,
-    right center,
-    left center;
-  mask-size:
-    auto 100%,
-    auto 100%,
-    auto 100%,
-    auto 100%,
-    auto 100%;
-  mask-origin: border-box, border-box, content-box, border-box, content-box;
-  mask-clip: border-box, border-box, content-box, border-box, content-box;
-  mask-mode: alpha, alpha, alpha, alpha, alpha;
+  background-color: var(--scribdown-code-ink);
+  -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
 }
 
-/* 右上角复制按钮：透明背景，SVG 图标，hover/激活态轻染色。 */
+/* 右上角复制按钮：复用通用 .scribdown-copy-button 的手绘轮廓与双态图标，此处仅注入代码块暮紫色。 */
 .scribdown-markdown .scribdown-code-block__copy {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px 9px 7px 10px;
-  background: transparent;
+  margin: 0 2px 0 0;
   color: var(--scribdown-code-ink);
-  cursor: pointer;
-  pointer-events: auto;
-  transition:
-    background var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    transform var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
-.scribdown-markdown .scribdown-code-block__copy:hover {
-  background: color-mix(in srgb, var(--scribdown-code-ink) 14%, transparent);
-}
-
-.scribdown-markdown .scribdown-code-block__copy:active {
-  transform: translateY(1px);
-}
-
-.scribdown-markdown .scribdown-code-block__copy:focus-visible {
-  outline: 2px solid var(--scribdown-code-ink);
-  outline-offset: 2px;
-}
-
-.scribdown-markdown .scribdown-code-block__copy-icon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-
-/* 复制成功时图标切换为对勾，色调由 accent 接管。 */
-.scribdown-markdown
-  .scribdown-code-block__copy[data-scribdown-code-copied="true"]
-  .scribdown-code-block__copy-icon--copy {
-  display: none;
-}
-
-.scribdown-markdown .scribdown-code-block__copy-icon--check {
-  display: none;
-}
-
-.scribdown-markdown
-  .scribdown-code-block__copy[data-scribdown-code-copied="true"]
-  .scribdown-code-block__copy-icon--check {
-  display: inline-block;
 }
 
 /* 正文容器：内部 padding 控制代码与边框的间距，给短代码块也留呼吸空间。 */
@@ -341,25 +188,41 @@
   min-height: 28px;
   background-color: var(--scribdown-color-surface);
   @media screen {
-    /* 屏幕上的双向滚动区包含固定行号列；前 80px 的纵向滚动逐渐显出顶部阴影。 */
+    /* 屏幕上的双向滚动区包含固定行号列；采用 CSS Scroll-Driven Animations + @property
+       驱动顶 / 底 / 右三侧滚动阴影（左侧由 sticky 行号列右缘投影承担），不可滚时自动为 0%。 */
     display: grid;
     grid-template-columns: var(--scribdown-code-line-gutter-width) minmax(0, 1fr);
     max-height: var(--scribdown-code-block-max-height);
     overflow: auto;
-    --scribdown-scrollbar-color: var(--scribdown-code-ink);
-    animation: scribdown-code-shadow-y linear both;
-    animation-timeline: scroll(self block);
-    animation-range: 0 80px;
-  }
-}
-
-@keyframes scribdown-code-shadow-y {
-  from {
-    box-shadow: inset 0 18px 18px -8px transparent;
-  }
-  to {
-    box-shadow: inset 0 18px 18px -8px
-      color-mix(in srgb, var(--scribdown-code-ink) 35%, transparent);
+    box-shadow:
+      inset 0 18px 16px -10px
+        color-mix(
+          in srgb,
+          var(--scribdown-code-scroll-shadow) var(--scribdown-scroll-shadow-top),
+          transparent
+        ),
+      inset 0 -18px 16px -10px
+        color-mix(
+          in srgb,
+          var(--scribdown-code-scroll-shadow) var(--scribdown-scroll-shadow-bottom),
+          transparent
+        ),
+      inset -16px 0 14px -10px
+        color-mix(
+          in srgb,
+          var(--scribdown-code-scroll-shadow) var(--scribdown-scroll-shadow-right),
+          transparent
+        );
+    animation-name:
+      scribdown-scroll-shadow-top-in, scribdown-scroll-shadow-bottom-out,
+      scribdown-scroll-shadow-right-out;
+    animation-timing-function: linear, linear, linear;
+    animation-fill-mode: both, both, both;
+    animation-timeline: scroll(self block), scroll(self block), scroll(self inline);
+    animation-range:
+      0 64px,
+      calc(100% - 64px) 100%,
+      calc(100% - 64px) 100%;
   }
 }
 
@@ -401,7 +264,8 @@
     box-shadow: 6px 0 10px -4px transparent;
   }
   to {
-    box-shadow: 6px 0 10px -4px color-mix(in srgb, var(--scribdown-code-ink) 35%, transparent);
+    box-shadow: 6px 0 10px -4px
+      color-mix(in srgb, var(--scribdown-code-scroll-shadow) 64%, transparent);
   }
 }
 
@@ -409,37 +273,26 @@
   display: block;
 }
 
-/* 关键步骤：行号列右侧绘制手绘分隔线，与外层边框风格保持一致。 */
+/* 关键步骤：行号列右侧绘制铅笔虚线分隔线（pencil-dash-vertical），融入代码块暮紫色。 */
 .scribdown-markdown .scribdown-code-block__gutter::after {
   content: "";
   position: absolute;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 6px;
+  width: 8px;
   pointer-events: none;
-  background-image: var(--scribdown-rough-line-shadow-vertical);
-  background-repeat: repeat-y;
-  background-size: var(--scribdown-rough-line-shadow-tile-vertical);
-  background-position: right top;
-  opacity: 0.3;
-}
-
-@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-  .scribdown-markdown .scribdown-code-block__gutter::after {
-    background-color: var(--scribdown-code-ink);
-    background-image: none;
-    -webkit-mask-image: var(--scribdown-rough-line-shadow-vertical);
-    -webkit-mask-repeat: repeat-y;
-    -webkit-mask-size: var(--scribdown-rough-line-shadow-tile-vertical);
-    -webkit-mask-position: right top;
-    -webkit-mask-mode: alpha;
-    mask-image: var(--scribdown-rough-line-shadow-vertical);
-    mask-repeat: repeat-y;
-    mask-size: var(--scribdown-rough-line-shadow-tile-vertical);
-    mask-position: right top;
-    mask-mode: alpha;
-  }
+  background-color: color-mix(
+    in srgb,
+    var(--scribdown-code-ink) 56%,
+    var(--scribdown-color-border)
+  );
+  opacity: 0.78;
+  -webkit-mask: var(--scribdown-brush-pencil-dash-vertical) 0
+    var(--scribdown-frame-offset-left, 0px) / var(--scribdown-brush-pencil-line-tile-vertical)
+    repeat-y;
+  mask: var(--scribdown-brush-pencil-dash-vertical) 0 var(--scribdown-frame-offset-left, 0px) /
+    var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
 }
 
 .scribdown-markdown .scribdown-code-block__body > pre {
@@ -472,9 +325,11 @@
     min-width: max-content;
   }
   padding: 0;
+  border: 0;
   border-radius: 0;
   background: none;
   background-image: none;
+  background-blend-mode: normal;
   box-shadow: none;
   color: var(--scribdown-code-text);
   font-family: var(--scribdown-font-code);

@@ -1,107 +1,204 @@
-/* 手绘卡片边框：四条平铺直边 + 四个手绘圆角 SVG 九宫格拼贴（单伪元素 + mask-composite）。
-   以 .scribdown-frame 作为可复用的「边框」基底，由内容折叠块（.scribdown-details）、
-   目录根（.scribdown-toc）、元数据卡片（.scribdown-frontmatter）等显式 opt-in 引入；
-   正文外框、引用块、代码块、图片/视频框、Mermaid 与工具栏/菜单统一复用同一套九宫格遮罩。
-   定位与底色由各消费方自行保留，避免覆盖 fixed / absolute 或表面背景。 */
-/* 关键步骤：边条与四角笔触变量同时提供给正文和正文外的浮动控件。 */
-:is(
+/* ─── 统一圆角手绘边框（九宫格单伪元素 + mask-composite）─────────────────────
+   所有圆角手绘外框与圆角手绘按钮统一收拢于本文件，彻底消除多处重复的 12 层遮罩模板：
+   - 钢笔圆角卡片（默认）：代码块、表格、Mermaid、视频框、浮动工具栏、下拉菜单；
+   - 铅笔圆角卡片（预设）：目录卡片（.scribdown-toc.scribdown-frame）、元数据卡片（.scribdown-frontmatter）；
+   - 铅笔圆角紧凑按钮（预设，绘于 ::before 以把 ::after 留给蜡笔悬停底）：通用复制按钮、Mermaid 操作按钮/缩放组、目录关闭按钮。
+
+   消费方仅需按需覆写 --scribdown-frame-edge-color / --scribdown-frame-z-index / --scribdown-frame-inset /
+   --scribdown-frame-corner-* 或 --scribdown-rand，无需再复制九宫格 mask 规则。
+   所有基类规则统一用 :where() 保持零特异度，确保各组件样式（含打印、失败态与屏幕显隐）可直接自然覆写。 */
+
+/* 1. 默认变量（钢笔圆角九宫格；同时覆盖整页纸 .scribdown-markdown 的四边钢笔毛边）。 */
+:where(
   .scribdown-markdown,
-  .scribdown-frame,
+  .scribdown-frame:not(.scribdown-details),
   .scribdown-toolbar,
   .scribdown-toolbar-menu,
   .scribdown-mermaid,
   .scribdown-code-block,
-  .scribdown-image-frame,
-  .scribdown-video-frame
+  .scribdown-video-frame,
+  .scribdown-markdown .scribdown-table,
+  .scribdown-markdown table,
+  .scribdown-frame--pencil-compact,
+  .scribdown-copy-button,
+  .scribdown-toolbar-toc-panel-close,
+  :is(.scribdown-markdown, .scribdown-mermaid-viewer)
+    .scribdown-mermaid__controls
+    > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)
 ) {
-  --scribdown-frame-edge-horizontal: url("../assets/rough-line-horizontal.svg");
-  --scribdown-frame-edge-vertical: url("../assets/rough-line-vertical.svg");
+  --scribdown-frame-edge-horizontal: var(--scribdown-brush-pen-edge-horizontal);
+  --scribdown-frame-edge-vertical: var(--scribdown-brush-pen-edge-vertical);
   /* 四角独立手绘圆角 SVG（独立随机种子，避免镜像对称的机械感）。 */
-  --scribdown-frame-corner-tl: url("../assets/rough-corner-tl.svg");
-  --scribdown-frame-corner-tr: url("../assets/rough-corner-tr.svg");
-  --scribdown-frame-corner-br: url("../assets/rough-corner-br.svg");
-  --scribdown-frame-corner-bl: url("../assets/rough-corner-bl.svg");
-  /* SVG 形状与主题颜色分离，浅色和深色主题共用同一资产。 */
-  --scribdown-frame-edge-color: var(--scribdown-color-accent);
-  /* 横竖笔触按固定长度平铺，避免拉伸；hydration 会按稳定种子在 ±14px 内微调周期。 */
-  --scribdown-frame-edge-tile-horizontal: 200px 6px;
-  --scribdown-frame-edge-tile-vertical: 6px 200px;
-  /* 四边平铺相位偏移默认值（px）；由 hydrateFrameBorders 按每张卡片的确定性种子覆写。 */
-  --scribdown-frame-offset-top: 0px;
-  --scribdown-frame-offset-bottom: 43px;
-  --scribdown-frame-offset-left: 79px;
-  --scribdown-frame-offset-right: 137px;
-  /* 四角直边挖空半径：与 20px 角 SVG 的 13px 切点对齐，并留出 2px 羽化过渡。 */
+  --scribdown-frame-corner-tl: var(--scribdown-brush-pen-corner-tl);
+  --scribdown-frame-corner-tr: var(--scribdown-brush-pen-corner-tr);
+  --scribdown-frame-corner-br: var(--scribdown-brush-pen-corner-br);
+  --scribdown-frame-corner-bl: var(--scribdown-brush-pen-corner-bl);
+  /* SVG 形状与主题颜色分离，浅色和深色主题共用同一资产；默认用钢笔墨色（结构线）。 */
+  --scribdown-frame-edge-color: var(--scribdown-color-pen);
+  /* 边条厚度：钢笔默认 6px，铅笔圆角卡片在下方预设覆写为 8px。 */
+  --scribdown-frame-edge-thickness: 6px;
+  /* 四边平铺相位与轻微周期偏差统一由节点随机因子 --scribdown-rand 派生，避免多卡同频锁相。 */
+  --scribdown-frame-edge-tile-horizontal: calc(
+      200px + sin(var(--scribdown-rand, 0.13) * 11.3rad) * 14px
+    )
+    var(--scribdown-frame-edge-thickness);
+  --scribdown-frame-edge-tile-vertical: var(--scribdown-frame-edge-thickness)
+    calc(200px + cos(var(--scribdown-rand, 0.13) * 13.7rad) * 14px);
+  --scribdown-frame-offset-top: calc(
+    (sin(var(--scribdown-rand, 0.13) * 17.3rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-frame-offset-bottom: calc(
+    (cos(var(--scribdown-rand, 0.13) * 29.7rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-frame-offset-left: calc(
+    (sin(var(--scribdown-rand, 0.13) * 53.1rad) * 0.5 + 0.5) * 200px
+  );
+  --scribdown-frame-offset-right: calc(
+    (cos(var(--scribdown-rand, 0.13) * 79.9rad) * 0.5 + 0.5) * 200px
+  );
+  /* 四角直边挖空半径与羽化量：与 20px 角 SVG 的 13px 切点对齐，消除直弧接缝。 */
   --scribdown-frame-corner-cut: 14px;
-  /* 四角 SVG 渲染尺寸：略大于挖空半径，让角笔触尾端向直边搭接约 4~5px 消除接缝。 */
-  --scribdown-frame-corner-size: 20px;
+  --scribdown-frame-corner-feather: 2px;
+  /* 四角 SVG 渲染尺寸：略大于挖空半径，让角笔触尾端向直边搭接约 4~5px。 */
+  --scribdown-frame-corner-size: var(--scribdown-brush-pen-corner-size, 20px);
   /* 配套容器底色圆角：与笔触圆弧同心（圆弧半径 ~10px + 边条外缘 3px），防止背景溢角。 */
   --scribdown-frame-radius: 13px 13.5px 12.5px 13.5px;
+  /* 伪元素圆角与层级默认继承/自动，紧凑按钮可单独覆写避免裁切外扩圆角。 */
+  --scribdown-frame-mask-radius: inherit;
+  --scribdown-frame-z-index: auto;
 }
 
-/* 纯 CSS 兜底：未经过 hydration（静态 HTML 单独消费样式包）时，仍按相邻序号错开四边相位。 */
+/* 2. 铅笔圆角预设：切换 6 枚铅笔直边与圆角资产，供目录、元数据卡片与操作按钮共用。 */
+:where(
+  .scribdown-toc.scribdown-frame,
+  .scribdown-frontmatter,
+  .scribdown-frame--pencil-compact,
+  .scribdown-copy-button,
+  .scribdown-toolbar-toc-panel-close,
+  :is(.scribdown-markdown, .scribdown-mermaid-viewer)
+    .scribdown-mermaid__controls
+    > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)
+) {
+  --scribdown-frame-edge-horizontal: var(--scribdown-brush-pencil-line-horizontal);
+  --scribdown-frame-edge-vertical: var(--scribdown-brush-pencil-line-vertical);
+  --scribdown-frame-corner-tl: var(--scribdown-brush-pencil-corner-tl);
+  --scribdown-frame-corner-tr: var(--scribdown-brush-pencil-corner-tr);
+  --scribdown-frame-corner-br: var(--scribdown-brush-pencil-corner-br);
+  --scribdown-frame-corner-bl: var(--scribdown-brush-pencil-corner-bl);
+  --scribdown-frame-edge-color: var(--scribdown-color-border);
+  --scribdown-frame-edge-thickness: 8px;
+  --scribdown-frame-corner-size: var(--scribdown-brush-pencil-corner-size, 20px);
+}
+
+/* 3. 紧凑铅笔按钮几何预设：配合 2px 透明边盒（background-clip: padding-box）外扩 2px 对齐边界，
+   描边色自动跟随按钮 currentColor；外部宿主可通过 .scribdown-frame--pencil-compact 显式复用。 */
+:where(
+  .scribdown-frame--pencil-compact,
+  .scribdown-copy-button,
+  .scribdown-toolbar-toc-panel-close,
+  :is(.scribdown-markdown, .scribdown-mermaid-viewer)
+    .scribdown-mermaid__controls
+    > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)
+) {
+  --scribdown-frame-edge-color: currentColor;
+  --scribdown-frame-edge-thickness: 6px;
+  --scribdown-frame-edge-tile-horizontal: 200px var(--scribdown-frame-edge-thickness);
+  --scribdown-frame-edge-tile-vertical: var(--scribdown-frame-edge-thickness) 200px;
+  --scribdown-frame-corner-size: 13px;
+  --scribdown-frame-corner-cut: 9px;
+  --scribdown-frame-corner-feather: 1.5px;
+  --scribdown-frame-inset: -2px;
+  --scribdown-frame-z-index: 1;
+  --scribdown-frame-mask-radius: 0;
+}
+
+/* 关键步骤：最外层整页纸（.scribdown-markdown / article）保持端正稳定，不施加随机偏移或周期微调。 */
+.scribdown-markdown {
+  --scribdown-frame-offset-top: 0px;
+  --scribdown-frame-offset-bottom: 0px;
+  --scribdown-frame-offset-left: 0px;
+  --scribdown-frame-offset-right: 0px;
+  --scribdown-frame-edge-tile-horizontal: 200px 6px;
+  --scribdown-frame-edge-tile-vertical: 6px 200px;
+}
+
+/* 纯 CSS 兜底：未经过 hydration（静态 HTML 单独消费样式包）时，仍按相邻序号提供不同随机因子。 */
 .scribdown-markdown
-  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
-    [data-scribdown-frame-seed]
-  ):nth-child(5n + 2) {
-  --scribdown-frame-offset-top: 73px;
-  --scribdown-frame-offset-bottom: 131px;
-  --scribdown-frame-offset-left: 29px;
-  --scribdown-frame-offset-right: 167px;
+  > :is(
+    .scribdown-frame,
+    blockquote,
+    .scribdown-code-block,
+    .scribdown-mermaid,
+    .scribdown-table
+  ):not([data-scribdown-frame-seed]):nth-child(5n + 2) {
+  --scribdown-rand: 0.27;
 }
 
 .scribdown-markdown
-  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
-    [data-scribdown-frame-seed]
-  ):nth-child(5n + 3) {
-  --scribdown-frame-offset-top: 149px;
-  --scribdown-frame-offset-bottom: 19px;
-  --scribdown-frame-offset-left: 113px;
-  --scribdown-frame-offset-right: 59px;
+  > :is(
+    .scribdown-frame,
+    blockquote,
+    .scribdown-code-block,
+    .scribdown-mermaid,
+    .scribdown-table
+  ):not([data-scribdown-frame-seed]):nth-child(5n + 3) {
+  --scribdown-rand: 0.53;
 }
 
 .scribdown-markdown
-  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
-    [data-scribdown-frame-seed]
-  ):nth-child(5n + 4) {
-  --scribdown-frame-offset-top: 37px;
-  --scribdown-frame-offset-bottom: 173px;
-  --scribdown-frame-offset-left: 163px;
-  --scribdown-frame-offset-right: 11px;
+  > :is(
+    .scribdown-frame,
+    blockquote,
+    .scribdown-code-block,
+    .scribdown-mermaid,
+    .scribdown-table
+  ):not([data-scribdown-frame-seed]):nth-child(5n + 4) {
+  --scribdown-rand: 0.79;
 }
 
 .scribdown-markdown
-  > :is(.scribdown-frame, blockquote, .scribdown-code-block, .scribdown-mermaid):not(
-    [data-scribdown-frame-seed]
-  ):nth-child(5n) {
-  --scribdown-frame-offset-top: 109px;
-  --scribdown-frame-offset-bottom: 83px;
-  --scribdown-frame-offset-left: 47px;
-  --scribdown-frame-offset-right: 191px;
+  > :is(
+    .scribdown-frame,
+    blockquote,
+    .scribdown-code-block,
+    .scribdown-mermaid,
+    .scribdown-table
+  ):not([data-scribdown-frame-seed]):nth-child(5n) {
+  --scribdown-rand: 0.91;
 }
 
-.scribdown-markdown .scribdown-frame {
+.scribdown-markdown .scribdown-frame:not(.scribdown-details) {
   position: relative;
   box-sizing: border-box;
   border-radius: var(--scribdown-frame-radius);
 }
 
-:is(
-  .scribdown-frame,
+/* 4. 统一伪元素边框基底（不支持 mask 时的四边背景平铺回退）。 */
+:where(
+  .scribdown-frame:not(.scribdown-details),
   .scribdown-toolbar,
   .scribdown-toolbar-menu,
   .scribdown-mermaid,
   .scribdown-code-block,
-  .scribdown-image-frame,
-  .scribdown-video-frame
+  .scribdown-video-frame,
+  .scribdown-markdown .scribdown-table,
+  .scribdown-markdown table
 )::after,
-.scribdown-markdown blockquote::after,
-.scribdown-markdown::before {
+:where(
+  .scribdown-frame--pencil-compact,
+  .scribdown-copy-button,
+  .scribdown-toolbar-toc-panel-close,
+  :is(.scribdown-markdown, .scribdown-mermaid-viewer)
+    .scribdown-mermaid__controls
+    > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)
+)::before,
+:where(.scribdown-markdown)::before {
   content: "";
   position: absolute;
   inset: var(--scribdown-frame-inset, 0);
+  z-index: var(--scribdown-frame-z-index, auto);
   pointer-events: none;
-  border-radius: inherit;
+  border-radius: var(--scribdown-frame-mask-radius, inherit);
   background-image:
     var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
     var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
@@ -116,18 +213,27 @@
     var(--scribdown-frame-edge-tile-vertical), var(--scribdown-frame-edge-tile-vertical);
 }
 
+/* 5. 四边单色 mask 着色（不支持 mask-composite 时的基础回退，亦用于整页纸近直角毛边）。 */
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-  :is(
-    .scribdown-frame,
+  :where(
+    .scribdown-frame:not(.scribdown-details),
     .scribdown-toolbar,
     .scribdown-toolbar-menu,
     .scribdown-mermaid,
     .scribdown-code-block,
-    .scribdown-image-frame,
-    .scribdown-video-frame
+    .scribdown-video-frame,
+    .scribdown-markdown .scribdown-table,
+    .scribdown-markdown table
   )::after,
-  .scribdown-markdown blockquote::after,
-  .scribdown-markdown::before {
+  :where(
+    .scribdown-frame--pencil-compact,
+    .scribdown-copy-button,
+    .scribdown-toolbar-toc-panel-close,
+    :is(.scribdown-markdown, .scribdown-mermaid-viewer)
+      .scribdown-mermaid__controls
+      > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)
+  )::before,
+  :where(.scribdown-markdown)::before {
     /* 关键步骤：用 mask 保留 SVG 形状，描边色交给 background-color，便于主题化。 */
     background-color: var(--scribdown-frame-edge-color);
     background-image: none;
@@ -160,42 +266,50 @@
   }
 }
 
+/* 6. 唯一一处 12 层圆角九宫格遮罩实现（所有圆角卡片与圆角按钮共同复用）：
+   9-12 层平铺四条直边（add）→ 5-8 层用径向渐变羽化抠掉四角（intersect）→ 1-4 层叠回手绘圆角（add）。
+   注：正文纸面载体（.scribdown-markdown::before）保留近直角裁纸边缘，不进入本规则。 */
 @supports ((mask-image: url("")) and (mask-composite: intersect)) {
-  /* 关键步骤：正文载体（.scribdown-markdown）使用近直角裁纸轮廓，不套用 13px 卡片大圆角挖空；
-     仅正文内的卡片、引用块、代码块、媒体框与浮动工具栏使用九宫格圆角合成。 */
-  :is(
-    .scribdown-frame,
+  :where(
+    .scribdown-frame:not(.scribdown-details),
     .scribdown-toolbar,
     .scribdown-toolbar-menu,
     .scribdown-mermaid,
     .scribdown-code-block,
-    .scribdown-image-frame,
-    .scribdown-video-frame
-  )::after {
-    /* 关键步骤：12 层遮罩自下而上合成：
-       9-12 层平铺四条直边（add）→ 5-8 层用径向渐变羽化抠掉四角（intersect）→ 1-4 层叠回手绘圆角（add）。 */
+    .scribdown-video-frame,
+    .scribdown-markdown .scribdown-table,
+    .scribdown-markdown table
+  )::after,
+  :where(
+    .scribdown-frame--pencil-compact,
+    .scribdown-copy-button,
+    .scribdown-toolbar-toc-panel-close,
+    :is(.scribdown-markdown, .scribdown-mermaid-viewer)
+      .scribdown-mermaid__controls
+      > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)
+  )::before {
     -webkit-mask-image:
       var(--scribdown-frame-corner-tl), var(--scribdown-frame-corner-tr),
       var(--scribdown-frame-corner-br), var(--scribdown-frame-corner-bl),
       radial-gradient(
         circle at 0 0,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       radial-gradient(
         circle at 100% 0,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       radial-gradient(
         circle at 100% 100%,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       radial-gradient(
         circle at 0 100%,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
       var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
@@ -238,23 +352,23 @@
       var(--scribdown-frame-corner-br), var(--scribdown-frame-corner-bl),
       radial-gradient(
         circle at 0 0,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       radial-gradient(
         circle at 100% 0,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       radial-gradient(
         circle at 100% 100%,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       radial-gradient(
         circle at 0 100%,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
+        transparent calc(var(--scribdown-frame-corner-cut) - var(--scribdown-frame-corner-feather)),
+        #000 calc(var(--scribdown-frame-corner-cut) + var(--scribdown-frame-corner-feather))
       ),
       var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
       var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
@@ -290,83 +404,5 @@
     mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
     mask-composite:
       add, add, add, add, intersect, intersect, intersect, intersect, add, add, add, add;
-  }
-
-  /* 关键步骤：引用块与提示块左侧由纵向笔触色条（blockquote-bar）直角收边，
-     仅在右上与右下两个角做径向挖空并叠回手绘圆角，左侧顶/底直边直接延伸至直角交点。 */
-  .scribdown-markdown :is(blockquote, .scribdown-callout)::after {
-    -webkit-mask-image:
-      var(--scribdown-frame-corner-tr), var(--scribdown-frame-corner-br),
-      radial-gradient(
-        circle at 100% 0,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
-      ),
-      radial-gradient(
-        circle at 100% 100%,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
-      ),
-      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
-      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
-    -webkit-mask-position:
-      right top,
-      right bottom,
-      0 0,
-      0 0,
-      var(--scribdown-frame-offset-top) top,
-      var(--scribdown-frame-offset-bottom) bottom,
-      left var(--scribdown-frame-offset-left),
-      right var(--scribdown-frame-offset-right);
-    -webkit-mask-repeat:
-      no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
-    -webkit-mask-size:
-      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
-      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
-      100% 100%,
-      100% 100%,
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-vertical),
-      var(--scribdown-frame-edge-tile-vertical);
-    -webkit-mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
-    -webkit-mask-composite:
-      source-over, source-over, source-in, source-in, source-over, source-over, source-over,
-      source-over;
-    mask-image:
-      var(--scribdown-frame-corner-tr), var(--scribdown-frame-corner-br),
-      radial-gradient(
-        circle at 100% 0,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
-      ),
-      radial-gradient(
-        circle at 100% 100%,
-        transparent calc(var(--scribdown-frame-corner-cut) - 2px),
-        #000 calc(var(--scribdown-frame-corner-cut) + 2px)
-      ),
-      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
-      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
-    mask-position:
-      right top,
-      right bottom,
-      0 0,
-      0 0,
-      var(--scribdown-frame-offset-top) top,
-      var(--scribdown-frame-offset-bottom) bottom,
-      left var(--scribdown-frame-offset-left),
-      right var(--scribdown-frame-offset-right);
-    mask-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat-x, repeat-x, repeat-y, repeat-y;
-    mask-size:
-      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
-      var(--scribdown-frame-corner-size) var(--scribdown-frame-corner-size),
-      100% 100%,
-      100% 100%,
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-vertical),
-      var(--scribdown-frame-edge-tile-vertical);
-    mask-mode: alpha, alpha, alpha, alpha, alpha, alpha, alpha, alpha;
-    mask-composite: add, add, intersect, intersect, add, add, add, add;
   }
 }

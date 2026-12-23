@@ -1,34 +1,29 @@
-/* Delete：SVG 笔触替代浏览器默认直线，避免删除线过硬。 */
+/* Delete：纯 CSS 朱色铅笔删除线（text-decoration: line-through 叠加 pencil-strike-horizontal 纹理带），
+   通过 box-decoration-break: clone 原生支持任意跨行折行且零 JS；平铺相位由 --scribdown-rand 派生。 */
 .scribdown-markdown del,
 .scribdown-markdown s {
-  --scribdown-delete-stroke: url("../assets/delete.svg");
+  --scribdown-strike-phase: calc(var(--scribdown-rand, 0.23) * -200px);
 
-  position: relative;
   color: var(--scribdown-color-text-secondary);
-  text-decoration: none;
-  background-image: var(--scribdown-delete-stroke);
-  background-repeat: no-repeat;
-  background-position: 50% 58%;
-  background-size: 100% 0.95em;
+  text-decoration-line: line-through;
+  text-decoration-color: color-mix(in srgb, var(--scribdown-color-danger) 88%, transparent);
+  text-decoration-thickness: 2px;
+  background-image:
+    var(--scribdown-brush-pencil-strike-horizontal),
+    linear-gradient(
+      color-mix(in srgb, var(--scribdown-color-danger) 32%, transparent),
+      color-mix(in srgb, var(--scribdown-color-danger) 32%, transparent)
+    );
+  background-blend-mode: soft-light, normal;
+  background-repeat: repeat-x, no-repeat;
+  background-position:
+    var(--scribdown-strike-phase) 54%,
+    0 54%;
+  background-size:
+    200px 6px,
+    100% 4px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-}
-
-/* Delete overlay：让删除笔触压在文字上方，避免被字形遮住。 */
-.scribdown-markdown del::after,
-.scribdown-markdown s::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  left: -0.08em;
-  right: -0.08em;
-  top: 50%;
-  height: 0.95em;
-  pointer-events: none;
-  background-image: var(--scribdown-delete-stroke);
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  transform: translateY(-50%);
 }
 
 /* LinkRenderer：独立 link token，区分 default / hover / visited / focus-visible */
@@ -85,17 +80,26 @@
   color: inherit;
 }
 
-/* mark 高亮 */
+/* mark 高亮：纯 CSS 蜡笔宽色带（crayon-band-horizontal 叠加主题 mark 淡色带），
+   通过 box-decoration-break: clone 原生支持单行与跨行折行，零伪元素、零 JS。 */
 .scribdown-markdown mark {
-  background: linear-gradient(
-    92deg,
-    transparent 0 3%,
-    color-mix(in srgb, var(--scribdown-color-mark) 68%, transparent) 8% 90%,
-    transparent 97% 100%
-  );
+  --scribdown-mark-phase: calc(var(--scribdown-rand, 0.23) * -200px);
+
+  padding: 0.04em 0.2em;
+  border-radius: 3px 6px 4px 5px;
   color: var(--scribdown-color-text-primary);
-  border-radius: var(--scribdown-radius-sm);
-  padding: 0 3px;
+  background-color: transparent;
+  background-image:
+    var(--scribdown-brush-crayon-band-horizontal),
+    linear-gradient(var(--scribdown-mark-fill), var(--scribdown-mark-fill));
+  background-blend-mode: soft-light, normal;
+  background-repeat: repeat-x, no-repeat;
+  background-position:
+    var(--scribdown-mark-phase) 82%,
+    0 82%;
+  background-size:
+    var(--scribdown-brush-crayon-band-tile-width) 0.78em,
+    100% 0.78em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
