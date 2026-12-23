@@ -51,6 +51,11 @@ export const OPEN_PREVIEW_COMMAND = "scribdown.openPreview";
 export const MARKDOWN_LANGUAGE_ID = "markdown";
 
 /**
+ * Mermaid 代码块语言 ID，供 Shiki 跳过高亮与 Mermaid 渲染器识别共用。
+ */
+export const MERMAID_LANGUAGE_ID = "mermaid";
+
+/**
  * Markdown 文件扩展名。
  * 用于兜底识别被宿主注册为其他语言 ID 的 Markdown 文件（如 VS Code 内置
  * prompt-basics 扩展把 SKILL.md 注册为 skill 语言）。

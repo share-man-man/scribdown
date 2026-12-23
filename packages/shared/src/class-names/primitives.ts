@@ -19,6 +19,12 @@ export const SCRIBDOWN_THEME_DARK_CLASS_NAME = "scribdown-theme-dark";
 export const SCRIBDOWN_THEME_LIGHT_CLASS_NAME = "scribdown-theme-light";
 
 /**
+ * 预览显式生效的明暗主题类名联合类型（供独立打印页与跨端消息协议复用）。
+ */
+export type MarkdownPreviewThemeClassName =
+  typeof SCRIBDOWN_THEME_DARK_CLASS_NAME | typeof SCRIBDOWN_THEME_LIGHT_CLASS_NAME;
+
+/**
  * 通用手绘滚动条 class：各滚动容器（目录侧栏、正文滚动层等）显式 opt-in 引入，
  * 支持伪元素的环境使用铅笔轨道与蜡笔滑块，其余环境使用标准属性配色，避免在多个容器选择器上重复罗列。
  */

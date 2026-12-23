@@ -1,1 +1,0 @@
-import "../background/service-worker";

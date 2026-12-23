@@ -11,7 +11,7 @@ import {
   TOC_LINK_CLASS_NAME
 } from "@scribdown/shared";
 
-import { findAnchorTargetElement } from "../core/anchor";
+import { findAnchorTargetElement } from "../shared/anchor";
 
 /** 判定线：标题 top 越过工具栏下沿（距视口顶 48px）即视为已进入当前章节。 */
 const ACTIVE_HEADING_OFFSET_PX = 48;

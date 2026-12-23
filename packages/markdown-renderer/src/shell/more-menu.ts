@@ -36,18 +36,18 @@ import {
   t
 } from "@scribdown/shared";
 
-import { rerenderMermaidBlocksForTheme } from "../code/mermaid-renderer";
+import { rerenderMermaidBlocksForTheme } from "../hydrate/mermaid/renderer";
 import {
   applyContentDensity,
   loadContentDensity,
   saveContentDensity
-} from "../core/content-density";
+} from "../shared/content-density";
 import {
   applyThemePreference,
   readStoredThemePreference,
   saveThemePreference
-} from "../core/theme";
-import { createUiIconMarkup } from "../core/ui-icon";
+} from "../shared/theme";
+import { createUiIconMarkup } from "../shared/ui-icon";
 import { createPopoverSelect, createPopoverSelectCoordinator } from "./popover-select";
 import {
   TOOLBAR_DEFAULT_WIDTH,

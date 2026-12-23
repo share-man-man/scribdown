@@ -99,7 +99,7 @@ export default defineConfig((overrideOptions) => {
     target: "node18",
     bundle: true,
     skipNodeModulesBundle: false,
-    noExternal: ["@scribdown/shared", "@scribdown/markdown-renderer"],
+    noExternal: [/^@scribdown\//],
     external: ["vscode"],
     // 生产产物不随扩展发布 sourcemap（`files` 白名单含 dist/**，会被一并打进 vsix）。
     sourcemap: !isProductionBuild,

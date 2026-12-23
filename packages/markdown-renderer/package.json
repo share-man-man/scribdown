@@ -11,6 +11,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./pipeline": "./src/pipeline/index.ts",
     "./styles.css": "./src/styles.css"
   },
   "files": [
@@ -23,6 +24,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
+      },
+      "./pipeline": {
+        "types": "./dist/pipeline.d.ts",
+        "import": "./dist/pipeline.js"
       },
       "./styles.css": "./src/styles.css"
     }

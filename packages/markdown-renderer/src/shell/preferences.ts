@@ -19,7 +19,7 @@ import {
   t
 } from "@scribdown/shared";
 
-import { readSafeStorage, writeSafeStorage } from "../core/safe-storage";
+import { readSafeStorage, writeSafeStorage } from "../shared/safe-storage";
 
 /**
  * 单个页面宽度档位预设。

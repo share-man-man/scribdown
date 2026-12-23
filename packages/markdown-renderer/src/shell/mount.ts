@@ -21,7 +21,7 @@ import {
   t
 } from "@scribdown/shared";
 
-import { createUiIconMarkup } from "../core/ui-icon";
+import { createUiIconMarkup } from "../shared/ui-icon";
 import type { MarkdownInteractionOptions } from "../index";
 import { createMoreMenu } from "./more-menu";
 import { createHeadingScrollspy } from "./scrollspy";

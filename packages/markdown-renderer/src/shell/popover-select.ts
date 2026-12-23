@@ -21,7 +21,7 @@ import {
   type UiIconVariant
 } from "@scribdown/shared";
 
-import { createUiIconMarkup } from "../core/ui-icon";
+import { createUiIconMarkup } from "../shared/ui-icon";
 
 /**
  * 侧向弹出选择器的单个选项定义。

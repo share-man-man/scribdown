@@ -13,13 +13,13 @@ import {
   t
 } from "@scribdown/shared";
 
-import { createUiIconMarkup } from "../core/ui-icon";
+import { createUiIconMarkup } from "../shared/ui-icon";
 import {
   collectTocHeadingsFromDom,
   createTocNavElement,
   createTocTree,
   hydrateToc
-} from "../syntax/toc";
+} from "../hydrate/toc";
 
 /**
  * 创建目录侧栏所需入参。

@@ -3,16 +3,14 @@ import { realpath } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { extname, isAbsolute, relative, sep } from "node:path";
 import * as vscode from "vscode";
-import {
-  renderMarkdown,
-  type resolveMarkdownPreviewThemeClass
-} from "@scribdown/markdown-renderer";
+import { renderMarkdown } from "@scribdown/markdown-renderer/pipeline";
 import {
   DEFAULT_CONTENT_DENSITY,
   SCRIBDOWN_APP_CLASS_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
   SCRIBDOWN_PAGE_CLASS_NAME,
   getActiveLocale,
+  type MarkdownPreviewThemeClassName,
   type MarkdownUrlAttribute
 } from "@scribdown/shared";
 import {
@@ -26,7 +24,7 @@ import {
 } from "./preview-assets";
 
 /** 打印页接受预览自身支持的两种显式主题。 */
-export type MarkdownPrintThemeClassName = ReturnType<typeof resolveMarkdownPreviewThemeClass>;
+export type MarkdownPrintThemeClassName = MarkdownPreviewThemeClassName;
 
 /** 宿主下发给预览的不可变 Markdown 原文及其资源位置。 */
 export interface MarkdownPrintSnapshot {

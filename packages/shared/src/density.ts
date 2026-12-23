@@ -60,3 +60,17 @@ export const CONTENT_DENSITY_PRESETS: ReadonlyArray<{
     lineHeight: 1.9
   }
 ];
+
+/**
+ * 限制紧凑程度滑块值并吸附步进，非法数值恢复标准排版。
+ * 纯数值计算不依赖任何 DOM，供浏览器侧滑块与 Node 宿主消息校验共用。
+ * @param density 待校验的间距百分比。
+ * @returns 可供滑块与 CSS 使用的百分比。
+ */
+export function normalizeContentDensity(density: number): number {
+  if (!Number.isFinite(density)) return DEFAULT_CONTENT_DENSITY;
+  return Math.min(
+    CONTENT_DENSITY_MAX,
+    Math.max(CONTENT_DENSITY_MIN, Math.round(density / CONTENT_DENSITY_STEP) * CONTENT_DENSITY_STEP)
+  );
+}
