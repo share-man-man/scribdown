@@ -51,8 +51,7 @@ Blockquote colors are derived from the tokens above with theme-specific ratios:
 
 | Token                      | Light                              | Dark                            | Description                                       |
 | -------------------------- | ---------------------------------- | ------------------------------- | ------------------------------------------------- |
-| `--scribdown-paper-grain`  | `rgba(132, 96, 44, 0.10)`          | `rgba(211, 170, 87, 0.10)`      | Paper grain speckle                               |
-| `--scribdown-paper-fiber`  | `rgba(67, 107, 91, 0.06)`          | `rgba(126, 187, 171, 0.07)`     | Paper fiber micro-dots                            |
+| `--scribdown-paper-grain`  | `rgba(138, 106, 58, 0.34)`         | `rgba(207, 230, 223, 0.12)`     | Paper grain & fiber tint (for `paper-grain.svg`)  |
 | `--scribdown-paper-edge`   | `rgba(168, 138, 98, 0.46)`         | `rgba(104, 84, 62, 0.48)`       | Subtle cut-paper perimeter stroke                 |
 | `--scribdown-paper-shadow` | Soft flat-sheet contact shadow     | Dark flat-sheet contact shadow  | Clean outer contact shadow for the document sheet |
 | `--scribdown-shadow-sm`    | `2px 3px 0 rgba(47, 38, 32, 0.13)` | `2px 3px 0 rgba(0, 0, 0, 0.36)` | Subtle elevation                                  |

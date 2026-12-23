@@ -2,6 +2,7 @@
    关键步骤：设计 Token 一律从 @scribdown/ui-handdrawn 引入，站点内不再复制色值；
    明暗切换由 ThemeSync 组件把 Rspress 的 rp-dark 同步成 token 包的 scribdown-theme-* class。 */
 @import "@scribdown/ui-handdrawn/styles/tokens.css";
+@import "@scribdown/ui-handdrawn/styles/brushes.css";
 
 :root {
   --rp-c-bg: var(--scribdown-color-bg);
@@ -35,9 +36,7 @@
     var(--scribdown-color-accent),
     var(--scribdown-color-link)
   );
-  --rp-home-background-bg:
-    radial-gradient(var(--scribdown-paper-grain) 1px, transparent 1.4px),
-    radial-gradient(var(--scribdown-paper-fiber) 1px, transparent 1.4px), var(--scribdown-color-bg);
+  --rp-home-background-bg: var(--scribdown-color-bg);
   --rp-home-feature-bg: var(--scribdown-color-surface);
   --rp-shadow-1: var(--scribdown-shadow-sm);
   --rp-shadow-2: var(--scribdown-shadow-md);
@@ -75,15 +74,7 @@ html.rp-dark {
 }
 
 body {
-  background-image:
-    radial-gradient(var(--scribdown-paper-grain) 1px, transparent 1.4px),
-    radial-gradient(var(--scribdown-paper-fiber) 1px, transparent 1.4px);
-  background-position:
-    0 0,
-    9px 9px;
-  background-size:
-    18px 18px,
-    26px 26px;
+  background-color: var(--scribdown-color-bg);
 }
 
 /* ─── 文档站首页（极简手绘素描本布局，色彩与滚动条均源自 @scribdown/ui-handdrawn）─── */
@@ -112,7 +103,7 @@ body {
 }
 
 /* 关键步骤：使用 --scribdown-font-body 衬线族，使中文字形（宋体粗体）与西文字形（Charter 粗体）
-   在大字号下保持一致的笔画粗细与清晰可读性；高光直接复用渲染器同款 heading-mark.svg。 */
+   在大字号下保持一致的笔画粗细与清晰可读性；高光复用正文 h1 同款麦穗蜡笔色带（crayon-band-horizontal）。 */
 .home-hero__title {
   margin: 0 0 1.25rem;
   color: var(--scribdown-color-text-primary);
@@ -127,16 +118,47 @@ body {
   display: block;
 }
 
-/* 复用 @scribdown/ui-handdrawn 的真实水彩荧光笔笔触（与正文 h1 标题高亮一脉相承）。 */
+/* 复用 @scribdown/ui-handdrawn 的麦穗蜡笔宽色带（与正文 h1 标题高亮一脉相承）。 */
 .home-hero__mark {
-  display: inline;
-  padding: 0 0.06em;
-  background-image: url("@scribdown/ui-handdrawn/assets/heading-mark.svg");
-  background-position: 0 92%;
-  background-repeat: no-repeat;
-  background-size: 100% 0.34em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  padding: 0 0.08em;
+}
+
+.home-hero__mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.14em;
+  right: -0.18em;
+  bottom: 0.04em;
+  height: 0.44em;
+  pointer-events: none;
+  background-color: var(--scribdown-color-crayon-sun);
+  opacity: var(--scribdown-crayon-under-opacity);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
+    var(--scribdown-brush-crayon-band-horizontal);
+  -webkit-mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-band-tile-width) 100%;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  -webkit-mask-position:
+    0 0,
+    0 0;
+  -webkit-mask-composite: source-in, source-over;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
+    var(--scribdown-brush-crayon-band-horizontal);
+  mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-band-tile-width) 100%;
+  mask-repeat: no-repeat, repeat-x;
+  mask-position:
+    0 0,
+    0 0;
+  mask-composite: intersect, add;
 }
 
 .home-hero__lead {
@@ -154,15 +176,17 @@ body {
   gap: 0.85rem;
 }
 
-/* ── 复用项目已有手绘按钮体系（Rough.js 圆角笔触轮廓 + viewer-controls 暖色悬停反馈）── */
+/* ── 复用 frame.css 统一九宫格铅笔圆角边框（.scribdown-frame--pencil-compact）+ 蜡笔悬停反馈 ── */
 .home-sketch-btn {
-  --home-btn-outline: url("@scribdown/ui-handdrawn/assets/rough-button-rounded-wide.svg");
   --home-btn-stroke: color-mix(
     in srgb,
     var(--scribdown-color-border) 72%,
     var(--scribdown-color-text-secondary)
   );
   --home-btn-fill: color-mix(in srgb, var(--scribdown-color-surface) 94%, transparent);
+  /* 九宫格铅笔边框由 frame.css 绘于 ::before，此处仅注入边框色与贴边内缩。 */
+  --scribdown-frame-edge-color: var(--home-btn-stroke);
+  --scribdown-frame-inset: 0;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -186,7 +210,7 @@ body {
     color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 关键步骤：底色通过 ::after 内收 3px，严格落在 Rough.js 笔触轮廓内部，避免边缘渗出矩形底边。 */
+/* 关键步骤：底色通过 ::after 内收 3px，严格落在铅笔九宫格笔触中线内部；次按钮悬停时切换为天空蜡笔涂抹底。 */
 .home-sketch-btn::after {
   content: "";
   position: absolute;
@@ -194,29 +218,31 @@ body {
   z-index: -1;
   border-radius: 7px 9px 8px 9px;
   background: var(--home-btn-fill);
+  transition:
+    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard),
+    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+/* 关键步骤：九宫格铅笔圆角边框形状由 frame.css 统一绘制，此处仅补边框色切换过渡。 */
+.home-sketch-btn::before {
   transition: background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 关键步骤：沿用 mermaid.css / toolbar.css / table.css 相同的 mask 方案绘制 Rough.js 手绘圆角轮廓。 */
-.home-sketch-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: var(--home-btn-stroke);
-  -webkit-mask: var(--home-btn-outline) center / 100% 100% no-repeat;
-  mask: var(--home-btn-outline) center / 100% 100% no-repeat;
-  transition: background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+.home-sketch-btn:not(.home-sketch-btn--primary):hover::after {
+  background: var(--scribdown-color-crayon-sky);
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.6);
+  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+}
+
+.home-sketch-btn:not(.home-sketch-btn--primary):active::after {
+  background: var(--scribdown-color-crayon-sky);
+  opacity: var(--scribdown-crayon-under-opacity);
+  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
 }
 
 .home-sketch-btn:hover {
-  /* 复用 viewer-controls.css 的暖黄标记底色反馈。 */
-  --home-btn-fill: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 76%,
-    var(--scribdown-color-mark) 24%
-  );
   --home-btn-stroke: var(--scribdown-color-accent);
   color: var(--scribdown-color-accent);
   transform: translateY(-1px);
@@ -224,11 +250,6 @@ body {
 
 .home-sketch-btn:active {
   transform: translateY(0);
-  --home-btn-fill: color-mix(
-    in srgb,
-    var(--scribdown-color-accent) 16%,
-    var(--scribdown-color-surface)
-  );
 }
 
 .home-sketch-btn:focus-visible {
@@ -270,6 +291,14 @@ body {
 html.rp-dark .home-sketch-btn--primary,
 html.rp-dark .home-sketch-btn--primary:hover {
   color: var(--scribdown-color-bg);
+}
+
+.home-sketch-icon {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  -webkit-mask: var(--home-sketch-icon-asset) center / contain no-repeat;
+  mask: var(--home-sketch-icon-asset) center / contain no-repeat;
 }
 
 .home-sketch-btn__icon {
@@ -472,12 +501,6 @@ html.rp-dark .home-stage__tab.is-active {
   margin-right: 4px;
   overflow-y: auto;
   background-color: var(--scribdown-color-surface);
-  background-image:
-    radial-gradient(circle at 24% 14%, var(--scribdown-paper-grain) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 72% 58%, var(--scribdown-paper-fiber) 0 1.2px, transparent 1.9px);
-  background-size:
-    28px 25px,
-    39px 34px;
 }
 
 .home-playground__status {
@@ -488,9 +511,12 @@ html.rp-dark .home-stage__tab.is-active {
   text-align: center;
 }
 
-/* 关键步骤：试玩舞台外层已有 .scribdown-frame 手绘描边，隐藏内层正文纸张边框、叠纸阴影与书脊折痕。 */
+/* 关键步骤：试玩舞台外层已有 .scribdown-frame 手绘描边，隐藏内层正文纸张边框与外阴影，
+   但保留 ::after 的 paper-grain.svg 纸纹并撑满预览区高度。 */
 .home-playground__article.scribdown-markdown {
+  flex: 1 0 auto;
   max-width: none;
+  width: 100%;
   margin: 0;
   padding: 1.25rem 1.5rem 1.5rem;
   border: 0;
@@ -501,7 +527,7 @@ html.rp-dark .home-stage__tab.is-active {
 }
 
 .home-playground__article.scribdown-markdown::before,
-.home-playground__article.scribdown-markdown::after {
+.home-playground__article.scribdown-markdown > .scribdown-sheet-decor {
   display: none;
 }
 
@@ -543,6 +569,9 @@ html.rp-dark .home-stage__tab.is-active {
 }
 
 .home-highlight-card__icon {
+  /* 外框复用 frame.css 统一九宫格铅笔圆角边框（.scribdown-frame--pencil-compact 绘于 ::before）。 */
+  --scribdown-frame-edge-color: color-mix(in srgb, var(--home-card-ink) 78%, transparent);
+  --scribdown-frame-inset: 0;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -557,7 +586,7 @@ html.rp-dark .home-stage__tab.is-active {
   color: var(--home-card-ink);
 }
 
-/* 底色内收 3px，严格落在手绘方形轮廓内侧。 */
+/* 底色内收 3px，严格落在九宫格铅笔轮廓内侧。 */
 .home-highlight-card__icon::after {
   content: "";
   position: absolute;
@@ -565,19 +594,6 @@ html.rp-dark .home-stage__tab.is-active {
   z-index: -1;
   border-radius: 7px 8px 7px 9px;
   background: color-mix(in srgb, var(--home-card-ink) 12%, var(--scribdown-color-surface));
-}
-
-/* 图标外框复用项目已有 Rough.js 方形圆角轮廓（rough-button-rounded-a.svg）。 */
-.home-highlight-card__icon::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--home-card-ink) 78%, transparent);
-  -webkit-mask: url("@scribdown/ui-handdrawn/assets/rough-button-rounded-a.svg") center / 100% 100%
-    no-repeat;
-  mask: url("@scribdown/ui-handdrawn/assets/rough-button-rounded-a.svg") center / 100% 100%
-    no-repeat;
 }
 
 .home-highlight-card__title {

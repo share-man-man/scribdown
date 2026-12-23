@@ -85,8 +85,9 @@ const docsConfig: UserConfig = {
   markdown: {
     link: {
       // Markdown fixture 中的 URL 编码脚注由渲染器原样保留，不应当作为站内页面校验。
+      // 手稿画风原型是 public/ 下的静态页（由 scripts/build-manuscript-prototype.mjs 生成），不是路由页面。
       checkDeadLinks: {
-        excludes: ["./%E"]
+        excludes: ["./%E", "/ui-design/manuscript-prototype.html"]
       }
     }
   },
@@ -113,7 +114,10 @@ const docsConfig: UserConfig = {
           "/ui-design/": [
             {
               text: "总览",
-              items: [{ text: "设计导览", link: "/ui-design/overview" }]
+              items: [
+                { text: "设计导览", link: "/ui-design/overview" },
+                { text: "手稿画风", link: "/ui-design/manuscript" }
+              ]
             },
             {
               text: "设计基础",
@@ -163,7 +167,10 @@ const docsConfig: UserConfig = {
           "/en/ui-design/": [
             {
               text: "Overview",
-              items: [{ text: "Design Overview", link: "/en/ui-design/overview" }]
+              items: [
+                { text: "Design Overview", link: "/en/ui-design/overview" },
+                { text: "Manuscript Style", link: "/en/ui-design/manuscript" }
+              ]
             },
             {
               text: "Foundations",

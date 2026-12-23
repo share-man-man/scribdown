@@ -1,0 +1,2761 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scribdown · 手稿画风原型</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+
+      /* ───────── 画材资产：由 build.sh 从仓库 brushes.css 注入（data URI） ───────── */
+      /*@BRUSH_ASSETS@*/
+
+      /* ───────── 调色板：日间 · 夏日午后（柔和宣纸） ───────── */
+      .board {
+        --paper-desk: #e4ddcc;
+        --paper: #f1ecdf;
+        --ink: #3a352e;
+        --graphite: #6b6458;
+        --pencil: #9a907e;
+        --pencil-soft: #d3cbba;
+        --blue-pencil: #3f6788;
+        --red-pencil: #a54b3f;
+        --moss: #4a6e55;
+        --lavender-ink: #6a5d8e;
+        --ochre-ink: #8c5d38;
+        --crayon-sky: #a9b9c2;
+        --crayon-grass: #b0b99a;
+        --crayon-sun: #d8c592;
+        --crayon-blush: #d4b1a2;
+        --crayon-lilac: #bab3c6;
+        --crayon-clay: #ccb092;
+        --grain: #8a6a3a;
+        --grain-opacity: 0.34;
+        --grain-blend: multiply;
+        /* 蜡笔垫在文字下方时的不透明度（mark、h1 涂抹、按钮激活） */
+        --under-opacity: 0.85;
+        /* 引用块蜡笔淡底的不透明度 */
+        --quote-wash: 0.34;
+        /* 平涂淡底的混合比例（表头、行高亮、图表节点），无纹理 */
+        --tint: 26%;
+        --tape-opacity: 0.72;
+        --sheet-shadow: 0 1px 2px rgba(58, 53, 46, 0.05), 0 14px 30px -18px rgba(58, 53, 46, 0.22);
+
+        --hand: "LXGW WenKai", "Bradley Hand", "Segoe Print", "Kaiti SC", STKaiti, KaiTi, cursive;
+        --heading: "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi, Charter, Georgia, serif;
+        --body:
+          Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Songti SC", SimSun,
+          "Noto Serif CJK SC", serif;
+        --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+        background: var(--paper-desk);
+        color: var(--ink);
+        font-family: var(--body);
+        font-size: 16px;
+        line-height: 1.75;
+        padding: 40px clamp(14px, 4vw, 56px) 96px;
+        transition:
+          background-color 0.3s,
+          color 0.3s;
+      }
+
+      /* ───────── 调色板：夜读 · 月夜森林 ───────── */
+      .board.dark {
+        --paper-desk: #0f1517;
+        --paper: #172024;
+        --ink: #d7ded6;
+        --graphite: #93a49f;
+        --pencil: #5d7072;
+        --pencil-soft: #2b3a3d;
+        --blue-pencil: #8db7d4;
+        --red-pencil: #dc9a90;
+        --moss: #8fc2a3;
+        --lavender-ink: #ada9d8;
+        --ochre-ink: #d6b07c;
+        --crayon-sky: #435f6f;
+        --crayon-grass: #486250;
+        --crayon-sun: #807145;
+        --crayon-blush: #765452;
+        --crayon-lilac: #575474;
+        --crayon-clay: #6f5a46;
+        --grain: #cfe6df;
+        --grain-opacity: 0.12;
+        --grain-blend: screen;
+        --under-opacity: 0.5;
+        --quote-wash: 0.42;
+        --tint: 22%;
+        --tape-opacity: 0.5;
+        --sheet-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 20px 40px -16px rgba(0, 0, 0, 0.65);
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+      }
+
+      /* ═════════ 画材工具类：形状来自资产，颜色由场景注入 ═════════ */
+
+      /* 统一圆角九宫格框（与 frame.css 一致：钢笔框与铅笔圆角框共用同一套 12 层合成，仅替换笔触变量） */
+      .pen-frame,
+      .pencil-rounded-frame {
+        position: relative;
+        --frame-color: var(--ink);
+        --cut: 14px;
+        --corner-size: var(--scribdown-brush-pen-corner-size);
+        --edge-h: var(--scribdown-brush-pen-edge-horizontal);
+        --edge-v: var(--scribdown-brush-pen-edge-vertical);
+        --corner-tl: var(--scribdown-brush-pen-corner-tl);
+        --corner-tr: var(--scribdown-brush-pen-corner-tr);
+        --corner-br: var(--scribdown-brush-pen-corner-br);
+        --corner-bl: var(--scribdown-brush-pen-corner-bl);
+        --edge-t: 6px;
+      }
+      /* 夜读时钢笔线略退一档，避免米白线框在深色纸上过亮 */
+      .board.dark .pen-frame {
+        --frame-color: color-mix(in srgb, var(--ink) 72%, var(--paper));
+      }
+      .pencil-rounded-frame {
+        --frame-color: var(--pencil);
+        --corner-size: var(--scribdown-brush-pencil-corner-size);
+        --edge-h: var(--scribdown-brush-pencil-line-horizontal);
+        --edge-v: var(--scribdown-brush-pencil-line-vertical);
+        --corner-tl: var(--scribdown-brush-pencil-corner-tl);
+        --corner-tr: var(--scribdown-brush-pencil-corner-tr);
+        --corner-br: var(--scribdown-brush-pencil-corner-br);
+        --corner-bl: var(--scribdown-brush-pencil-corner-bl);
+        --edge-t: 8px;
+      }
+      :is(.pen-frame, .pencil-rounded-frame)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-color: var(--frame-color);
+        mask-image:
+          var(--corner-tl), var(--corner-tr), var(--corner-br), var(--corner-bl),
+          radial-gradient(
+            circle at 0 0,
+            transparent calc(var(--cut) - 2px),
+            #000 calc(var(--cut) + 2px)
+          ),
+          radial-gradient(
+            circle at 100% 0,
+            transparent calc(var(--cut) - 2px),
+            #000 calc(var(--cut) + 2px)
+          ),
+          radial-gradient(
+            circle at 100% 100%,
+            transparent calc(var(--cut) - 2px),
+            #000 calc(var(--cut) + 2px)
+          ),
+          radial-gradient(
+            circle at 0 100%,
+            transparent calc(var(--cut) - 2px),
+            #000 calc(var(--cut) + 2px)
+          ),
+          var(--edge-h), var(--edge-h), var(--edge-v), var(--edge-v);
+        mask-position:
+          left top,
+          right top,
+          right bottom,
+          left bottom,
+          0 0,
+          0 0,
+          0 0,
+          0 0,
+          0 top,
+          83px bottom,
+          left 47px,
+          right 131px;
+        mask-repeat:
+          no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat,
+          repeat-x, repeat-x, repeat-y, repeat-y;
+        mask-size:
+          var(--corner-size) var(--corner-size),
+          var(--corner-size) var(--corner-size),
+          var(--corner-size) var(--corner-size),
+          var(--corner-size) var(--corner-size),
+          100% 100%,
+          100% 100%,
+          100% 100%,
+          100% 100%,
+          200px var(--edge-t),
+          200px var(--edge-t),
+          var(--edge-t) 200px,
+          var(--edge-t) 200px;
+        mask-composite:
+          add, add, add, add, intersect, intersect, intersect, intersect, add, add, add, add;
+      }
+
+      /* 铅笔出头框：伪元素外扩 overshoot，横线贯穿全宽、竖线贯穿全高，四角自然交叉 */
+      .pencil-box {
+        position: relative;
+        --o: var(--scribdown-brush-pencil-overshoot);
+        --pc: var(--pencil);
+      }
+      .pencil-box::before {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--o));
+        pointer-events: none;
+        background-color: var(--pc);
+        mask-image:
+          var(--pb-h, var(--scribdown-brush-pencil-line-horizontal)),
+          var(--pb-h, var(--scribdown-brush-pencil-line-horizontal)),
+          var(--pb-v, var(--scribdown-brush-pencil-line-vertical)),
+          var(--pb-v, var(--scribdown-brush-pencil-line-vertical));
+        mask-position:
+          0 calc(var(--o) - 4px),
+          77px calc(100% - var(--o) + 4px),
+          calc(var(--o) - 4px) 41px,
+          calc(100% - var(--o) + 4px) 133px;
+        mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+        mask-size:
+          var(--scribdown-brush-pencil-line-tile-horizontal),
+          var(--scribdown-brush-pencil-line-tile-horizontal),
+          var(--scribdown-brush-pencil-line-tile-vertical),
+          var(--scribdown-brush-pencil-line-tile-vertical);
+      }
+      /* 铅笔虚线框：同一套合成，换成虚线资产、出头量收小 */
+      .pencil-dash-box {
+        --o: 4px;
+        --pb-h: var(--scribdown-brush-pencil-dash-horizontal);
+        --pb-v: var(--scribdown-brush-pencil-dash-vertical);
+      }
+
+      /* 蜡笔外圈：四条蜡笔色带互相出头，交叠处自然更浓 */
+      .crayon-ring {
+        position: relative;
+        --o: 5px;
+      }
+      .crayon-ring::before {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--o));
+        pointer-events: none;
+        background-color: var(--cw);
+        mask-image:
+          var(--scribdown-brush-crayon-line-horizontal),
+          var(--scribdown-brush-crayon-line-horizontal),
+          var(--scribdown-brush-crayon-line-vertical), var(--scribdown-brush-crayon-line-vertical);
+        mask-position:
+          0 calc(var(--o) - 6px),
+          53px calc(100% - var(--o) + 6px),
+          calc(var(--o) - 6px) 29px,
+          calc(100% - var(--o) + 6px) 101px;
+        mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+        mask-size:
+          var(--scribdown-brush-crayon-line-tile-horizontal),
+          var(--scribdown-brush-crayon-line-tile-horizontal),
+          var(--scribdown-brush-crayon-line-tile-vertical),
+          var(--scribdown-brush-crayon-line-tile-vertical);
+      }
+
+      /* 蜡笔涂抹：一笔可拉伸的色带，作为短文字的底色 */
+      .crayon-under {
+        position: relative;
+        isolation: isolate;
+      }
+      .crayon-under::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--ci, 0);
+        background-color: var(--cw, var(--crayon-sun));
+        opacity: var(--co, var(--under-opacity));
+        mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+      }
+
+      /* 标题下划线：宽色带横向平铺，随文字长度自动重复；两端用渐变收锋，避免平铺切口 */
+      .btitle,
+      .md h1,
+      .md h2 {
+        position: relative;
+        isolation: isolate;
+        width: fit-content;
+      }
+      :is(.btitle, .md h1, .md h2)::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -8px;
+        right: -12px;
+        bottom: var(--tb-bottom, 0.04em);
+        height: var(--tb-height, 0.5em);
+        background-color: var(--tb-color, var(--crayon-sun));
+        opacity: var(--tb-opacity, var(--under-opacity));
+        mask-image:
+          linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width) 100%;
+        mask-repeat: no-repeat, repeat-x;
+        mask-position:
+          0 0,
+          var(--tb-phase, 0px) 0;
+        mask-composite: intersect, add;
+      }
+
+      /* 原型页头 */
+      .bhead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 40px;
+      }
+      .kicker {
+        font-family: var(--hand);
+        color: var(--graphite);
+        margin: 0;
+        font-size: 15px;
+      }
+      .btitle {
+        font-family: var(--heading);
+        font-size: clamp(30px, 4vw, 42px);
+        line-height: 1.2;
+        margin: 4px 0 6px;
+        font-weight: 600;
+      }
+      .btitle span {
+        font-family: var(--hand);
+        font-weight: 400;
+        font-size: 0.6em;
+        color: var(--graphite);
+        margin-left: 8px;
+      }
+      .bsub {
+        margin: 0;
+        color: var(--graphite);
+        max-width: 600px;
+      }
+      .switches {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 18px;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 4px;
+        gap: 4px;
+      }
+      .seg button {
+        font: inherit;
+        font-family: var(--hand);
+        font-size: 15px;
+        color: var(--graphite);
+        background: none;
+        border: 0;
+        padding: 4px 14px;
+        cursor: pointer;
+        position: relative;
+        isolation: isolate;
+      }
+      .seg button[aria-pressed="true"] {
+        color: var(--ink);
+      }
+      .seg button[aria-pressed="true"]::before {
+        content: "";
+        position: absolute;
+        inset: 1px -2px;
+        z-index: -1;
+        background-color: var(--crayon-grass);
+        opacity: var(--under-opacity);
+        mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+      }
+      .seg button:focus-visible {
+        outline: 1.5px dashed var(--blue-pencil);
+        outline-offset: 3px;
+      }
+
+      /* ───────── 分节标题 ───────── */
+      .sec {
+        margin: 0 0 52px;
+      }
+      .sec-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 20px;
+        font-family: var(--heading);
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .sec-title i {
+        font-style: normal;
+        font-family: var(--hand);
+        color: var(--graphite);
+        font-size: 15px;
+        font-weight: 400;
+      }
+      .sec-title::after {
+        content: "";
+        flex: 1;
+        height: 8px;
+        background-color: var(--pencil);
+        mask: var(--scribdown-brush-pencil-line-horizontal) 0 0 /
+          var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+      }
+
+      /* ───────── 画材资产陈列 ───────── */
+      .brush-groups {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+      .group {
+        background: var(--paper);
+        box-shadow: var(--sheet-shadow);
+        border-radius: 2px;
+        padding: 18px 20px 12px;
+      }
+      .group h3 {
+        margin: 0 0 2px;
+        font-family: var(--heading);
+        font-size: 19px;
+        font-weight: 600;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .group h3 small {
+        font-family: var(--hand);
+        font-size: 14px;
+        color: var(--graphite);
+        font-weight: 400;
+      }
+      .group > p {
+        margin: 0 0 10px;
+        font-size: 13.5px;
+        color: var(--graphite);
+        line-height: 1.6;
+      }
+      .asset {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        padding: 9px 0;
+        border-top: 1px dashed var(--pencil-soft);
+      }
+      .asset .pv {
+        height: 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .asset .pv i {
+        display: block;
+        height: var(--h, 100%);
+        background-color: var(--c1, var(--ink));
+        mask-image: var(--a);
+        mask-size: var(--ms, contain);
+        mask-repeat: var(--mr, no-repeat);
+        mask-position: var(--mp, center);
+      }
+      .asset .pv i + i {
+        background-color: var(--c2);
+      }
+      .asset b {
+        display: block;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--ink);
+        line-height: 1.4;
+        word-break: break-all;
+      }
+      .asset span {
+        display: block;
+        font-size: 12.5px;
+        color: var(--graphite);
+        line-height: 1.45;
+      }
+      .asset .demo {
+        height: 52px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        align-items: center;
+        padding: 0 2px;
+      }
+      .asset .demo div {
+        height: 46px;
+      }
+      .icon-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        align-items: center;
+        justify-items: center;
+      }
+      .icon-grid i {
+        display: block;
+        width: 18px;
+        height: 18px;
+        background-color: var(--ink);
+        mask-image: var(--a);
+        mask-size: contain;
+        mask-repeat: no-repeat;
+        mask-position: center;
+      }
+      .icon-grid--bullets {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+      .icon-grid--bullets i {
+        width: 14px;
+        height: 14px;
+      }
+      .fallback-pair {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        align-items: center;
+        justify-items: center;
+      }
+      .fallback-icon {
+        position: relative;
+        width: 34px;
+        height: 28px;
+      }
+      .err .fallback-icon {
+        width: 54px;
+        height: 44px;
+      }
+      .fallback-icon::before,
+      .fallback-icon::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .fallback-icon::before {
+        background-color: color-mix(in srgb, var(--ink) 74%, var(--pencil));
+        mask: var(--fb-frame) center / contain no-repeat;
+      }
+      .fallback-icon::after {
+        background-color: var(--red-pencil);
+        mask: var(--fb-crack) center / contain no-repeat;
+      }
+      .group .reuse {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--graphite);
+      }
+
+      /* ───────── 色板 ───────── */
+      .palette {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+        gap: 18px 16px;
+      }
+      .sw {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .chip {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        position: relative;
+      }
+      .chip.ink {
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+      }
+      /* 蜡笔色样用一笔试色涂抹呈现（像在纸边试笔），不用圆形色斑 */
+      .chip.cray {
+        width: 52px;
+        background-color: var(--c);
+        mask: var(--scribdown-brush-crayon-stroke) center / 100% 58% no-repeat;
+      }
+      .chip.paper {
+        border-radius: 6px;
+        background: var(--c);
+        box-shadow: inset 0 0 0 1px var(--pencil-soft);
+      }
+      .sw b {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .sw code {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--graphite);
+      }
+      .sw span {
+        display: block;
+        font-size: 12px;
+        color: var(--graphite);
+        line-height: 1.4;
+      }
+      .pal-label {
+        font-family: var(--hand);
+        color: var(--graphite);
+        margin: 20px 0 10px;
+        font-size: 15px;
+      }
+      .pal-label:first-child {
+        margin-top: 0;
+      }
+
+      /* ───────── 交互态 ───────── */
+      .states {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 26px 34px;
+        align-items: center;
+      }
+      .state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .state small {
+        font-family: var(--hand);
+        color: var(--graphite);
+        font-size: 13px;
+      }
+      .btn {
+        font: inherit;
+        font-size: 14.5px;
+        color: var(--ink);
+        background: none;
+        border: 0;
+        padding: 6px 18px;
+        isolation: isolate;
+      }
+      .btn::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 -4px;
+        background-color: var(--crayon-sky);
+        mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+        opacity: 0;
+      }
+      .btn.hover::after {
+        opacity: calc(var(--under-opacity) * 0.55);
+      }
+      .btn.active::after {
+        opacity: var(--under-opacity);
+      }
+      .btn.focus {
+        outline: 1.5px dashed var(--blue-pencil);
+        outline-offset: 7px;
+      }
+      .btn.disabled {
+        color: var(--pencil);
+        --pc: var(--pencil-soft);
+      }
+      .skeleton {
+        width: 200px;
+      }
+      .skeleton i {
+        display: block;
+        height: 10px;
+        margin: 8px 0;
+        background-color: var(--pencil);
+        mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+          repeat;
+        animation: sketch 1.4s ease-in-out infinite alternate;
+      }
+      .skeleton i:nth-child(1) {
+        width: 62%;
+        height: 16px;
+      }
+      .skeleton i:nth-child(3) {
+        width: 84%;
+      }
+      @keyframes sketch {
+        from {
+          opacity: 0.35;
+        }
+        to {
+          opacity: 0.9;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .skeleton i {
+          animation: none;
+        }
+      }
+
+      /* ───────── 阅读页 ───────── */
+      .desk {
+        display: grid;
+        grid-template-columns: 188px minmax(0, 1fr);
+        gap: 36px;
+        align-items: start;
+      }
+      .toc {
+        position: sticky;
+        top: 24px;
+        padding: 18px 0 0 4px;
+      }
+      .toc h4 {
+        margin: 0 0 10px;
+        font-family: var(--hand);
+        font-weight: 400;
+        color: var(--graphite);
+        font-size: 15px;
+      }
+      .toc ol {
+        list-style: none;
+        margin: 0;
+        padding: 0 0 0 18px;
+        position: relative;
+      }
+      .toc ol::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 4px;
+        bottom: 4px;
+        width: 8px;
+        background-color: var(--pencil);
+        mask: var(--scribdown-brush-pencil-line-vertical) 0 0 /
+          var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
+      }
+      .toc li {
+        margin: 2px 0;
+        position: relative;
+      }
+      .toc a {
+        color: var(--graphite);
+        text-decoration: none;
+        font-size: 14px;
+        display: inline-block;
+        padding: 2px 4px;
+      }
+      .toc a.on {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      /* 当前项：在引导线上压一段蜡笔竖条，而不是把蜡笔铺在文字下 */
+      .toc a.on::before {
+        content: "";
+        position: absolute;
+        left: -20px;
+        top: 3px;
+        bottom: 3px;
+        width: 11px;
+        background-color: var(--crayon-grass);
+        mask: var(--scribdown-brush-crayon-bar-vertical) center / 100% 100% no-repeat;
+      }
+
+      .sheet {
+        position: relative;
+        background: var(--paper);
+        box-shadow: var(--sheet-shadow);
+        border-radius: 2px;
+        padding: 76px clamp(20px, 7vw, 84px) 84px;
+        overflow: hidden;
+        transition: background-color 0.3s;
+      }
+      .grain {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-color: var(--grain);
+        opacity: var(--grain-opacity);
+        mix-blend-mode: var(--grain-blend);
+        mask: var(--scribdown-brush-paper-grain) 0 0 / var(--scribdown-brush-paper-grain-tile)
+          repeat;
+      }
+      .pegs {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 40px;
+      }
+      .pegs i {
+        display: block;
+        background: var(--paper-desk);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+      .pegs .hole {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+      }
+      .pegs .slot {
+        width: 34px;
+        height: 9px;
+        border-radius: 5px;
+      }
+      /* 构图角线：同一资产，CSS 镜像出四个角 */
+      .trim {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        background-color: var(--blue-pencil);
+        opacity: 0.55;
+        mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+      }
+      .trim.tl {
+        top: 12px;
+        left: 12px;
+      }
+      .trim.tr {
+        top: 12px;
+        right: 12px;
+        transform: scaleX(-1);
+      }
+      .trim.bl {
+        bottom: 12px;
+        left: 12px;
+        transform: scaleY(-1);
+      }
+      .trim.br {
+        bottom: 12px;
+        right: 12px;
+        transform: scale(-1, -1);
+      }
+
+      .toolbar {
+        position: absolute;
+        top: 20px;
+        right: 48px;
+        display: flex;
+        gap: 2px;
+        padding: 2px 6px;
+        background: var(--paper);
+        z-index: 3;
+      }
+      .tb {
+        width: 34px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        background: none;
+        border: 0;
+        color: var(--ink);
+        position: relative;
+        isolation: isolate;
+        cursor: pointer;
+      }
+      .tb .ui-ico {
+        display: block;
+        width: 17px;
+        height: 17px;
+        background-color: currentColor;
+        mask: var(--ico) center / contain no-repeat;
+      }
+      .tb::before {
+        content: "";
+        position: absolute;
+        inset: 2px 3px;
+        z-index: -1;
+        background-color: var(--crayon-sky);
+        opacity: 0;
+        mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+        transition: opacity 0.14s;
+      }
+      .tb:hover::before {
+        opacity: calc(var(--under-opacity) * 0.65);
+      }
+      .tb.on::before {
+        background-color: var(--crayon-grass);
+        opacity: var(--under-opacity);
+      }
+
+      /* ───────── Markdown 正文 ───────── */
+      .md {
+        max-width: 720px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .md h1 {
+        font-family: var(--heading);
+        font-size: 34px;
+        line-height: 1.3;
+        font-weight: 600;
+        margin: 0 0 22px;
+      }
+      .md h2 {
+        font-family: var(--heading);
+        font-size: 25px;
+        line-height: 1.35;
+        font-weight: 600;
+        margin: 46px 0 16px;
+        padding-bottom: 12px;
+        --tb-color: var(--crayon-grass);
+        --tb-opacity: 1;
+        --tb-bottom: 0px;
+        --tb-height: 10px;
+      }
+      /* 每个 h2 错开平铺相位，避免下划线花纹完全相同 */
+      .md h2:nth-of-type(3n + 2) {
+        --tb-phase: -71px;
+      }
+      .md h2:nth-of-type(3n) {
+        --tb-phase: -139px;
+      }
+      .md h3 {
+        font-family: var(--heading);
+        font-size: 19px;
+        font-weight: 600;
+        margin: 26px 0 8px;
+      }
+      .md p {
+        margin: 0 0 16px;
+      }
+      .md a {
+        color: var(--blue-pencil);
+        text-decoration: underline;
+        text-decoration-thickness: 1.3px;
+        text-underline-offset: 4px;
+        text-decoration-color: color-mix(in srgb, var(--blue-pencil) 45%, transparent);
+      }
+      .md a.hovered {
+        --cw: var(--crayon-sky);
+        --ci: 1px -4px -1px;
+        --co: calc(var(--under-opacity) * 0.7);
+      }
+      /* 与正式实现对齐：mark / u / del / 行内代码 / 行内非法公式统一纯 CSS + box-decoration-break: clone */
+      .md mark {
+        padding: 0.04em 0.2em;
+        border-radius: 3px 6px 4px 5px;
+        color: var(--ink);
+        background-color: transparent;
+        background-image:
+          var(--scribdown-brush-crayon-band-horizontal),
+          linear-gradient(
+            color-mix(in srgb, var(--crayon-sun) 82%, transparent),
+            color-mix(in srgb, var(--crayon-sun) 82%, transparent)
+          );
+        background-blend-mode: soft-light, normal;
+        background-repeat: repeat-x, no-repeat;
+        background-position:
+          -40px 82%,
+          0 82%;
+        background-size:
+          200px 0.78em,
+          100% 0.78em;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .md u {
+        text-decoration-line: underline;
+        text-decoration-style: solid;
+        text-decoration-color: color-mix(in srgb, currentColor 42%, var(--pencil));
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 0.22em;
+        text-decoration-skip-ink: auto;
+      }
+      .md del {
+        color: var(--graphite);
+        text-decoration-line: line-through;
+        text-decoration-color: color-mix(in srgb, var(--red-pencil) 88%, transparent);
+        text-decoration-thickness: 2px;
+        background-image:
+          var(--scribdown-brush-pencil-strike-horizontal),
+          linear-gradient(
+            color-mix(in srgb, var(--red-pencil) 32%, transparent),
+            color-mix(in srgb, var(--red-pencil) 32%, transparent)
+          );
+        background-blend-mode: soft-light, normal;
+        background-repeat: repeat-x, no-repeat;
+        background-position:
+          -36px 54%,
+          0 54%;
+        background-size:
+          200px 6px,
+          100% 4px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .md code.i {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        color: color-mix(in srgb, var(--lavender-ink) 38%, var(--ink));
+        padding: 0.12em 0.42em;
+        border: 1px solid color-mix(in srgb, var(--pencil) 38%, transparent);
+        border-radius: 4px;
+        background-color: color-mix(in srgb, var(--lavender-ink) 9%, var(--paper));
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .board.dark .md code.i {
+        background-color: color-mix(in srgb, var(--lavender-ink) 16%, var(--paper));
+      }
+      .md .math-inline-err {
+        padding: 0 0.14em 0.16em;
+        font-family: var(--mono);
+        font-size: 0.9em;
+        color: var(--red-pencil);
+        background-image:
+          var(--scribdown-brush-pencil-dash-horizontal),
+          repeating-linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--red-pencil) 82%, transparent) 0 7px,
+            transparent 7px 12px
+          );
+        background-blend-mode: soft-light, normal;
+        background-repeat: repeat-x, repeat-x;
+        background-position:
+          -18px calc(100% - 0.5px),
+          -18px calc(100% - 1px);
+        background-size:
+          200px 4px,
+          12px 2px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+
+      /* 列表：六级端正手绘符号循环（实心圆 → 空心圆 → 实心棱形 → 空心棱形 → 实心方块 → 空心方块） */
+      .md ul,
+      .md ol {
+        margin: 0 0 16px;
+        padding-left: 26px;
+      }
+      .md ul {
+        list-style: none;
+      }
+      .md li {
+        margin: 6px 0;
+        position: relative;
+      }
+      .md ul > li::before {
+        content: "";
+        position: absolute;
+        left: -21px;
+        top: 0.56em;
+        width: 11px;
+        height: 11px;
+        background-color: var(--moss);
+        mask: var(--scribdown-brush-pen-list-bullet-1) center / contain no-repeat;
+      }
+      .md ul ul > li::before {
+        background-color: var(--blue-pencil);
+        mask-image: var(--scribdown-brush-pen-list-bullet-2);
+      }
+      .md ul ul ul > li::before {
+        background-color: var(--lavender-ink);
+        mask-image: var(--scribdown-brush-pen-list-bullet-3);
+      }
+      .md ul ul ul ul > li::before {
+        background-color: var(--ochre-ink);
+        mask-image: var(--scribdown-brush-pen-list-bullet-4);
+      }
+      .md ul ul ul ul ul > li::before {
+        background-color: var(--graphite);
+        mask-image: var(--scribdown-brush-pen-list-bullet-5);
+      }
+      .md ul ul ul ul ul ul > li::before {
+        background-color: var(--graphite);
+        mask-image: var(--scribdown-brush-pen-list-bullet-6);
+      }
+      .md ol {
+        list-style: none;
+        counter-reset: n;
+      }
+      .md ol > li {
+        counter-increment: n;
+      }
+      .md ol > li::before {
+        content: counter(n) ".";
+        position: absolute;
+        left: -26px;
+        width: 18px;
+        text-align: right;
+        font-family: var(--hand);
+        color: var(--graphite);
+      }
+      .md ul.tasks {
+        padding-left: 2px;
+      }
+      .md ul.tasks > li::before {
+        display: none;
+      }
+      .cb {
+        position: relative;
+        display: inline-block;
+        width: 17px;
+        height: 17px;
+        margin-right: 10px;
+        vertical-align: -3px;
+      }
+      .cb::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-color: var(--graphite);
+        mask: var(--scribdown-brush-pencil-checkbox) center / 100% 100% no-repeat;
+      }
+      .cb.on::after {
+        content: "";
+        position: absolute;
+        left: 1px;
+        top: -6px;
+        width: 21px;
+        height: 21px;
+        background-color: var(--moss);
+        mask: var(--scribdown-brush-crayon-check) center / 100% 100% no-repeat;
+      }
+      .md li.done {
+        color: var(--graphite);
+      }
+
+      /* 引用：左侧蜡笔竖条 + 自左向右淡出的蜡笔淡底 */
+      .md blockquote {
+        position: relative;
+        isolation: isolate;
+        margin: 22px 0;
+        padding: 10px 18px 10px 26px;
+        color: var(--graphite);
+      }
+      .md blockquote::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 12px;
+        background-color: var(--crayon-lilac);
+        mask: var(--scribdown-brush-crayon-bar-vertical) center / 100% 100% no-repeat;
+      }
+      .md blockquote::after {
+        content: "";
+        position: absolute;
+        inset: 2px 0 2px 5px;
+        z-index: -1;
+        background-color: var(--crayon-lilac);
+        opacity: var(--quote-wash);
+        mask-image:
+          linear-gradient(90deg, #000, rgba(0, 0, 0, 0.6) 45%, transparent 96%),
+          var(--scribdown-brush-crayon-fill);
+        mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-fill-tile);
+        mask-repeat: no-repeat, repeat;
+        mask-composite: intersect, add;
+      }
+      .md blockquote p {
+        margin: 0;
+      }
+
+      /* 提示块：蜡笔外圈 + 淡淡的蜡笔涂抹背景 + 钢笔图标 */
+      .callouts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 26px;
+        margin: 26px 0 10px;
+      }
+      .callout {
+        isolation: isolate;
+        padding: 13px 18px 13px 50px;
+      }
+      .callout::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-color: var(--cw);
+        opacity: 0.22;
+        mask: var(--scribdown-brush-crayon-fill) 0 0 / var(--scribdown-brush-crayon-fill-tile)
+          repeat;
+      }
+      .callout .ico {
+        position: absolute;
+        left: 16px;
+        top: 15px;
+        width: 22px;
+        height: 22px;
+        background-color: var(--ct);
+        mask: var(--ic) center / 100% 100% no-repeat;
+      }
+      .callout .t {
+        font-family: var(--heading);
+        color: var(--ct);
+        display: block;
+        font-weight: 600;
+        font-size: 15.5px;
+        line-height: 1.5;
+      }
+      .callout p {
+        margin: 0;
+        font-size: 15px;
+      }
+      .c-note {
+        --cw: var(--crayon-sky);
+        --ct: var(--blue-pencil);
+        --ic: var(--scribdown-brush-pen-callout-note);
+      }
+      .c-tip {
+        --cw: var(--crayon-grass);
+        --ct: var(--moss);
+        --ic: var(--scribdown-brush-pen-callout-tip);
+      }
+      .c-imp {
+        --cw: var(--crayon-lilac);
+        --ct: var(--lavender-ink);
+        --ic: var(--scribdown-brush-pen-callout-important);
+      }
+      .c-warn {
+        --cw: var(--crayon-sun);
+        --ct: var(--ochre-ink);
+        --ic: var(--scribdown-brush-pen-callout-warning);
+      }
+      .c-caution {
+        --cw: var(--crayon-blush);
+        --ct: var(--red-pencil);
+        --ic: var(--scribdown-brush-pen-callout-caution);
+      }
+
+      /* 代码块：暮紫钢笔九宫格框 + 暮紫 pencil-hatch 顶栏 + pencil-ring 语言标签 + 铅笔圆角复制按钮 */
+      .code {
+        --frame-color: var(--lavender-ink);
+        margin: 22px 0;
+        padding-bottom: 8px;
+        border-radius: 13px;
+        overflow: hidden;
+      }
+      .code-head {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 10px 6px 16px;
+        border-bottom: 1.5px solid color-mix(in srgb, var(--lavender-ink) 55%, transparent);
+      }
+      .code-head::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: color-mix(in srgb, var(--lavender-ink) 32%, transparent);
+        mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+          repeat;
+      }
+      .lang {
+        font-family: var(--hand);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--lavender-ink);
+        position: relative;
+        padding: 1px 14px;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--paper) 90%, transparent);
+      }
+      .lang::before {
+        content: "";
+        position: absolute;
+        inset: -3px -3px -2px -3px;
+        background-color: var(--lavender-ink);
+        mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+      }
+      .proto-btn {
+        --frame-color: currentColor;
+        --cut: 9px;
+        --corner-size: 13px;
+        --edge-t: 6px;
+        position: relative;
+        isolation: isolate;
+        width: 28px;
+        height: 28px;
+        display: inline-grid;
+        place-items: center;
+        border: 2px solid transparent;
+        border-radius: 9px;
+        background: color-mix(in srgb, var(--paper) 88%, transparent);
+        background-clip: padding-box;
+        color: var(--lavender-ink);
+        cursor: pointer;
+      }
+      .proto-btn::before {
+        content: "";
+        position: absolute;
+        inset: 1px;
+        z-index: -1;
+        background-color: var(--crayon-sky);
+        opacity: 0;
+        mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+        transition: opacity 0.14s;
+      }
+      .proto-btn:hover::before {
+        opacity: calc(var(--under-opacity) * 0.65);
+      }
+      .proto-btn:active::before {
+        opacity: var(--under-opacity);
+      }
+      .proto-btn::after {
+        inset: -2px;
+      }
+      .proto-btn i {
+        display: block;
+        width: 15px;
+        height: 15px;
+        background-color: currentColor;
+        mask: var(--ico) center / contain no-repeat;
+      }
+      .code pre {
+        margin: 0;
+        padding: 8px 18px 6px 0;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        line-height: 1.85;
+        position: relative;
+      }
+      .code .gut {
+        position: absolute;
+        left: 47px;
+        top: 44px;
+        bottom: 12px;
+        width: 8px;
+        background-color: color-mix(in srgb, var(--lavender-ink) 56%, var(--pencil));
+        mask: var(--scribdown-brush-pencil-dash-vertical) 0 0 /
+          var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
+      }
+      .l {
+        display: flex;
+        position: relative;
+        white-space: pre;
+      }
+      .l .n {
+        width: 50px;
+        flex: none;
+        text-align: right;
+        padding-right: 16px;
+        color: var(--pencil);
+        user-select: none;
+        font-family: var(--hand);
+        font-size: 13px;
+      }
+      .l .c {
+        position: relative;
+        z-index: 1;
+        padding-left: 6px;
+      }
+      /* 行高亮：平涂淡底 + 行号旁一笔蜡笔，纹理不压在代码上 */
+      .l.hl {
+        background: linear-gradient(
+          90deg,
+          transparent 54px,
+          color-mix(in srgb, var(--crayon-sun) var(--tint), transparent) 54px
+        );
+      }
+      .l.hl .n::after {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 4px;
+        bottom: 4px;
+        width: 9px;
+        background-color: var(--crayon-sun);
+        mask: var(--scribdown-brush-crayon-bar-vertical) center / 100% 100% no-repeat;
+      }
+      .k {
+        color: var(--lavender-ink);
+      }
+      .f {
+        color: var(--blue-pencil);
+      }
+      .s {
+        color: var(--moss);
+      }
+      .ty {
+        color: var(--ochre-ink);
+      }
+      .cm {
+        color: var(--graphite);
+        font-style: italic;
+      }
+
+      /* 表格：苔绿圆角钢笔外框 + 铅笔行线 + 苔绿 pencil-hatch 表头 + 悬停蜡笔平涂背景 */
+      .tbl {
+        --frame-color: var(--moss);
+        margin: 22px 0;
+        border-radius: 13px;
+        overflow: clip;
+      }
+      .tbl .scroll {
+        overflow-x: auto;
+        padding: 4px;
+      }
+      .tbl table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14.5px;
+        border-radius: 9px;
+      }
+      .tbl thead th {
+        height: 42px;
+        text-align: left;
+        font-family: var(--heading);
+        font-weight: 700;
+        color: color-mix(in srgb, var(--moss) 34%, var(--ink));
+        padding: 0 16px;
+        white-space: nowrap;
+        position: relative;
+        isolation: isolate;
+      }
+      .tbl thead th::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: color-mix(in srgb, var(--moss) 34%, transparent);
+        mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+          repeat;
+      }
+      .tbl thead th:first-child {
+        border-radius: 9px 0 0 0;
+      }
+      .tbl thead th:last-child {
+        border-radius: 0 9px 0 0;
+      }
+      .tbl td {
+        padding: 10px 16px;
+        white-space: nowrap;
+        position: relative;
+        isolation: isolate;
+      }
+      .tbl tbody tr:hover td {
+        background-color: color-mix(in srgb, var(--crayon-grass) 16%, var(--paper));
+      }
+      .tbl tbody tr:hover td::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-color: color-mix(in srgb, var(--crayon-grass) 76%, var(--moss));
+        opacity: var(--quote-wash);
+        mask: var(--scribdown-brush-crayon-fill) 0 0 / var(--scribdown-brush-crayon-fill-tile)
+          repeat;
+      }
+      .tbl tbody td::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -4px;
+        height: 8px;
+        background-color: color-mix(in srgb, var(--moss) 46%, var(--pencil));
+        mask: var(--scribdown-brush-pencil-line-horizontal) var(--ph, 0) 0 /
+          var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+      }
+      .tbl tbody tr:first-child td::before {
+        background-color: var(--ink);
+        opacity: 0.6;
+      }
+      .tbl td:nth-child(2) {
+        --ph: -61px;
+      }
+      .tbl td:nth-child(3) {
+        --ph: -137px;
+      }
+      .dot {
+        display: inline-block;
+        width: 11px;
+        height: 10px;
+        margin-right: 8px;
+        vertical-align: -1px;
+        background-color: var(--c);
+        mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+      }
+
+      /* 图片：相纸 + 胶带 */
+      .fig {
+        margin: 30px 0 10px;
+        text-align: center;
+      }
+      .photo {
+        position: relative;
+        display: inline-block;
+        width: min(100%, 616px);
+        padding: 8px;
+        background: var(--paper);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.08),
+          0 6px 14px -8px rgba(0, 0, 0, 0.3);
+        transform: rotate(-0.6deg);
+      }
+      .photo svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .tape {
+        position: absolute;
+        width: 86px;
+        height: 24px;
+        opacity: var(--tape-opacity);
+        clip-path: polygon(
+          0 12%,
+          4% 0,
+          96% 0,
+          100% 14%,
+          97% 32%,
+          100% 50%,
+          97% 68%,
+          100% 86%,
+          96% 100%,
+          4% 100%,
+          0 88%,
+          3% 70%,
+          0 50%,
+          3% 30%
+        );
+      }
+      .tape.a {
+        top: -10px;
+        left: -22px;
+        transform: rotate(-32deg);
+        background: var(--crayon-sun);
+      }
+      .tape.b {
+        top: -10px;
+        right: -22px;
+        transform: rotate(28deg);
+        background: var(--crayon-blush);
+      }
+      .fig figcaption {
+        font-family: var(--hand);
+        color: var(--graphite);
+        font-size: 14.5px;
+        margin-top: 12px;
+      }
+
+      /* 图表：赭土钢笔外框 + pencil-hatch 顶栏 + pencil-ring 标签 + 铅笔圆角操作按钮 + 铅笔圆角节点 */
+      .mermaid-card {
+        --frame-color: var(--ochre-ink);
+        margin: 26px 0 12px;
+        border-radius: 13px;
+        overflow: hidden;
+      }
+      .mermaid-head {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        border-bottom: 1.5px dashed color-mix(in srgb, var(--ochre-ink) 65%, transparent);
+      }
+      .mermaid-head::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: color-mix(in srgb, var(--ochre-ink) 32%, transparent);
+        mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+          repeat;
+      }
+      .mermaid-head .lang {
+        color: var(--ochre-ink);
+      }
+      .mermaid-head .lang::before {
+        background-color: var(--ochre-ink);
+      }
+      .mermaid-actions {
+        display: inline-flex;
+        gap: 6px;
+      }
+      .mermaid-actions .proto-btn {
+        color: var(--ochre-ink);
+      }
+      .flow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 20px 18px;
+      }
+      .node {
+        flex: 1;
+        text-align: center;
+        padding: 10px 6px;
+        font-family: var(--hand);
+        font-size: 16px;
+        border: 3px solid transparent;
+        border-radius: 12px;
+        background: var(--paper-desk);
+        background-clip: padding-box;
+      }
+      .node.pencil-rounded-frame::after {
+        inset: -3px;
+      }
+      .arrow {
+        width: 34px;
+        flex: none;
+        height: 16px;
+        fill: none;
+        stroke: var(--graphite);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* 失败态：图片、视频与图表独立铅笔失败图标 + 朱色直角铅笔虚线出头框 */
+      .err-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin: 26px 4px;
+      }
+      .err {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 16px 14px;
+        text-align: center;
+        font-size: 14.5px;
+        --pc: var(--red-pencil);
+      }
+      .err small {
+        color: var(--graphite);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      .hr {
+        height: 20px;
+        margin: 34px 0;
+        background-color: var(--pencil);
+        mask: var(--scribdown-brush-pencil-divider) center / 100% 100% no-repeat;
+      }
+
+      .det {
+        padding: 10px 16px;
+        margin: 22px 6px;
+      }
+      .det summary {
+        cursor: pointer;
+        list-style: none;
+        font-family: var(--heading);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .det summary::-webkit-details-marker {
+        display: none;
+      }
+      .det summary .toggle-ico {
+        width: 18px;
+        height: 18px;
+        background-color: var(--graphite);
+        mask: var(--scribdown-brush-pen-toc-toggle) center / contain no-repeat;
+        transition: transform 0.2s;
+      }
+      .det details[open] summary .toggle-ico {
+        transform: rotate(90deg);
+      }
+      .det p {
+        margin: 8px 0 2px;
+        color: var(--graphite);
+        font-size: 15px;
+      }
+
+      /* 滚动条示例：与 scrollbar.css 保持一致（无灰底铅笔轨道 + 复用 crayon-line-horizontal 平铺滑块） */
+      .scroll-demo {
+        margin: 22px 0 0;
+        padding: 10px 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--graphite);
+      }
+      .scroll-demo::-webkit-scrollbar {
+        height: 12px;
+      }
+      .scroll-demo::-webkit-scrollbar-track {
+        background-color: var(--paper);
+        background-image:
+          var(--scribdown-brush-pencil-line-horizontal),
+          linear-gradient(
+            180deg,
+            transparent calc(50% - 1px),
+            color-mix(in srgb, var(--pencil) 68%, transparent) 50%,
+            transparent calc(50% + 1px)
+          );
+        background-blend-mode: soft-light, normal;
+        background-position:
+          left center,
+          left center;
+        background-repeat: repeat-x, no-repeat;
+        background-size:
+          200px 8px,
+          100% 100%;
+      }
+      .scroll-demo::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 7px 5px 8px 5px;
+        background-color: color-mix(in srgb, var(--crayon-grass) 76%, transparent);
+        background-image: var(--scribdown-brush-crayon-line-horizontal);
+        background-blend-mode: soft-light;
+        background-clip: padding-box;
+        background-repeat: repeat-x;
+        background-size: 200px 12px;
+      }
+
+      @media (max-width: 1080px) {
+        .brush-groups {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 1020px) {
+        .desk {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .toc {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) {
+        .brush-groups,
+        .callouts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .toolbar {
+          right: 20px;
+        }
+        .flow {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="board" id="board">
+      <!-- 仅插图内容使用的滤镜（模拟一张蜡笔画），界面本身不使用运行时滤镜 -->
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+        <defs>
+          <filter id="art-crayon" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.05"
+              numOctaves="2"
+              seed="7"
+              result="w"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="w"
+              scale="5"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="s"
+            />
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.045 0.38"
+              numOctaves="4"
+              seed="13"
+              result="t"
+            />
+            <feColorMatrix
+              in="t"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4.2 0 0 0 -1.25"
+              result="ta"
+            />
+            <feComposite in="s" in2="ta" operator="in" />
+          </filter>
+          <filter id="art-pencil" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="1.3"
+              numOctaves="2"
+              seed="9"
+              result="g"
+            />
+            <feColorMatrix
+              in="g"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.62"
+              result="ga"
+            />
+            <feComposite in="SourceGraphic" in2="ga" operator="in" />
+          </filter>
+        </defs>
+      </svg>
+
+      <div class="wrap">
+        <header class="bhead">
+          <div>
+            <p class="kicker">Scribdown · UI 画风 · 手稿 Manuscript 原型</p>
+            <h1 class="btitle">手稿 <span>Manuscript</span></h1>
+            <p class="bsub">
+              钢笔定结构，铅笔打辅助，蜡笔上情绪。白天是夏日午后的画纸，夜里是月夜森林里的手稿。
+            </p>
+          </div>
+          <div class="switches">
+            <div class="seg pencil-box" role="group" aria-label="主题">
+              <button type="button" data-theme="light" aria-pressed="true">日间 · 夏日午后</button>
+              <button type="button" data-theme="dark" aria-pressed="false">夜读 · 月夜森林</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- 01 画材资产 -->
+        <section class="sec">
+          <h2 class="sec-title">
+            画材资产
+            <i>packages/ui-handdrawn/src/assets · 单色 mask，左右两色由 CSS 注入，同一份文件</i>
+          </h2>
+          <div class="brush-groups">
+            <div class="group">
+              <h3>钢笔 <small>Pen · 结构线</small></h3>
+              <p>
+                复用既有 Rough.js
+                线条与圆角，九宫格合成。代码块、表格、媒体、图表节点外框，以及全部图标。
+              </p>
+              <div class="asset">
+                <div class="demo">
+                  <div class="pen-frame" style="--frame-color: var(--lavender-ink)"></div>
+                  <div class="pen-frame" style="--frame-color: var(--moss)"></div>
+                </div>
+                <div>
+                  <b>pen-line-* + pen-corner-*</b
+                  ><span>200×6 平铺 + 20px 圆角 · 代码/表格/工具栏/目录面板</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pen-dash-horizontal);
+                    --ms: 64px 8px;
+                    --mr: repeat-x;
+                    --h: 8px;
+                    --c1: var(--ink);
+                    --c2: var(--moss);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>pen-dash-horizontal / vertical</b><span>64×8 平铺 · 钢笔双笔虚线</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="--a: var(--scribdown-brush-pen-callout-note); --c2: var(--blue-pencil)"
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>pen-callout-*.svg</b><span>5 个提示图标，钢笔线稿</span></div>
+              </div>
+              <div class="asset">
+                <div class="icon-grid icon-grid--bullets">
+                  <i
+                    style="--a: var(--scribdown-brush-pen-list-bullet-1); background: var(--moss)"
+                  ></i>
+                  <i
+                    style="
+                      --a: var(--scribdown-brush-pen-list-bullet-2);
+                      background: var(--blue-pencil);
+                    "
+                  ></i>
+                  <i
+                    style="
+                      --a: var(--scribdown-brush-pen-list-bullet-3);
+                      background: var(--lavender-ink);
+                    "
+                  ></i>
+                  <i
+                    style="
+                      --a: var(--scribdown-brush-pen-list-bullet-4);
+                      background: var(--ochre-ink);
+                    "
+                  ></i>
+                  <i
+                    style="
+                      --a: var(--scribdown-brush-pen-list-bullet-5);
+                      background: var(--graphite);
+                    "
+                  ></i>
+                  <i
+                    style="
+                      --a: var(--scribdown-brush-pen-list-bullet-6);
+                      background: var(--graphite);
+                    "
+                  ></i>
+                </div>
+                <div>
+                  <b>pen-list-bullet-1..6</b><span>六级无序列表：圆 / 棱形 / 端正方块</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div class="icon-grid">
+                  <i style="--a: var(--scribdown-brush-pen-toc-toggle)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-copy)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-toc)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-toc-open)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-more)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-back-top)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-export-pdf)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-width)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-density)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-theme)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-language)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-about)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-select-mode)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-drag-mode)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-reset-zoom)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-fullscreen)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-close)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-minimize)"></i>
+                  <i style="--a: var(--scribdown-brush-pen-icon-restore)"></i>
+                </div>
+                <div>
+                  <b>pen-toc-toggle + pen-icon-*（25 枚）</b
+                  ><span>折叠箭头、工具栏 / 查看器 / 复制 / 首页全套手绘图标</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="group">
+              <h3>铅笔 <small>Pencil · 辅助线</small></h3>
+              <p>
+                石墨颗粒烘焙进 alpha；变宽压感与自然起伏，平铺首尾无缝。<span
+                  style="color: var(--blue-pencil)"
+                  >水色</span
+                >引导，<span style="color: var(--red-pencil)">朱色</span>删改/纠错。
+              </p>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-line-horizontal);
+                    --ms: 200px 8px;
+                    --mr: repeat-x;
+                    --h: 8px;
+                    --c1: var(--graphite);
+                    --c2: var(--lavender-ink);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>pencil-line-horizontal / vertical</b
+                  ><span>200×8 变宽起伏 · 折叠块、行内代码、格线、下划线、轨道</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div class="demo">
+                  <div class="pencil-rounded-frame"></div>
+                  <div class="pencil-rounded-frame" style="--frame-color: var(--ochre-ink)"></div>
+                </div>
+                <div>
+                  <b>pencil-corner-tl/tr/br/bl</b
+                  ><span>20×20 圆角 · 目录/元数据卡片、Mermaid 按钮</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-strike-horizontal);
+                    --ms: 200px 12px;
+                    --mr: repeat-x;
+                    --h: 12px;
+                    --c1: var(--red-pencil);
+                    --c2: var(--graphite);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>pencil-strike-horizontal.svg</b><span>200×12 粗双笔 · 删除线 del / s</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-dash-horizontal);
+                    --ms: 200px 8px;
+                    --mr: repeat-x;
+                    --h: 8px;
+                    --c1: var(--graphite);
+                    --c2: var(--red-pencil);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>pencil-dash-horizontal / vertical</b
+                  ><span>200×8 变宽收锋 · 行号分隔、失败虚线框</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-divider);
+                    --ms: 100% 100%;
+                    --h: 18px;
+                    --c1: var(--graphite);
+                    --c2: var(--moss);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>pencil-divider.svg</b><span>可拉伸 · 分隔线 hr</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-ring);
+                    --ms: 52px 30px;
+                    --c1: var(--lavender-ink);
+                    --c2: var(--ochre-ink);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>pencil-ring.svg</b><span>可拉伸 · 代码语言标签、Mermaid 标签</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-hatch);
+                    --ms: 18px 18px;
+                    --mr: repeat;
+                    --h: 28px;
+                    --c1: var(--lavender-ink);
+                    --c2: var(--moss);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>pencil-hatch.svg</b><span>18px 平铺 · 代码/表格/Mermaid 顶栏、骨架屏</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div class="fallback-pair">
+                  <div
+                    class="fallback-icon"
+                    style="
+                      --fb-frame: var(--scribdown-brush-pencil-fallback-image-frame);
+                      --fb-crack: var(--scribdown-brush-pencil-fallback-image-crack);
+                    "
+                  ></div>
+                  <div
+                    class="fallback-icon"
+                    style="
+                      --fb-frame: var(--scribdown-brush-pencil-fallback-video-frame);
+                      --fb-crack: var(--scribdown-brush-pencil-fallback-video-crack);
+                    "
+                  ></div>
+                  <div
+                    class="fallback-icon"
+                    style="
+                      --fb-frame: var(--scribdown-brush-pencil-fallback-diagram-frame);
+                      --fb-crack: var(--scribdown-brush-pencil-fallback-diagram-crack);
+                    "
+                  ></div>
+                </div>
+                <div>
+                  <b>pencil-fallback-image / video / diagram</b
+                  ><span>70×56 双层铅笔 · 图片/视频/图表失败专属图标</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-trim-corner);
+                    --ms: 24px 24px;
+                    --c1: var(--graphite);
+                    --c2: var(--blue-pencil);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>pencil-trim-corner.svg</b><span>纸张构图角线，CSS 镜像四角</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-pencil-checkbox);
+                    --c1: var(--graphite);
+                    --c2: var(--blue-pencil);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>pencil-checkbox.svg</b><span>40×40 石墨颗粒 · 任务列表复选框</span></div>
+              </div>
+            </div>
+
+            <div class="group">
+              <h3>蜡笔 <small>Crayon · 情绪色</small></h3>
+              <p>蜡质纹理与毛边。用于<b>外圈、侧条、短涂抹、悬停淡底、滚动条滑块</b>。</p>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-line-horizontal);
+                    --ms: 200px 12px;
+                    --mr: repeat-x;
+                    --h: 12px;
+                    --c1: var(--crayon-sky);
+                    --c2: var(--crayon-grass);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>crayon-line-horizontal / vertical</b
+                  ><span>200×12 平铺 · 提示外圈、滚动条滑块</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-band-horizontal);
+                    --ms: 200px 14px;
+                    --mr: repeat-x;
+                    --h: 14px;
+                    --c1: var(--crayon-sun);
+                    --c2: var(--crayon-grass);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>crayon-band-horizontal.svg</b
+                  ><span>200×24 横向平铺 · 标题下划线、mark、滑动条轨道</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-fill);
+                    --ms: 160px 160px;
+                    --mr: repeat;
+                    --c1: var(--crayon-lilac);
+                    --c2: var(--crayon-grass);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>crayon-fill.svg</b><span>160px 双向平铺 · 引用淡底、提示淡底、表格 hover</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-stroke);
+                    --ms: 100% 100%;
+                    --h: 22px;
+                    --c1: var(--crayon-sun);
+                    --c2: var(--crayon-sky);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>crayon-stroke.svg</b><span>可拉伸 · 按钮激活、链接悬停</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-bar-vertical);
+                    --ms: 12px 100%;
+                    --c1: var(--crayon-lilac);
+                    --c2: var(--crayon-grass);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>crayon-bar-vertical.svg</b><span>可拉伸 · 引用侧条、目录当前项、行高亮</span>
+                </div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-dot);
+                    --ms: 22px 20px;
+                    --c1: var(--moss);
+                    --c2: var(--crayon-sky);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>crayon-dot.svg</b><span>列表符号、状态点、图标按钮激活底</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-check);
+                    --ms: 28px 28px;
+                    --c1: var(--moss);
+                    --c2: var(--ochre-ink);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>crayon-check.svg</b><span>任务完成、复制成功</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-paper-grain);
+                    --ms: 240px 240px;
+                    --mr: repeat;
+                    --c1: var(--graphite);
+                    --c2: var(--blue-pencil);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div><b>paper-grain.svg</b><span>240px 平铺 · 画纸纤维</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 色板 -->
+        <section class="sec">
+          <h2 class="sec-title">色板 <i>日间暖、夜读冷；切换右上角主题查看两套值</i></h2>
+          <p class="pal-label">纸与墨</p>
+          <div class="palette">
+            <div class="sw">
+              <i class="chip paper" style="--c: var(--paper-desk)"></i>
+              <div><b>桌面</b><code data-var="--paper-desk"></code><span>bg</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip paper" style="--c: var(--paper)"></i>
+              <div><b>画纸</b><code data-var="--paper"></code><span>surface</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--ink)"></i>
+              <div><b>墨</b><code data-var="--ink"></code><span>text-primary</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--graphite)"></i>
+              <div><b>石墨</b><code data-var="--graphite"></code><span>text-secondary</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--pencil)"></i>
+              <div><b>铅笔线</b><code data-var="--pencil"></code><span>border</span></div>
+            </div>
+          </div>
+          <p class="pal-label">色铅笔（文字级，对比 ≥ 4.5:1）</p>
+          <div class="palette">
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--blue-pencil)"></i>
+              <div><b>水色</b><code data-var="--blue-pencil"></code><span>link · focus</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--moss)"></i>
+              <div><b>苔绿</b><code data-var="--moss"></code><span>accent · tip</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--lavender-ink)"></i>
+              <div>
+                <b>暮紫</b><code data-var="--lavender-ink"></code><span>visited · code</span>
+              </div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--ochre-ink)"></i>
+              <div>
+                <b>赭石</b><code data-var="--ochre-ink"></code><span>warning · diagram</span>
+              </div>
+            </div>
+            <div class="sw">
+              <i class="chip ink" style="--c: var(--red-pencil)"></i>
+              <div><b>朱色</b><code data-var="--red-pencil"></code><span>danger · del</span></div>
+            </div>
+          </div>
+          <p class="pal-label">蜡笔（装饰级：外圈、侧条、短涂抹）</p>
+          <div class="palette">
+            <div class="sw">
+              <i class="chip cray" style="--c: var(--crayon-sky)"></i>
+              <div><b>天空</b><code data-var="--crayon-sky"></code><span>note · 表头</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip cray" style="--c: var(--crayon-grass)"></i>
+              <div><b>草地</b><code data-var="--crayon-grass"></code><span>tip · 激活</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip cray" style="--c: var(--crayon-sun)"></i>
+              <div><b>麦穗</b><code data-var="--crayon-sun"></code><span>mark · 行高亮</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip cray" style="--c: var(--crayon-blush)"></i>
+              <div><b>晚霞</b><code data-var="--crayon-blush"></code><span>caution</span></div>
+            </div>
+            <div class="sw">
+              <i class="chip cray" style="--c: var(--crayon-lilac)"></i>
+              <div>
+                <b>暮紫</b><code data-var="--crayon-lilac"></code><span>important · 引用</span>
+              </div>
+            </div>
+            <div class="sw">
+              <i class="chip cray" style="--c: var(--crayon-clay)"></i>
+              <div><b>陶土</b><code data-var="--crayon-clay"></code><span>图表扩展色</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 交互态 -->
+        <section class="sec">
+          <h2 class="sec-title">交互态 <i>状态靠“上色”区分，不靠阴影和加粗</i></h2>
+          <div class="states">
+            <div class="state">
+              <button class="btn pencil-box" type="button">复制代码</button
+              ><small>默认 · 铅笔框</small>
+            </div>
+            <div class="state">
+              <button class="btn pencil-box hover" type="button">复制代码</button
+              ><small>悬停 · 淡蜡笔</small>
+            </div>
+            <div class="state">
+              <button class="btn pencil-box active" type="button">已复制 ✓</button
+              ><small>激活 · 实蜡笔</small>
+            </div>
+            <div class="state">
+              <button class="btn pencil-box focus" type="button">复制代码</button
+              ><small>焦点 · 水色构图线</small>
+            </div>
+            <div class="state">
+              <button class="btn pencil-box disabled" type="button" disabled>复制代码</button
+              ><small>禁用 · 淡铅笔</small>
+            </div>
+            <div class="state">
+              <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+              <small>加载 · 铅笔排线</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 阅读页 -->
+        <section class="sec">
+          <h2 class="sec-title">阅读页 <i>render-preview 同款内容</i></h2>
+          <div class="desk">
+            <aside class="toc">
+              <h4>目录</h4>
+              <ol>
+                <li><a href="#p1" class="on">段落与行内</a></li>
+                <li><a href="#p2">列表与任务</a></li>
+                <li><a href="#p3">引用与提示</a></li>
+                <li><a href="#p4">代码</a></li>
+                <li><a href="#p5">表格</a></li>
+                <li><a href="#p6">图片与图表</a></li>
+              </ol>
+            </aside>
+
+            <main class="sheet">
+              <div class="grain"></div>
+              <div class="pegs" aria-hidden="true">
+                <i class="slot"></i><i class="hole"></i><i class="slot"></i>
+              </div>
+              <i class="trim tl"></i><i class="trim tr"></i><i class="trim bl"></i
+              ><i class="trim br"></i>
+              <nav class="toolbar pencil-box" aria-label="工具条">
+                <button class="tb on" type="button" title="目录">
+                  <i class="ui-ico" style="--ico: var(--scribdown-brush-pen-icon-toc-open)"></i>
+                </button>
+                <button class="tb" type="button" title="更多">
+                  <i class="ui-ico" style="--ico: var(--scribdown-brush-pen-icon-more)"></i>
+                </button>
+                <button class="tb" type="button" title="全屏">
+                  <i class="ui-ico" style="--ico: var(--scribdown-brush-pen-icon-fullscreen)"></i>
+                </button>
+              </nav>
+
+              <article class="md">
+                <h1 id="p1">Scribdown 渲染预览</h1>
+                <p>
+                  Scribdown 是一个<strong>手稿风格</strong>的 Markdown
+                  渲染器，只负责<em>展示</em>，不负责编辑。你可以
+                  <a href="#" class="hovered crayon-under">查看文档</a> 了解更多，或者运行
+                  <code class="i">pnpm run dev</code> 在本地启动。
+                </p>
+                <p>
+                  纯 CSS
+                  跨行安全行内能力：<mark>麦穗蜡笔高亮</mark>、<u>铅笔下划线</u>、<del>朱色铅笔删除线</del>、行内非法公式
+                  <span class="math-inline-err">$\frac{1}$</span> 与<a href="#">水色链接</a>。
+                </p>
+
+                <h2 id="p2">列表与任务</h2>
+                <ul>
+                  <li>
+                    一级：手绘实心圆
+                    <ul>
+                      <li>
+                        二级：手绘空心圆
+                        <ul>
+                          <li>
+                            三级：手绘实心棱形
+                            <ul>
+                              <li>
+                                四级：手绘空心棱形
+                                <ul>
+                                  <li>
+                                    五级：端正实心方块
+                                    <ul>
+                                      <li>六级：端正空心方块</li>
+                                    </ul>
+                                  </li>
+                                </ul>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                </ul>
+                <ol>
+                  <li>有序列表的序号用手写体</li>
+                  <li>颜色退到石墨灰，不与正文争抢</li>
+                </ol>
+                <ul class="tasks">
+                  <li class="done"><span class="cb on"></span>替换调色板 Token</li>
+                  <li class="done"><span class="cb on"></span>生成画材资产</li>
+                  <li><span class="cb"></span>逐个组件换装</li>
+                </ul>
+
+                <h2 id="p3">引用与提示</h2>
+                <blockquote>
+                  <p>
+                    界面退后，内容向前。蜡笔只画在边上，正文下面只留一层淡淡的蜡笔底色，并从左往右淡出。
+                  </p>
+                  <p>第二段用来确认多行引用时纹理依旧平铺、不被拉伸。</p>
+                </blockquote>
+                <div class="callouts">
+                  <div class="callout crayon-ring c-note">
+                    <i class="ico"></i><span class="t">Note</span>
+                    <p>天空蓝蜡笔描一圈外框。</p>
+                  </div>
+                  <div class="callout crayon-ring c-tip">
+                    <i class="ico"></i><span class="t">Tip</span>
+                    <p>草地绿，图标是钢笔线稿。</p>
+                  </div>
+                  <div class="callout crayon-ring c-imp">
+                    <i class="ico"></i><span class="t">Important</span>
+                    <p>暮紫，四角笔触交叠更浓。</p>
+                  </div>
+                  <div class="callout crayon-ring c-warn">
+                    <i class="ico"></i><span class="t">Warning</span>
+                    <p>麦穗黄，标题落在赭石色。</p>
+                  </div>
+                </div>
+
+                <h2 id="p4">代码</h2>
+                <div class="code pen-frame">
+                  <div class="code-head">
+                    <span class="lang">ts</span
+                    ><button class="proto-btn pencil-rounded-frame" type="button" title="复制">
+                      <i style="--ico: var(--scribdown-brush-pen-icon-copy)"></i>
+                    </button>
+                  </div>
+                  <i class="gut"></i>
+                  <pre><div class="l"><span class="n">1</span><span class="c"><span class="cm">// 把 Markdown 渲染成安全的 HTML</span></span></div><div class="l"><span class="n">2</span><span class="c"><span class="k">export function</span> <span class="f">renderMarkdown</span>(source: <span class="ty">string</span>): <span class="ty">string</span> {</span></div><div class="l hl"><span class="n">3</span><span class="c">  <span class="k">const</span> tree = <span class="f">parse</span>(source.<span class="f">trim</span>());</span></div><div class="l hl"><span class="n">4</span><span class="c">  <span class="k">return</span> <span class="f">toHtml</span>(tree, { sanitize: <span class="k">true</span>, theme: <span class="s">"manuscript"</span> });</span></div><div class="l"><span class="n">5</span><span class="c">}</span></div></pre>
+                </div>
+
+                <h2 id="p5">表格</h2>
+                <div class="tbl pen-frame">
+                  <div class="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>节点</th>
+                          <th>状态</th>
+                          <th>笔触（悬停行可预览蜡笔高亮）</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>code</td>
+                          <td><i class="dot" style="--c: var(--lavender-ink)"></i>ready</td>
+                          <td>暮紫圆角钢笔框 + pencil-hatch 顶栏</td>
+                        </tr>
+                        <tr>
+                          <td>table</td>
+                          <td><i class="dot" style="--c: var(--moss)"></i>ready</td>
+                          <td>苔绿圆角钢笔框 + 铅笔格线 + 蜡笔悬停</td>
+                        </tr>
+                        <tr>
+                          <td>mermaid</td>
+                          <td><i class="dot" style="--c: var(--ochre-ink)"></i>ready</td>
+                          <td>赭土钢笔框 + pencil-ring + 铅笔圆角节点</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <h2 id="p6">图片与图表</h2>
+                <figure class="fig">
+                  <div class="photo">
+                    <i class="tape a"></i><i class="tape b"></i>
+                    <svg viewBox="0 0 640 280" role="img" aria-label="夏日的山丘">
+                      <defs>
+                        <clipPath id="clipFrame"><rect width="640" height="280" /></clipPath>
+                      </defs>
+                      <g clip-path="url(#clipFrame)">
+                        <rect width="640" height="280" fill="var(--paper)" />
+                        <rect
+                          x="-20"
+                          y="-20"
+                          width="680"
+                          height="240"
+                          fill="var(--crayon-sky)"
+                          opacity=".85"
+                          filter="url(#art-crayon)"
+                        />
+                        <circle
+                          cx="540"
+                          cy="62"
+                          r="22"
+                          fill="var(--crayon-sun)"
+                          filter="url(#art-crayon)"
+                        />
+                        <path
+                          d="M92 134 C76 110 102 90 126 98 C130 68 172 60 190 86 C206 60 252 66 256 96 C286 90 304 116 288 136 Z"
+                          fill="var(--paper)"
+                          opacity=".92"
+                        />
+                        <path
+                          d="M92 134 C76 110 102 90 126 98 C130 68 172 60 190 86 C206 60 252 66 256 96 C286 90 304 116 288 136"
+                          fill="none"
+                          stroke="var(--graphite)"
+                          stroke-width="1.4"
+                          filter="url(#art-pencil)"
+                        />
+                        <path
+                          d="M-10 204 C80 162 140 172 210 188 C280 152 360 152 430 180 C500 162 580 166 650 184 L650 290 L-10 290 Z"
+                          fill="var(--crayon-grass)"
+                          opacity=".75"
+                          filter="url(#art-crayon)"
+                        />
+                        <path
+                          d="M-10 204 C80 162 140 172 210 188 C280 152 360 152 430 180 C500 162 580 166 650 184"
+                          fill="none"
+                          stroke="var(--graphite)"
+                          stroke-width="1.3"
+                          filter="url(#art-pencil)"
+                        />
+                        <path
+                          d="M-10 236 C120 212 260 222 380 238 C480 228 580 224 650 232 L650 290 L-10 290 Z"
+                          fill="var(--moss)"
+                          opacity=".4"
+                          filter="url(#art-crayon)"
+                        />
+                        <path
+                          d="M286 290 C300 262 336 248 380 240 M332 290 C338 266 362 252 392 242"
+                          fill="none"
+                          stroke="var(--graphite)"
+                          stroke-width="1.3"
+                          filter="url(#art-pencil)"
+                        />
+                        <path
+                          d="M522 214 L517 246 M534 214 L539 246 M528 222 L512 200 M530 220 L548 196"
+                          fill="none"
+                          stroke="var(--ink)"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                        />
+                        <path
+                          d="M470 206 C430 200 424 160 452 148 C446 116 486 98 510 112 C528 88 574 96 578 124 C606 128 612 164 590 178 C600 204 560 214 540 204 C524 216 490 216 470 206 Z"
+                          fill="var(--moss)"
+                          opacity=".55"
+                          filter="url(#art-crayon)"
+                        />
+                        <path
+                          d="M470 206 C430 200 424 160 452 148 C446 116 486 98 510 112 C528 88 574 96 578 124 C606 128 612 164 590 178 C600 204 560 214 540 204 C524 216 490 216 470 206 Z"
+                          fill="none"
+                          stroke="var(--ink)"
+                          stroke-width="1.5"
+                        />
+                        <path
+                          d="M360 70 q6 -6 12 0 q6 -6 12 0 M396 52 q5 -5 10 0 q5 -5 10 0"
+                          fill="none"
+                          stroke="var(--ink)"
+                          stroke-width="1.4"
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    </svg>
+                  </div>
+                  <figcaption>夏日的山丘 —— 图片像被胶带贴在画纸上</figcaption>
+                </figure>
+
+                <div class="mermaid-card pen-frame" role="img" aria-label="Mermaid 渲染流程图">
+                  <div class="mermaid-head">
+                    <span class="lang">Mermaid</span>
+                    <div class="mermaid-actions">
+                      <button class="proto-btn pencil-rounded-frame" type="button" title="选择模式">
+                        <i style="--ico: var(--scribdown-brush-pen-icon-select-mode)"></i>
+                      </button>
+                      <button class="proto-btn pencil-rounded-frame" type="button" title="重置缩放">
+                        <i style="--ico: var(--scribdown-brush-pen-icon-reset-zoom)"></i>
+                      </button>
+                      <button class="proto-btn pencil-rounded-frame" type="button" title="复制源码">
+                        <i style="--ico: var(--scribdown-brush-pen-icon-copy)"></i>
+                      </button>
+                      <button class="proto-btn pencil-rounded-frame" type="button" title="全屏查看">
+                        <i style="--ico: var(--scribdown-brush-pen-icon-fullscreen)"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flow">
+                    <div class="node pencil-rounded-frame">Markdown</div>
+                    <svg class="arrow" viewBox="0 0 34 16">
+                      <path d="M2 8 C12 6 20 10 31 8 M24 3 L31 8 L24 13" />
+                    </svg>
+                    <div class="node pencil-rounded-frame">remark</div>
+                    <svg class="arrow" viewBox="0 0 34 16">
+                      <path d="M2 8 C12 6 20 10 31 8 M24 3 L31 8 L24 13" />
+                    </svg>
+                    <div class="node pencil-rounded-frame">rehype</div>
+                    <svg class="arrow" viewBox="0 0 34 16">
+                      <path d="M2 8 C12 6 20 10 31 8 M24 3 L31 8 L24 13" />
+                    </svg>
+                    <div class="node pencil-rounded-frame">Preview</div>
+                  </div>
+                </div>
+
+                <div class="err-grid">
+                  <div class="err pencil-box pencil-dash-box" role="status">
+                    <div
+                      class="fallback-icon"
+                      style="
+                        --fb-frame: var(--scribdown-brush-pencil-fallback-image-frame);
+                        --fb-crack: var(--scribdown-brush-pencil-fallback-image-crack);
+                      "
+                    ></div>
+                    <span>图片加载失败</span>
+                    <small>broken-image-404.png</small>
+                  </div>
+                  <div class="err pencil-box pencil-dash-box" role="status">
+                    <div
+                      class="fallback-icon"
+                      style="
+                        --fb-frame: var(--scribdown-brush-pencil-fallback-video-frame);
+                        --fb-crack: var(--scribdown-brush-pencil-fallback-video-crack);
+                      "
+                    ></div>
+                    <span>视频加载失败</span>
+                    <small>broken-video-404.mp4</small>
+                  </div>
+                  <div class="err pencil-box pencil-dash-box" role="status">
+                    <div
+                      class="fallback-icon"
+                      style="
+                        --fb-frame: var(--scribdown-brush-pencil-fallback-diagram-frame);
+                        --fb-crack: var(--scribdown-brush-pencil-fallback-diagram-crack);
+                      "
+                    ></div>
+                    <span>图表渲染失败</span>
+                    <small>syntax error in flowchart</small>
+                  </div>
+                </div>
+
+                <div class="hr" role="separator"></div>
+
+                <div class="det pencil-box">
+                  <details open>
+                    <summary>
+                      <i class="toggle-ico" aria-hidden="true"></i>折叠块 · 实现说明
+                    </summary>
+                    <p>
+                      所有笔触与 21 枚 UI 图标均来自 <code class="i">src/assets</code> 的单色
+                      SVG，经 <code class="i">mask-image</code> 引用；颜色由各场景的 CSS 变量注入。
+                    </p>
+                  </details>
+                </div>
+
+                <div class="scroll-demo">
+                  手绘滚动条预览（透明纸底铅笔轨道 + 复用 crayon-line-horizontal 平铺滑块）：SELECT
+                  article.slug, article.title, revision.revision_number, revision.created_at FROM
+                  scribdown_revisions ORDER BY revision.created_at DESC;
+                </div>
+              </article>
+            </main>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      /** 画板根节点 */
+      const board = document.getElementById("board");
+      /** 主题切换按钮集合 */
+      const themeButtons = board.querySelectorAll("[data-theme]");
+
+      /**
+       * 把色板上每个色块的 hex 文本同步为当前主题的计算值
+       * @returns {void}
+       */
+      function syncSwatchHex() {
+        /** 当前主题下的计算样式 */
+        const styles = getComputedStyle(board);
+        board.querySelectorAll("[data-var]").forEach((el) => {
+          el.textContent = styles.getPropertyValue(el.dataset.var).trim();
+        });
+      }
+
+      /**
+       * 切换日间 / 夜读主题
+       * @param {"light" | "dark"} theme 目标主题
+       * @param {boolean} [sync=true] 是否立即同步色板文本（初始化时延后，避免提前计算样式触发过渡动画）
+       * @returns {void}
+       */
+      function applyTheme(theme, sync = true) {
+        board.classList.toggle("dark", theme === "dark");
+        themeButtons.forEach((btn) =>
+          btn.setAttribute("aria-pressed", String(btn.dataset.theme === theme))
+        );
+        if (sync) syncSwatchHex();
+      }
+
+      themeButtons.forEach((btn) =>
+        btn.addEventListener("click", () => applyTheme(btn.dataset.theme))
+      );
+      // 关键步骤：URL hash 支持 #dark，便于直达夜读预览与截图对比
+      /** hash 中的开关集合 */
+      const hashParams = new URLSearchParams(location.hash.slice(1));
+      applyTheme(hashParams.has("dark") ? "dark" : "light", false);
+      syncSwatchHex();
+    </script>
+  </body>
+</html>

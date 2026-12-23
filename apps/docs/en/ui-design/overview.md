@@ -4,13 +4,14 @@ This page serves as the entry point to Scribdown's visual direction, reading ord
 
 ## Where to Start
 
-| Goal | Document |
-| --- | --- |
-| Confirm visual direction | [Visual Baseline](#visual-baseline) |
-| Look up colors, fonts, spacing, and motion | [Design Tokens](./tokens.md) |
-| Review component roles and interaction rules | [Component Spec](./components.md) |
-| Produce design artboards in Pencil | [Pencil Guide](./pencil-guide.md) |
-| Inspect the live standard fixture | [Live Render Preview](./render-preview) |
+| Goal                                              | Document                                |
+| ------------------------------------------------- | --------------------------------------- |
+| Confirm visual direction                          | [Visual Baseline](#visual-baseline)     |
+| Explore the new Manuscript style and brush assets | [Manuscript Style](./manuscript.md)     |
+| Look up colors, fonts, spacing, and motion        | [Design Tokens](./tokens.md)            |
+| Review component roles and interaction rules      | [Component Spec](./components.md)       |
+| Produce design artboards in Pencil                | [Pencil Guide](./pencil-guide.md)       |
+| Inspect the live standard fixture                 | [Live Render Preview](./render-preview) |
 
 ## One-Sentence Principle
 
