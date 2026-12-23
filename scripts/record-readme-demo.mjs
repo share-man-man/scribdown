@@ -114,22 +114,22 @@ const CONTENT_TYPES = {
 /** 按语言区分的底部场景说明文案。 */
 const SCENE_CAPTIONS = {
   [LocaleType.English]: {
-    handdrawn: "Hand-drawn Paper Aesthetic · Frontmatter · Inline TOC",
+    handdrawn: "Manuscript Paper Aesthetic · Frontmatter · Inline TOC",
     toc: "Collapsible Multi-level TOC · Scrollspy Navigation",
     code: "Shiki Syntax Highlighting · Line Numbers · One-click Copy",
     mermaid: "Inline Hand-drawn Mermaid Diagrams",
     mermaidFullscreen: "Fullscreen Diagram Viewer · Crisp Vector Zoom",
-    calloutsAndLayout: "Rich Callouts · Live Reading Density Controls",
-    darkMode: "Ink Dark Mode · Automatic System Theme Support"
+    calloutsAndLayout: "Rich Callouts · Live Reading Density & Theme Controls",
+    darkMode: "Moonlit Forest Dark Mode · One-Click Theme Switching"
   },
   [LocaleType.SimplifiedChinese]: {
-    handdrawn: "手绘纸感排版 · 元数据卡片 · 行内目录",
+    handdrawn: "手稿宣纸质感 · 元数据卡片 · 行内目录",
     toc: "多级可折叠目录侧栏 · 章节联动跳转",
     code: "Shiki 语法高亮 · 固定行号 · 一键复制代码",
-    mermaid: "Mermaid 流程图就地手绘渲染",
-    mermaidFullscreen: "图表全屏查看器 · 无损矢量缩放与拖拽",
-    calloutsAndLayout: "多彩提示块 · 浮动工具栏实时调节紧凑度",
-    darkMode: "柔和暗色墨纸主题 · 自动跟随系统外观"
+    mermaid: "Mermaid 流程图手绘铅笔就地渲染",
+    mermaidFullscreen: "图表全屏查看器 · 无损矢量撑满与缩放",
+    calloutsAndLayout: "多彩提示块 · 浮动工具栏实时调节密度与主题",
+    darkMode: "月夜森林暗色主题 · 支持菜单一键切换明暗"
   }
 };
 
@@ -377,8 +377,8 @@ async function injectDemoOverlay(page, showCaptions) {
           margin-left: -17px;
           margin-top: -17px;
           border-radius: 999px;
-          border: 2.5px solid #d97724;
-          background: rgba(217, 119, 36, 0.18);
+          border: 2.5px solid #4a6e55;
+          background: rgba(74, 110, 85, 0.2);
           pointer-events: none;
           z-index: 2147483646;
           opacity: 0;
@@ -398,10 +398,10 @@ async function injectDemoOverlay(page, showCaptions) {
           transform: translateX(-50%) translateY(8px);
           padding: 8px 18px;
           border-radius: 999px;
-          background: rgba(251, 246, 236, 0.94);
-          color: #2d241f;
-          border: 1.5px solid rgba(58, 92, 74, 0.45);
-          box-shadow: 0 10px 26px rgba(45, 36, 31, 0.14);
+          background: rgba(241, 236, 223, 0.94);
+          color: #3a352e;
+          border: 1.5px solid rgba(74, 110, 85, 0.45);
+          box-shadow: 0 10px 26px rgba(58, 53, 46, 0.16);
           font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
           font-size: 14px;
           font-weight: 600;
@@ -417,11 +417,15 @@ async function injectDemoOverlay(page, showCaptions) {
           transform: translateX(-50%) translateY(0);
         }
         @media (prefers-color-scheme: dark) {
+          #${rippleId} {
+            border-color: #8fc2a3;
+            background: rgba(143, 194, 163, 0.22);
+          }
           #${captionId} {
-            background: rgba(34, 31, 28, 0.92);
-            color: #f3ece1;
-            border-color: rgba(132, 178, 152, 0.48);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            background: rgba(23, 32, 36, 0.94);
+            color: #d7ded6;
+            border-color: rgba(143, 194, 163, 0.48);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
           }
         }
       `;
@@ -1188,9 +1192,11 @@ async function runDemoChoreography(page, recorder, captions) {
 
   // ── 场景 2：展开左侧多级可折叠目录侧栏，点击「Code Blocks」章节跳转 ──
   await setCaption(page, captions.toc);
-  /** 工具栏目录开关按钮定位器。 */
+  /** 工具栏目录开关按钮定位器（排除更多与最小化恢复按钮）。 */
   const tocToggleButton = page
-    .locator(`.${SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME}:not(.${SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME}--more)`)
+    .locator(
+      `.${SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME}:not(.${SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME}--more, .${SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME}--restore)`
+    )
     .first();
   await moveAndClickLocator(page, cursorState, tocToggleButton, 420);
   await page
@@ -1359,7 +1365,10 @@ async function main() {
     console.log(
       `==> 启动无头浏览器并加载演示文档：${demoMarkdownPath.replace(`${REPO_ROOT}/`, "")}`
     );
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({
+      headless: true,
+      ignoreDefaultArgs: ["--hide-scrollbars"]
+    });
     /** 独立浏览器上下文（固定 1280x800，初始浅色外观，授予剪贴板权限）。 */
     const context = await browser.newContext({
       viewport: { width: VIEWPORT_WIDTH, height: VIEWPORT_HEIGHT },

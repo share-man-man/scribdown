@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/60ee09ac-24d7-4e89-8854-400656c713ec" alt="Scribdown live walkthrough" width="100%" />
+  <img src="https://github.com/user-attachments/assets/f37b2c48-38c3-438d-9aaf-960721abe7cb" alt="Scribdown live walkthrough" width="100%" />
 </p>
 
 ## Install
@@ -30,10 +30,10 @@
 
 ## Features
 
-- **Warm Paper & Night Mode**: Paper grain texture, sketched borders, and gentle ink contrast that follow system light and dark themes automatically.
-- **Same Experience Everywhere**: One consistent hand-drawn reading experience across browser tabs and VS Code side-by-side editing.
-- **Rich Markdown Support**: Tables, task lists, footnotes, YAML frontmatter cards, callouts, collapsible sections, highlighter marks, and math equations.
-- **Interactive Reading Tools**: Resizable table-of-contents drawer, adjustable reading width and density, 10 interface languages, and clean paginated PDF export.
+- **Manuscript Paper & Moonlit Forest**: Soft rice-paper daytime theme and cool blue-green Moonlit Forest night theme—follow system preferences automatically or switch on the fly from the toolbar.
+- **Same Experience Everywhere**: One consistent hand-drawn reading experience across browser tabs, the Manuscript extension popup, and VS Code side-by-side editing.
+- **Rich Markdown Support**: Tables, 6-level hand-drawn lists, task lists, footnotes, YAML frontmatter cards, callouts, collapsible sections, crayon highlighter marks, taped photos, and math equations.
+- **Interactive Reading Tools**: Resizable table-of-contents drawer, adjustable reading width and density, one-click theme switcher, collapsible minimized toolbar, 10 interface languages, and clean paginated PDF export.
 - **Live Sync & Local Files**: Auto-refresh for local `.md` files in the browser; instant live preview, bidirectional scroll sync, and cursor highlight in VS Code.
 - **Private & Safe by Default**: Built-in HTML sanitization with zero accounts, tracking, or analytics.
 
@@ -44,7 +44,7 @@
 Warm paper typography paired with a collapsible, resizable table-of-contents sidebar for effortless navigation across long documents.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/9e100266-3964-4418-83ad-45684a4516f5" alt="Scribdown layout and table of contents sidebar" width="100%" />
+  <img src="https://github.com/user-attachments/assets/074902ed-b74d-4ad0-9166-5fc9eafa1112" alt="Scribdown layout and table of contents sidebar" width="100%" />
 </p>
 
 ### Syntax Highlighting & One-Click Copy
@@ -52,7 +52,7 @@ Warm paper typography paired with a collapsible, resizable table-of-contents sid
 Crisp code highlighting with fixed line numbers, hand-drawn language ribbons, and instant copy feedback.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/0f9a0eda-4a00-458c-9ab5-eb2199220494" alt="Scribdown syntax highlighting and copy button" width="100%" />
+  <img src="https://github.com/user-attachments/assets/c5fd1bec-9df2-44e4-bd00-dbe9fddd9ef7" alt="Scribdown syntax highlighting and copy button" width="100%" />
 </p>
 
 ### Interactive Mermaid Diagrams
@@ -60,7 +60,7 @@ Crisp code highlighting with fixed line numbers, hand-drawn language ribbons, an
 Flowcharts and sequence diagrams render inline with zoom, pan, and fullscreen inspection built in.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/c050e674-13ba-4d01-b8ce-b4c64d5ee4e8" alt="Scribdown Mermaid diagram rendering" width="100%" />
+  <img src="https://github.com/user-attachments/assets/b577ecd3-bc98-4c7d-ad2d-d5551eacc047" alt="Scribdown Mermaid diagram rendering" width="100%" />
 </p>
 
 ### Quick Browser Controls
@@ -68,7 +68,7 @@ Flowcharts and sequence diagrams render inline with zoom, pan, and fullscreen in
 Toggle rendering on demand and configure local `.md` file auto-refresh directly from the extension popup.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/b660e382-e3df-4713-af23-96dbb8666cb2" alt="Scribdown browser extension popup" width="100%" />
+  <img src="https://github.com/user-attachments/assets/92e94a40-ae73-4987-9329-e46d2c360014" alt="Scribdown browser extension popup" width="100%" />
 </p>
 
 ---
