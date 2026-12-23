@@ -37,24 +37,25 @@
   --scribdown-frame-edge-color: var(--scribdown-color-pen);
   /* 边条厚度：钢笔默认 6px，铅笔圆角卡片在下方预设覆写为 8px。 */
   --scribdown-frame-edge-thickness: 6px;
-  /* 四边平铺相位与轻微周期偏差统一由节点随机因子 --scribdown-rand 派生，避免多卡同频锁相。 */
+  /* 四边平铺相位与轻微周期偏差统一由节点随机因子 --scribdown-rand 派生，避免多卡同频锁相。
+     带单位常量统一写在乘法左侧，规避 esbuild CSS 压缩器把 `* <dim>` 误折叠为 `/ <dim>`。 */
   --scribdown-frame-edge-tile-horizontal: calc(
-      200px + sin(var(--scribdown-rand, 0.13) * 11.3rad) * 14px
+      200px + 14px * sin(11.3rad * var(--scribdown-rand, 0.13))
     )
     var(--scribdown-frame-edge-thickness);
   --scribdown-frame-edge-tile-vertical: var(--scribdown-frame-edge-thickness)
-    calc(200px + cos(var(--scribdown-rand, 0.13) * 13.7rad) * 14px);
+    calc(200px + 14px * cos(13.7rad * var(--scribdown-rand, 0.13)));
   --scribdown-frame-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.13) * 17.3rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.13)))
   );
   --scribdown-frame-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.13) * 29.7rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.13)))
   );
   --scribdown-frame-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.13) * 53.1rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.13)))
   );
   --scribdown-frame-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.13) * 79.9rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.13)))
   );
   /* 四角直边挖空半径与羽化量：与 20px 角 SVG 的 13px 切点对齐，消除直弧接缝。 */
   --scribdown-frame-corner-cut: 14px;

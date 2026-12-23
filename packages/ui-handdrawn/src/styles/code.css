@@ -140,8 +140,8 @@
 
 /* 左侧语言标签：对齐原型使用 pencil-ring 铅笔圈注；文字保持端正可读，椭圆纸底与圈线背景随 --scribdown-rand 微旋。 */
 .scribdown-markdown .scribdown-code-block__lang {
-  --scribdown-lang-ring-rotate: calc(sin(var(--scribdown-rand, 0.27) * 29.3rad) * 5.5deg);
-  --scribdown-lang-ring-shift-y: calc(cos(var(--scribdown-rand, 0.27) * 41.7rad) * 0.7px);
+  --scribdown-lang-ring-rotate: calc(5.5deg * sin(29.3rad * var(--scribdown-rand, 0.27)));
+  --scribdown-lang-ring-shift-y: calc(0.7px * cos(41.7rad * var(--scribdown-rand, 0.27)));
 
   display: inline-flex;
   align-items: center;

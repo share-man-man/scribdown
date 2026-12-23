@@ -12,7 +12,7 @@
   border-radius: var(--scribdown-frame-radius);
   box-shadow: none;
   /* 微倾角由统一随机因子 --scribdown-rand 派生，幅度克制在 ±0.22° 以内。 */
-  transform: rotate(calc(sin(var(--scribdown-rand, 0.19) * 17.9rad) * 0.22deg));
+  transform: rotate(calc(0.22deg * sin(17.9rad * var(--scribdown-rand, 0.19))));
   width: min(100%, 720px);
   box-sizing: border-box;
   overflow: hidden;
@@ -72,8 +72,8 @@
 
 /* 左侧 Mermaid 标签：与代码块语言标签对齐，文字保持端正，铅笔圈注与宣纸托底随 --scribdown-rand 微旋。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label {
-  --scribdown-lang-ring-rotate: calc(sin(var(--scribdown-rand, 0.19) * 33.1rad) * 5.5deg);
-  --scribdown-lang-ring-shift-y: calc(cos(var(--scribdown-rand, 0.19) * 47.3rad) * 0.7px);
+  --scribdown-lang-ring-rotate: calc(5.5deg * sin(33.1rad * var(--scribdown-rand, 0.19)));
+  --scribdown-lang-ring-shift-y: calc(0.7px * cos(47.3rad * var(--scribdown-rand, 0.19)));
 
   display: inline-flex;
   align-items: center;
@@ -386,23 +386,23 @@
   --scribdown-mermaid-fallback-border-color: var(--scribdown-color-danger);
   --scribdown-mermaid-fallback-wash-color: var(--scribdown-color-crayon-blush);
   --scribdown-mermaid-fallback-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.31) * 19.1rad) * 0.5 + 0.5) * 200px +
+    200px * (0.5 + 0.5 * sin(19.1rad * var(--scribdown-rand, 0.31))) +
       var(--scribdown-mermaid-fallback-phase-shift)
   );
   --scribdown-mermaid-fallback-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.31) * 31.3rad) * 0.5 + 0.5) * 200px +
+    200px * (0.5 + 0.5 * cos(31.3rad * var(--scribdown-rand, 0.31))) +
       var(--scribdown-mermaid-fallback-phase-shift)
   );
   --scribdown-mermaid-fallback-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.31) * 47.9rad) * 0.5 + 0.5) * 200px +
+    200px * (0.5 + 0.5 * sin(47.9rad * var(--scribdown-rand, 0.31))) +
       var(--scribdown-mermaid-fallback-phase-shift)
   );
   --scribdown-mermaid-fallback-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.31) * 73.7rad) * 0.5 + 0.5) * 200px +
+    200px * (0.5 + 0.5 * cos(73.7rad * var(--scribdown-rand, 0.31))) +
       var(--scribdown-mermaid-fallback-phase-shift)
   );
   --scribdown-mermaid-fallback-fill-phase: calc(
-    var(--scribdown-rand, 0.31) * -160px + var(--scribdown-mermaid-fallback-phase-shift)
+    -160px * var(--scribdown-rand, 0.31) + var(--scribdown-mermaid-fallback-phase-shift)
   );
 
   position: relative;

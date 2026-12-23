@@ -10,18 +10,19 @@
 }
 
 .scribdown-markdown .scribdown-image-frame {
-  /* 关键步骤：图片微倾角（±0.45°）、两枚胶带的倾角（±12° 变化）、贴位微偏与蜡笔配色均由 --scribdown-rand 派生。 */
-  --scribdown-image-rotate: calc(sin(var(--scribdown-rand, 0.31) * 13.7rad) * 0.45deg);
+  /* 关键步骤：图片微倾角（±0.45°）、两枚胶带的倾角（±12° 变化）、贴位微偏与蜡笔配色均由 --scribdown-rand 派生。
+     带单位字面量固定写在乘法左侧，规避 esbuild CSS 压缩器把 `* 2.5px` 错误折叠为 `/.4px` 导致整条 transform 失效。 */
+  --scribdown-image-rotate: calc(0.45deg * sin(13.7rad * var(--scribdown-rand, 0.31)));
   --scribdown-image-tape-left-rotate: calc(
-    -38deg + cos(var(--scribdown-rand, 0.31) * 37.3rad) * 12deg
+    -38deg + 12deg * cos(37.3rad * var(--scribdown-rand, 0.31))
   );
   --scribdown-image-tape-right-rotate: calc(
-    36deg + sin(var(--scribdown-rand, 0.31) * 59.1rad) * 12deg
+    36deg + 12deg * sin(59.1rad * var(--scribdown-rand, 0.31))
   );
-  --scribdown-image-tape-left-shift-x: calc(sin(var(--scribdown-rand, 0.31) * 41.9rad) * 2.5px);
-  --scribdown-image-tape-left-shift-y: calc(cos(var(--scribdown-rand, 0.31) * 23.3rad) * 2px);
-  --scribdown-image-tape-right-shift-x: calc(cos(var(--scribdown-rand, 0.31) * 47.1rad) * 2.5px);
-  --scribdown-image-tape-right-shift-y: calc(sin(var(--scribdown-rand, 0.31) * 29.3rad) * 2px);
+  --scribdown-image-tape-left-shift-x: calc(2.5px * sin(41.9rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-left-shift-y: calc(2px * cos(23.3rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-right-shift-x: calc(2.5px * cos(47.1rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-right-shift-y: calc(2px * sin(29.3rad * var(--scribdown-rand, 0.31)));
   /* 纯 CSS 分档阶跃：将 [0, 1) 随机因子映射到 6 档独立蜡笔色（左右胶带互补错配，不产生发灰混色）。 */
   --scribdown-tape-step-1: clamp(0%, (var(--scribdown-rand, 0.31) - 0.1666) * 100000%, 100%);
   --scribdown-tape-step-2: clamp(0%, (var(--scribdown-rand, 0.31) - 0.3333) * 100000%, 100%);
@@ -72,16 +73,16 @@
   );
   /* 失败态四边虚线相位同样由 --scribdown-rand 派生。 */
   --scribdown-image-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.31) * 17.3rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.31)))
   );
   --scribdown-image-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.31) * 29.7rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.31)))
   );
   --scribdown-image-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.31) * 53.1rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.31)))
   );
   --scribdown-image-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.31) * 79.9rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.31)))
   );
 
   position: relative;

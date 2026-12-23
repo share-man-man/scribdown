@@ -2,7 +2,7 @@
    通过 box-decoration-break: clone 原生支持任意跨行折行且零 JS；平铺相位由 --scribdown-rand 派生。 */
 .scribdown-markdown del,
 .scribdown-markdown s {
-  --scribdown-strike-phase: calc(var(--scribdown-rand, 0.23) * -200px);
+  --scribdown-strike-phase: calc(-200px * var(--scribdown-rand, 0.23));
 
   color: var(--scribdown-color-text-secondary);
   text-decoration-line: line-through;
@@ -83,7 +83,7 @@
 /* mark 高亮：纯 CSS 蜡笔宽色带（crayon-band-horizontal 叠加主题 mark 淡色带），
    通过 box-decoration-break: clone 原生支持单行与跨行折行，零伪元素、零 JS。 */
 .scribdown-markdown mark {
-  --scribdown-mark-phase: calc(var(--scribdown-rand, 0.23) * -200px);
+  --scribdown-mark-phase: calc(-200px * var(--scribdown-rand, 0.23));
 
   padding: 0.04em 0.2em;
   border-radius: 3px 6px 4px 5px;

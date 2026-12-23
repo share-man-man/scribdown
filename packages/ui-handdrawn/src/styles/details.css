@@ -4,16 +4,16 @@
   --scribdown-details-overshoot: var(--scribdown-brush-pencil-overshoot);
   /* 四边平铺相位统一由节点随机因子 --scribdown-rand 派生。 */
   --scribdown-details-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.17) * 17.3rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.17)))
   );
   --scribdown-details-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.17) * 29.7rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.17)))
   );
   --scribdown-details-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.17) * 53.1rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.17)))
   );
   --scribdown-details-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.17) * 79.9rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.17)))
   );
 
   position: relative;

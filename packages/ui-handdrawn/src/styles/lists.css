@@ -38,7 +38,7 @@
   top: 0;
   left: 0;
   min-width: 26px;
-  /* 序号用手写体、石墨色，微倾角与纵偏由统一随机因子 --scribdown-rand 派生。 */
+  /* 序号用手写体、石墨色，微倾角与纵偏由统一随机因子 --scribdown-rand 派生（带单位常量置于乘法左侧，规避 esbuild 压缩 bug）。 */
   color: var(--scribdown-color-text-secondary);
   font-family: var(--scribdown-font-hand);
   font-size: 17px;
@@ -46,8 +46,8 @@
   font-weight: 400;
   line-height: 1.5;
   text-align: left;
-  transform: rotate(calc(sin(var(--scribdown-rand, 0.21) * 23.1rad) * 3.5deg))
-    translateY(calc(cos(var(--scribdown-rand, 0.21) * 17.3rad) * 0.7px));
+  transform: rotate(calc(3.5deg * sin(23.1rad * var(--scribdown-rand, 0.21))))
+    translateY(calc(0.7px * cos(17.3rad * var(--scribdown-rand, 0.21))));
 }
 
 /* 纯 CSS 兜底：未经过 hydration 时按项序提供不同默认随机因子。 */
@@ -213,10 +213,10 @@
   mask: var(--scribdown-list-bullet-icon) center / contain no-repeat;
   transform: rotate(
       calc(
-        sin(var(--scribdown-rand, 0.21) * 31.4rad) * var(--scribdown-list-bullet-rotate-max, 14deg)
+        var(--scribdown-list-bullet-rotate-max, 14deg) * sin(31.4rad * var(--scribdown-rand, 0.21))
       )
     )
-    translateY(calc(cos(var(--scribdown-rand, 0.21) * 19.7rad) * 0.6px));
+    translateY(calc(0.6px * cos(19.7rad * var(--scribdown-rand, 0.21))));
 }
 
 .scribdown-markdown .task-list-item::before {
@@ -233,9 +233,10 @@
   appearance: none;
   border: 0;
   background: transparent;
-  /* 复选框整体微旋与轻纵偏由列表项的统一随机因子 --scribdown-rand 派生（±7.5°）。 */
-  transform: rotate(calc(sin(var(--scribdown-rand, 0.29) * 27.9rad) * 7.5deg))
-    translateY(calc(cos(var(--scribdown-rand, 0.29) * 19.3rad) * 0.5px));
+  /* 复选框整体微旋与轻纵偏由列表项的统一随机因子 --scribdown-rand 派生（±7.5°）；
+     带单位常量写在乘法左侧，规避 esbuild 把 `* 0.5px` 错误压缩为 `/2px` 导致整条 transform 失效。 */
+  transform: rotate(calc(7.5deg * sin(27.9rad * var(--scribdown-rand, 0.29))))
+    translateY(calc(0.5px * cos(19.3rad * var(--scribdown-rand, 0.29))));
 }
 
 /* 复选框外框与已完成钩共用同一画布坐标，钩的长笔会自然冲出外框右上角。 */
@@ -258,7 +259,7 @@
   background-color: var(--scribdown-color-accent);
   -webkit-mask: var(--scribdown-checkbox-check-icon) center / contain no-repeat;
   mask: var(--scribdown-checkbox-check-icon) center / contain no-repeat;
-  transform: rotate(calc(cos(var(--scribdown-rand, 0.29) * 43.1rad) * 5deg));
+  transform: rotate(calc(5deg * cos(43.1rad * var(--scribdown-rand, 0.29))));
 }
 
 .scribdown-markdown .task-list-item:has(input[type="checkbox"]:checked) {

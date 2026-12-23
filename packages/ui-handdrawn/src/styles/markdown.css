@@ -209,7 +209,7 @@
 /* 蜡笔色带：标题宽度收拢到文字长度，色带随文字长度横向平铺（crayon-band-horizontal），
    两端与透明渐变取交集收锋；颜色、位置与平铺相位由标题变量及统一随机因子 --scribdown-rand 注入。 */
 .scribdown-markdown :is(h1, h2) {
-  --scribdown-heading-band-phase: calc(var(--scribdown-rand, 0.17) * -200px);
+  --scribdown-heading-band-phase: calc(-200px * var(--scribdown-rand, 0.17));
   width: fit-content;
   max-width: 100%;
 }

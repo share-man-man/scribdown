@@ -62,7 +62,7 @@
 /* 行内解析失败：纯 CSS 朱色铅笔虚线带（pencil-dash-horizontal 叠加朱色虚线渐变）+ box-decoration-break: clone，
    跨行折行自然贴合每行底缘，零伪元素、零 JS。 */
 .scribdown-markdown .scribdown-math--error.scribdown-math--inline {
-  --scribdown-math-inline-phase: calc(var(--scribdown-rand, 0.23) * -200px);
+  --scribdown-math-inline-phase: calc(-200px * var(--scribdown-rand, 0.23));
 
   padding: 0 0.14em 0.16em;
   font-family: var(--scribdown-font-code);
@@ -92,16 +92,16 @@
   --scribdown-math-error-overshoot: 4px;
   /* 四边平铺相位由统一随机因子 --scribdown-rand 派生。 */
   --scribdown-math-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.23) * 17.3rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.23)))
   );
   --scribdown-math-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.23) * 29.7rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.23)))
   );
   --scribdown-math-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.23) * 53.1rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.23)))
   );
   --scribdown-math-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.23) * 79.9rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.23)))
   );
 
   position: relative;

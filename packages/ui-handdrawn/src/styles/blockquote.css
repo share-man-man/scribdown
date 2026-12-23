@@ -5,6 +5,10 @@
   isolation: isolate;
   box-sizing: border-box;
   width: 100%;
+  /* 关键步骤：显式清空宿主（如 VS Code Webview 默认层）注入的 blockquote 背景与边框，
+     确保淡蜡笔渐变底（::after）直接透出当前主题纸面而非宿主深浅色底色。 */
+  border: 0;
+  background: transparent;
   color: var(--scribdown-color-blockquote-text);
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
   padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 18px
@@ -42,7 +46,7 @@
     var(--scribdown-brush-crayon-fill-tile);
   -webkit-mask-position:
     0 0,
-    calc(var(--scribdown-rand, 0.19) * -160px) calc(var(--scribdown-rand, 0.19) * -160px);
+    calc(-160px * var(--scribdown-rand, 0.19)) calc(-160px * var(--scribdown-rand, 0.19));
   -webkit-mask-repeat: no-repeat, repeat;
   -webkit-mask-composite: source-in, source-over;
   mask-image:
@@ -53,7 +57,7 @@
     var(--scribdown-brush-crayon-fill-tile);
   mask-position:
     0 0,
-    calc(var(--scribdown-rand, 0.19) * -160px) calc(var(--scribdown-rand, 0.19) * -160px);
+    calc(-160px * var(--scribdown-rand, 0.19)) calc(-160px * var(--scribdown-rand, 0.19));
   mask-repeat: no-repeat, repeat;
   mask-composite: intersect, add;
 }

@@ -11,18 +11,18 @@
   --scribdown-callout-overshoot: 5px;
   /* 四边平铺相位与淡底纹路相位由统一随机因子 --scribdown-rand 派生。 */
   --scribdown-callout-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.27) * 17.3rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.27)))
   );
   --scribdown-callout-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.27) * 29.7rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.27)))
   );
   --scribdown-callout-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.27) * 53.1rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.27)))
   );
   --scribdown-callout-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.27) * 79.9rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.27)))
   );
-  --scribdown-callout-fill-phase: calc(var(--scribdown-rand, 0.27) * -160px);
+  --scribdown-callout-fill-phase: calc(-160px * var(--scribdown-rand, 0.27));
 
   position: relative;
   isolation: isolate;

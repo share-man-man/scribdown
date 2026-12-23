@@ -14,7 +14,7 @@
   width: 64px;
   height: 52px;
   /* 失败态图标倾角统一由外层容器的 --scribdown-rand 派生（±7.5°），打破所有报错卡片完全同角度的机械感。 */
-  transform: rotate(calc(sin(var(--scribdown-rand, 0.37) * 31.7rad) * 7.5deg));
+  transform: rotate(calc(7.5deg * sin(31.7rad * var(--scribdown-rand, 0.37))));
 }
 
 /* 图片加载失败专属铅笔图标：山水相框 + 锯齿铅笔裂纹。 */

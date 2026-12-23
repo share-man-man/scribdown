@@ -50,16 +50,16 @@
 .scribdown-markdown .scribdown-video-frame--failed {
   --scribdown-video-failed-overshoot: 4px;
   --scribdown-video-offset-top: calc(
-    (sin(var(--scribdown-rand, 0.41) * 17.3rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.41)))
   );
   --scribdown-video-offset-bottom: calc(
-    (cos(var(--scribdown-rand, 0.41) * 29.7rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.41)))
   );
   --scribdown-video-offset-left: calc(
-    (sin(var(--scribdown-rand, 0.41) * 53.1rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.41)))
   );
   --scribdown-video-offset-right: calc(
-    (cos(var(--scribdown-rand, 0.41) * 79.9rad) * 0.5 + 0.5) * 200px
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.41)))
   );
 
   display: flex;
