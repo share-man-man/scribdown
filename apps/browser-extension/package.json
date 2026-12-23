@@ -15,7 +15,6 @@
     "@scribdown/markdown-renderer": "workspace:*",
     "@scribdown/shared": "workspace:*",
     "@scribdown/ui-handdrawn": "workspace:*",
-    "morphdom": "^2.7.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "webextension-polyfill": "^0.12.0"

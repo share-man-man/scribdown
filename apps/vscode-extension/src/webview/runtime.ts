@@ -1,9 +1,8 @@
-import morphdom from "morphdom";
 import "./print-page";
 import {
   findAnchorTargetElement,
-  hydrateMarkdown,
   mountMarkdownToolbar,
+  patchMarkdownHtml,
   resolveMarkdownPreviewThemeClass
 } from "@scribdown/markdown-renderer";
 import {
@@ -229,19 +228,6 @@ function createSourceLineAnchorIndex(previewRootElement: HTMLElement): SourceLin
       cachedAnchors = undefined;
     }
   };
-}
-
-/**
- * 对预览根节点执行内容 hydrate（图片加载态、代码块包裹等）。
- * 在 detached 节点（morphdom 合并前）与 live DOM（合并后）两个阶段均会调用：
- * 前者让代码块等结构提前对齐，后者负责把交互绑回真正渲染的节点上。
- * 关键步骤：浮动工具栏不在此挂载 —— 它需挂在满宽外壳（shell）而非带边框/居中的 .scribdown-markdown 根节点上，
- * 否则目录折叠时侧栏会贴着根节点内容左缘漏出一截；工具栏由 {@link applyRenderedContent} 在 morphdom 后统一挂载。
- * @param rootElement 预览根节点。
- */
-function hydratePreviewRoot(rootElement: Element): void {
-  // 关键步骤：注入宿主自己的平滑滚动实现（手动 rAF），适配 webview 原生平滑被降级的问题。
-  hydrateMarkdown(rootElement, { scrollToHeading: scrollHeadingIntoViewSmoothly });
 }
 
 // /**
@@ -737,21 +723,11 @@ function applyRenderedContent(
 
   previewBaseElement.setAttribute("href", nextBaseHref);
 
-  // 关键步骤：在游离节点上构建并 hydrate 新内容，使代码块等结构与现有 DOM 对齐，
-  // morphdom 才能逐节点比对而非按标签差异整块销毁重建。
-  /** 用于构建下一次预览快照的游离节点；标签与 previewRootElement 保持一致。 */
-  const incomingRoot = previewRootElement.ownerDocument.createElement(previewRootElement.tagName);
-  incomingRoot.innerHTML = nextRenderedHtml;
-  hydratePreviewRoot(incomingRoot);
-
-  // 关键步骤：增量更新预览 DOM，仅替换真正变化的节点，
-  // 未变节点原地保留，避免整体替换 innerHTML 造成的闪烁、图片重载与滚动抖动。
-  morphdom(previewRootElement, incomingRoot, { childrenOnly: true });
-
-  // 关键步骤：morphdom 同步属性会抹掉 hydration 运行时写入的图片加载状态类，
-  // 重新 hydrate 由 updateMarkdownImageState 依据真实加载结果纠正；
-  // 代码块 hydrate 带幂等守卫，已包裹的块会被跳过。
-  hydratePreviewRoot(previewRootElement);
+  // 关键步骤：统一复用 patchMarkdownHtml 完成游离容器首次 hydrate、morphdom 增量合并与二次幂等 hydrate，
+  // 并注入宿主平滑滚动实现以适配 webview 原生平滑降级问题；工具栏仍由调用方在外壳上独立挂载。
+  patchMarkdownHtml(previewRootElement, nextRenderedHtml, {
+    scrollToHeading: scrollHeadingIntoViewSmoothly
+  });
 }
 
 /**

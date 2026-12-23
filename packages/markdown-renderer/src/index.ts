@@ -25,6 +25,7 @@ import { visit } from "unist-util-visit";
 import { hydrateCodeBlocks } from "./code/code-block-chrome";
 import { highlightMarkdownCodeBlocks } from "./code/code-highlight";
 import { hydrateMermaidBlocks } from "./code/mermaid";
+import { patchMarkdownHtmlWithHydrator, type PatchMarkdownHtmlOptions } from "./core/patch-dom";
 import { remarkMarkdownSource } from "./core/markdown-source";
 import { remarkSourceLine } from "./core/source-line";
 import { hydrateMarkdownImages, remarkImageFigures } from "./media/images";
@@ -43,6 +44,7 @@ import { applyContentWidth, loadContentWidth } from "./shell/preferences";
 
 export { findAnchorTargetElement } from "./core/anchor";
 export { applyContentDensity, normalizeContentDensity } from "./core/content-density";
+export type { PatchMarkdownHtmlOptions } from "./core/patch-dom";
 export { resolveMarkdownPreviewThemeClass, withPreparedMarkdownForPrint } from "./core/print";
 export {
   applyThemePreference,
@@ -188,6 +190,22 @@ export function hydrateMarkdown(
   // 并为最外层正文纸张挂载顶部动画用纸定位孔与四角构图角线。
   hydrateFrameBorders(rootElement);
   hydrateSheetDecor(rootElement);
+}
+
+/**
+ * 将最新渲染的安全 HTML 增量合并到已挂载的目标 Markdown 容器中：
+ * 在游离同标签容器上执行预处理与首次 hydration 对齐结构，通过 `morphdom` 仅更新变化节点，
+ * 再执行一次幂等 hydration 纠正运行时状态类，原地保留滚动位置与未变节点。
+ * @param targetElement 已挂载在文档中的目标正文容器。
+ * @param renderedHtml 最新渲染并完成安全清洗的 HTML 字符串。
+ * @param options 预处理钩子（如相对 URL 改写）与交互选项。
+ */
+export function patchMarkdownHtml(
+  targetElement: HTMLElement,
+  renderedHtml: string,
+  options: PatchMarkdownHtmlOptions = {}
+): void {
+  patchMarkdownHtmlWithHydrator(targetElement, renderedHtml, hydrateMarkdown, options);
 }
 
 /**

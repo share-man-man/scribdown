@@ -50,6 +50,11 @@ import {
   readMarkdownSource
 } from "../core/copy-control";
 import {
+  createPanZoomController,
+  type PanZoomControlElements,
+  type PanZoomController
+} from "../core/pan-zoom-controller";
+import {
   createMarkdownViewerControlButton,
   createMarkdownViewerZoomControls,
   VIEWER_DRAG_MODE_ICON_SVG,
@@ -60,20 +65,13 @@ import {
   VIEWER_DEFAULT_ZOOM,
   VIEWER_FIT_RATIO,
   VIEWER_FULLSCREEN_FIT_RATIO,
-  getMarkdownViewerAnchoredScrollOffset,
   getMarkdownViewerFitScale,
-  getMarkdownViewerWheelZoom,
-  getMarkdownViewerZoomStep,
   readMarkdownViewerContentSize,
   readMarkdownViewerViewportSize,
-  shouldZoomMarkdownViewerWheel,
-  shouldSkipMarkdownViewerAnchoredZoom,
-  type MarkdownViewerFocalPoint,
-  type MarkdownViewerZoomAnchor
+  shouldZoomMarkdownViewerWheel
 } from "../core/viewer-shared";
 
 import {
-  clampMarkdownMermaidZoom,
   getMarkdownMermaidInlineBodyHeight,
   getMarkdownMermaidZoomBounds,
   readMarkdownMermaidTextHeights,
@@ -190,40 +188,58 @@ interface MarkdownMermaidRendererState {
   canvasElement: HTMLElement;
   /** 选择 / 拖拽模式按钮。 */
   modeButtonElement: HTMLButtonElement;
-  /** 缩小按钮。 */
-  zoomOutButtonElement: HTMLButtonElement;
-  /** 缩放百分比。 */
-  zoomValueElement: HTMLElement;
-  /** 放大按钮。 */
-  zoomInButtonElement: HTMLButtonElement;
-  /** 重置按钮。 */
-  resetButtonElement: HTMLButtonElement;
   /** 全屏按钮。 */
   sceneButtonElement: HTMLButtonElement;
   /** SVG 固有宽度。 */
   naturalWidth: number;
   /** SVG 固有高度。 */
   naturalHeight: number;
-  /** 当前缩放倍数。 */
-  zoomValue: number;
   /** 当前图表根据内容计算出的缩放边界。 */
   zoomBounds: MarkdownMermaidZoomBounds;
   /** 当前是否为拖拽模式。 */
   isDragMode: boolean;
-  /** 当前是否正在拖拽。 */
-  isDragging: boolean;
-  /** 拖拽起点客户端 X 坐标。 */
-  dragStartClientX: number;
-  /** 拖拽起点客户端 Y 坐标。 */
-  dragStartClientY: number;
-  /** 拖拽起点横向滚动量。 */
-  dragStartScrollLeft: number;
-  /** 拖拽起点纵向滚动量。 */
-  dragStartScrollTop: number;
-  /** 当前捕获的拖拽指针，供切换模式或销毁时释放。 */
-  activePointerId?: number;
+  /** 通用平移与锚点缩放控制器。 */
+  panZoom: PanZoomController;
   /** 响应式尺寸观察器。 */
   resizeObserver?: ResizeObserver;
+}
+
+/**
+ * 为 Mermaid 图表实例挂载通用平移与锚点缩放控制器。
+ * @param getState 返回当前图表状态的惰性读取器，便于初始化闭包引用。
+ * @param bodyElement 承载滚动与指针事件的视口容器。
+ * @param canvasElement 被缩放的 SVG 画布节点。
+ * @param figureElement 挂载拖拽态类名的外层 figure。
+ * @param controls 缩放按钮组与百分比展示节点。
+ * @returns 已绑定事件的平移缩放控制器。
+ */
+function attachMarkdownMermaidPanZoom(
+  getState: () => MarkdownMermaidRendererState,
+  bodyElement: HTMLElement,
+  canvasElement: HTMLElement,
+  figureElement: HTMLElement,
+  controls: PanZoomControlElements
+): PanZoomController {
+  return createPanZoomController({
+    viewportElement: bodyElement,
+    contentElement: canvasElement,
+    stateHostElement: figureElement,
+    draggingClassName: MERMAID_DRAGGING_CLASS_NAME,
+    controls,
+    getZoomBounds: () => getState().zoomBounds,
+    canDrag: () => getState().isDragMode,
+    shouldZoomWheel: (event) =>
+      shouldZoomMarkdownViewerWheel({
+        isDragMode: getState().isDragMode,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey
+      }),
+    stopWheelPropagation: true,
+    resetViewportOnDefaultZoom: true,
+    onApplySize: (zoomValue) => {
+      updateMarkdownMermaidRendererCanvasSize(getState(), zoomValue);
+    }
+  });
 }
 
 /**
@@ -421,11 +437,9 @@ function createMarkdownMermaidRenderer(
   );
   zoomOutButtonElement.dataset[MERMAID_CONTROL_ACTION_DATA_KEY] = MERMAID_CONTROL_ACTION.zoomOut;
   zoomOutButtonElement.disabled = true;
-  zoomOutButtonElement.addEventListener("click", handleMarkdownMermaidZoomOutClick);
 
   zoomInButtonElement.dataset[MERMAID_CONTROL_ACTION_DATA_KEY] = MERMAID_CONTROL_ACTION.zoomIn;
   zoomInButtonElement.disabled = true;
-  zoomInButtonElement.addEventListener("click", handleMarkdownMermaidZoomInClick);
 
   // 重置按钮（套用紧凑铅笔圆角边框原语）。
   const resetButtonElement = createMarkdownViewerControlButton(
@@ -436,7 +450,6 @@ function createMarkdownMermaidRenderer(
   );
   resetButtonElement.dataset[MERMAID_CONTROL_ACTION_DATA_KEY] = MERMAID_CONTROL_ACTION.reset;
   resetButtonElement.disabled = true;
-  resetButtonElement.addEventListener("click", handleMarkdownMermaidResetClick);
 
   // Mermaid 源码复制按钮。
   const copyButtonElement = createMarkdownCopyButton(ownerDocument);
@@ -484,6 +497,21 @@ function createMarkdownMermaidRenderer(
   bodyElement.append(canvasElement);
   figureElement.append(chromeElement, bodyElement);
 
+  /** 状态容器引用，供平移缩放控制器回调在初始化完成后惰性读取完整状态。 */
+  const rendererStateRef: { current?: MarkdownMermaidRendererState } = {};
+  /** 复用通用平移与锚点缩放控制器。 */
+  const panZoom = attachMarkdownMermaidPanZoom(
+    () => rendererStateRef.current!,
+    bodyElement,
+    canvasElement,
+    figureElement,
+    {
+      zoomOutButton: zoomOutButtonElement,
+      zoomInButton: zoomInButtonElement,
+      resetButton: resetButtonElement,
+      zoomValueElement
+    }
+  );
   // 图表交互状态，渲染成功后补充 SVG 固有尺寸并启用按钮。
   const rendererState: MarkdownMermaidRendererState = {
     options,
@@ -491,32 +519,18 @@ function createMarkdownMermaidRenderer(
     bodyElement,
     canvasElement,
     modeButtonElement,
-    zoomOutButtonElement,
-    zoomValueElement,
-    zoomInButtonElement,
-    resetButtonElement,
     sceneButtonElement,
     naturalWidth: 720,
     naturalHeight: 480,
-    zoomValue: VIEWER_DEFAULT_ZOOM,
     zoomBounds: {
       min: MERMAID_FIT_VIEW_ZOOM,
       max: MERMAID_FIT_VIEW_ZOOM
     },
     isDragMode: false,
-    isDragging: false,
-    dragStartClientX: 0,
-    dragStartClientY: 0,
-    dragStartScrollLeft: 0,
-    dragStartScrollTop: 0
+    panZoom
   };
+  rendererStateRef.current = rendererState;
   mermaidRendererStateByFigureElement.set(figureElement, rendererState);
-  bodyElement.addEventListener("wheel", handleMarkdownMermaidWheel, { passive: false });
-  bodyElement.addEventListener("pointerdown", handleMarkdownMermaidPointerDown);
-  bodyElement.addEventListener("pointermove", handleMarkdownMermaidPointerMove);
-  bodyElement.addEventListener("pointerup", handleMarkdownMermaidPointerUp);
-  bodyElement.addEventListener("pointercancel", handleMarkdownMermaidPointerUp);
-  bodyElement.addEventListener("lostpointercapture", handleMarkdownMermaidPointerUp);
 
   figureElement.setAttribute(MARKDOWN_SOURCE_DATA_ATTRIBUTE, encodeURIComponent(markdownSource));
   figureElement.tabIndex = -1;
@@ -529,10 +543,10 @@ function createMarkdownMermaidRenderer(
     element: figureElement,
     refresh: () => {
       refreshMarkdownMermaidRendererZoomBounds(rendererState);
-      updateMarkdownMermaidRendererZoom(rendererState, rendererState.zoomValue);
+      rendererState.panZoom.refresh();
     },
     destroy: () => {
-      stopMarkdownMermaidDrag(rendererState);
+      rendererState.panZoom.destroy();
       rendererState.resizeObserver?.disconnect();
       mermaidRendererStateByFigureElement.delete(figureElement);
       figureElement.remove();
@@ -723,7 +737,8 @@ function rerenderMermaidBlocksForTheme(rootElement: ParentNode): void {
     }
     /** 当前图表缩放倍率，重绘后原样恢复避免跳动。 */
     const currentZoom =
-      mermaidRendererStateByFigureElement.get(figureElement)?.zoomValue ?? VIEWER_DEFAULT_ZOOM;
+      mermaidRendererStateByFigureElement.get(figureElement)?.panZoom.getZoom() ??
+      VIEWER_DEFAULT_ZOOM;
     void renderMermaidIntoCanvas(figureElement, canvasElement, mermaidSource, currentZoom);
   });
 }
@@ -757,7 +772,7 @@ function completeMarkdownMermaidRender(
   state.modeButtonElement.disabled = false;
   state.sceneButtonElement.disabled = false;
   refreshMarkdownMermaidRendererZoomBounds(state);
-  updateMarkdownMermaidRendererZoom(state, targetZoom);
+  state.panZoom.setZoom(targetZoom);
   observeMarkdownMermaidRendererSize(state);
 }
 
@@ -954,6 +969,21 @@ function ensureMarkdownMermaidRendererState(
     return undefined;
   }
 
+  /** 状态容器引用，供恢复实例的平移缩放控制器回调惰性读取完整状态。 */
+  const restoredStateRef: { current?: MarkdownMermaidRendererState } = {};
+  /** 恢复实例的通用平移与锚点缩放控制器。 */
+  const panZoom = attachMarkdownMermaidPanZoom(
+    () => restoredStateRef.current!,
+    bodyElement,
+    canvasElement,
+    figureElement,
+    {
+      zoomOutButton: zoomOutButtonElement,
+      zoomInButton: zoomInButtonElement,
+      resetButton: resetButtonElement,
+      zoomValueElement
+    }
+  );
   // 从当前 DOM 恢复的图表交互状态。
   const restoredState: MarkdownMermaidRendererState = {
     options,
@@ -961,38 +991,21 @@ function ensureMarkdownMermaidRendererState(
     bodyElement,
     canvasElement,
     modeButtonElement,
-    zoomOutButtonElement,
-    zoomValueElement,
-    zoomInButtonElement,
-    resetButtonElement,
     sceneButtonElement,
     naturalWidth: 720,
     naturalHeight: 480,
-    zoomValue: VIEWER_DEFAULT_ZOOM,
     zoomBounds: {
       min: MERMAID_FIT_VIEW_ZOOM,
       max: MERMAID_FIT_VIEW_ZOOM
     },
     isDragMode: figureElement.classList.contains(MERMAID_DRAG_MODE_CLASS_NAME),
-    isDragging: false,
-    dragStartClientX: 0,
-    dragStartClientY: 0,
-    dragStartScrollLeft: 0,
-    dragStartScrollTop: 0
+    panZoom
   };
+  restoredStateRef.current = restoredState;
 
   mermaidRendererStateByFigureElement.set(figureElement, restoredState);
   figureElement.addEventListener("keydown", handleMarkdownMermaidKeyDown);
-  bodyElement.addEventListener("wheel", handleMarkdownMermaidWheel, { passive: false });
-  bodyElement.addEventListener("pointerdown", handleMarkdownMermaidPointerDown);
-  bodyElement.addEventListener("pointermove", handleMarkdownMermaidPointerMove);
-  bodyElement.addEventListener("pointerup", handleMarkdownMermaidPointerUp);
-  bodyElement.addEventListener("pointercancel", handleMarkdownMermaidPointerUp);
-  bodyElement.addEventListener("lostpointercapture", handleMarkdownMermaidPointerUp);
   modeButtonElement.addEventListener("click", handleMarkdownMermaidModeClick);
-  zoomOutButtonElement.addEventListener("click", handleMarkdownMermaidZoomOutClick);
-  zoomInButtonElement.addEventListener("click", handleMarkdownMermaidZoomInClick);
-  resetButtonElement.addEventListener("click", handleMarkdownMermaidResetClick);
   copyButtonElement.addEventListener("click", handleMarkdownMermaidCopyClick);
   sceneButtonElement.addEventListener("click", handleMarkdownMermaidSceneActionClick);
   return restoredState;
@@ -1052,7 +1065,7 @@ function handleMarkdownMermaidModeClick(event: MouseEvent): void {
     return;
   }
 
-  stopMarkdownMermaidDrag(rendererState);
+  rendererState.panZoom.stopDrag();
   rendererState.isDragMode = !rendererState.isDragMode;
   rendererState.figureElement.classList.toggle(
     MERMAID_DRAG_MODE_CLASS_NAME,
@@ -1074,62 +1087,6 @@ function handleMarkdownMermaidModeClick(event: MouseEvent): void {
 }
 
 /**
- * 处理 Mermaid 图表缩小。
- * @param event 缩小按钮点击事件。
- */
-function handleMarkdownMermaidZoomOutClick(event: MouseEvent): void {
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState) {
-    return;
-  }
-  updateMarkdownMermaidRendererZoom(
-    rendererState,
-    rendererState.zoomValue - getMarkdownViewerZoomStep(rendererState.zoomValue)
-  );
-}
-
-/**
- * 处理 Mermaid 图表放大。
- * @param event 放大按钮点击事件。
- */
-function handleMarkdownMermaidZoomInClick(event: MouseEvent): void {
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState) {
-    return;
-  }
-  updateMarkdownMermaidRendererZoom(
-    rendererState,
-    rendererState.zoomValue + getMarkdownViewerZoomStep(rendererState.zoomValue)
-  );
-}
-
-/**
- * 处理 Mermaid 图表重置缩放。
- * @param event 重置按钮点击事件。
- */
-function handleMarkdownMermaidResetClick(event: MouseEvent): void {
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState) {
-    return;
-  }
-  updateMarkdownMermaidRendererZoom(rendererState, VIEWER_DEFAULT_ZOOM);
-}
-
-/**
- * 清除 Mermaid 图表画布因缩放锚点与拖拽产生的视口偏移。
- * @param rendererState 当前图表状态。
- */
-function resetMarkdownMermaidRendererViewport(rendererState: MarkdownMermaidRendererState): void {
-  // 清理旧版本可能遗留在 live DOM 中的画布位移。
-  rendererState.canvasElement.style.removeProperty("transform");
-  rendererState.bodyElement.scrollLeft = 0;
-  rendererState.bodyElement.scrollTop = 0;
-}
-
-/**
  * 处理 Mermaid 源码复制。
  * @param event 复制按钮点击事件。
  */
@@ -1147,169 +1104,6 @@ function handleMarkdownMermaidCopyClick(event: MouseEvent): void {
 }
 
 /**
- * 处理图表 Mermaid 滚轮缩放；拖拽模式始终接管滚轮，选择模式仅响应缩放修饰键。
- * @param event 图表正文滚轮事件。
- */
-function handleMarkdownMermaidWheel(event: WheelEvent): void {
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState) {
-    return;
-  }
-  // 是否由当前交互模式或明确的缩放修饰键接管滚轮。
-  const shouldZoom = shouldZoomMarkdownViewerWheel({
-    isDragMode: rendererState.isDragMode,
-    ctrlKey: event.ctrlKey,
-    metaKey: event.metaKey
-  });
-  if (!shouldZoom) {
-    return;
-  }
-  // 当前滚轮事件对应的目标倍率。
-  const nextZoom = getMarkdownViewerWheelZoom(rendererState.zoomValue, event.deltaY);
-  // 应用当前图表边界后的目标倍率。
-  const normalizedNextZoom = clampMarkdownMermaidZoom(nextZoom, rendererState.zoomBounds);
-  // 关键步骤：拖拽模式的滚轮由图表完整接管，到达倍率边界后也不滚动外层页面。
-  event.preventDefault();
-  event.stopPropagation();
-  if (normalizedNextZoom === rendererState.zoomValue) {
-    return;
-  }
-  updateMarkdownMermaidRendererZoom(rendererState, normalizedNextZoom, {
-    x: event.clientX,
-    y: event.clientY
-  });
-}
-
-/**
- * 拖拽模式下开始平移图表 Mermaid。
- * @param event 图表正文指针事件。
- */
-function handleMarkdownMermaidPointerDown(event: PointerEvent): void {
-  if (event.button !== 0) {
-    return;
-  }
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState?.isDragMode || rendererState.isDragging) {
-    return;
-  }
-  // 当前滚动视口。
-  const bodyElement = event.currentTarget as HTMLElement;
-  // 横向是否可滚动。
-  const canScrollHorizontally = bodyElement.scrollWidth > bodyElement.clientWidth;
-  // 纵向是否可滚动。
-  const canScrollVertically = bodyElement.scrollHeight > bodyElement.clientHeight;
-  if (!canScrollHorizontally && !canScrollVertically) {
-    return;
-  }
-
-  rendererState.activePointerId = event.pointerId;
-  rendererState.isDragging = true;
-  rendererState.dragStartClientX = event.clientX;
-  rendererState.dragStartClientY = event.clientY;
-  rendererState.dragStartScrollLeft = bodyElement.scrollLeft;
-  rendererState.dragStartScrollTop = bodyElement.scrollTop;
-  rendererState.figureElement.classList.add(MERMAID_DRAGGING_CLASS_NAME);
-  if (typeof bodyElement.setPointerCapture === "function") {
-    bodyElement.setPointerCapture(event.pointerId);
-  }
-  event.preventDefault();
-}
-
-/**
- * 拖拽模式下更新图表 Mermaid 平移量。
- * @param event 图表正文指针事件。
- */
-function handleMarkdownMermaidPointerMove(event: PointerEvent): void {
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState?.isDragging) {
-    return;
-  }
-  // 当前滚动视口。
-  const bodyElement = event.currentTarget as HTMLElement;
-  // 横向拖拽位移。
-  const deltaX = event.clientX - rendererState.dragStartClientX;
-  // 纵向拖拽位移。
-  const deltaY = event.clientY - rendererState.dragStartClientY;
-  bodyElement.scrollLeft = rendererState.dragStartScrollLeft - deltaX;
-  bodyElement.scrollTop = rendererState.dragStartScrollTop - deltaY;
-}
-
-/**
- * 结束图表 Mermaid 拖拽。
- * @param event 图表正文指针事件。
- */
-function handleMarkdownMermaidPointerUp(event: PointerEvent): void {
-  // 当前图表状态。
-  const rendererState = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!rendererState?.isDragging) {
-    return;
-  }
-  if (rendererState.activePointerId !== event.pointerId) return;
-  stopMarkdownMermaidDrag(rendererState);
-}
-
-/**
- * 结束拖拽并释放指针捕获，模式切换、取消和销毁共用。
- * @param state 当前图表实例。
- */
-function stopMarkdownMermaidDrag(state: MarkdownMermaidRendererState): void {
-  // 保存指针编号后先清理状态，避免释放捕获触发重复处理。
-  const pointerId = state.activePointerId;
-  state.activePointerId = undefined;
-  state.isDragging = false;
-  state.figureElement.classList.remove(MERMAID_DRAGGING_CLASS_NAME);
-  if (pointerId !== undefined && state.bodyElement.hasPointerCapture?.(pointerId)) {
-    state.bodyElement.releasePointerCapture(pointerId);
-  }
-}
-
-/**
- * 更新 Mermaid 图表缩放比例与画布尺寸。
- * @param rendererState 当前图表状态。
- * @param nextZoom 目标缩放倍数。
- * @param zoomAnchor 可选缩放焦点。
- */
-function updateMarkdownMermaidRendererZoom(
-  rendererState: MarkdownMermaidRendererState,
-  nextZoom: number,
-  zoomAnchor?: MarkdownViewerZoomAnchor
-): void {
-  // 归一化缩放倍数。
-  const normalizedZoom = clampMarkdownMermaidZoom(nextZoom, rendererState.zoomBounds);
-  // 回到默认倍率必须恢复规范视图，不能保留锚点补偿的画布位移或滚动量。
-  if (normalizedZoom === VIEWER_DEFAULT_ZOOM) {
-    rendererState.zoomValue = VIEWER_DEFAULT_ZOOM;
-    rendererState.zoomValueElement.textContent = `${Math.round(VIEWER_DEFAULT_ZOOM * 100)}%`;
-    rendererState.zoomOutButtonElement.disabled =
-      VIEWER_DEFAULT_ZOOM <= rendererState.zoomBounds.min;
-    rendererState.zoomInButtonElement.disabled =
-      VIEWER_DEFAULT_ZOOM >= rendererState.zoomBounds.max;
-    rendererState.resetButtonElement.disabled = true;
-    updateMarkdownMermaidRendererCanvasSize(rendererState);
-    resetMarkdownMermaidRendererViewport(rendererState);
-    return;
-  }
-  // 已到达缩放边界时不再重复修正焦点，避免滚轮事件的像素舍入让视图持续漂移。
-  if (shouldSkipMarkdownViewerAnchoredZoom(rendererState.zoomValue, normalizedZoom, zoomAnchor)) {
-    return;
-  }
-  // 缩放前焦点。
-  const focalPoint = captureMarkdownMermaidRendererFocalPoint(rendererState, zoomAnchor);
-  rendererState.zoomValue = normalizedZoom;
-  rendererState.zoomValueElement.textContent = `${Math.round(normalizedZoom * 100)}%`;
-  rendererState.zoomOutButtonElement.disabled = normalizedZoom <= rendererState.zoomBounds.min;
-  rendererState.zoomInButtonElement.disabled = normalizedZoom >= rendererState.zoomBounds.max;
-  rendererState.resetButtonElement.disabled = false;
-  updateMarkdownMermaidRendererCanvasSize(rendererState);
-  if (focalPoint) {
-    applyMarkdownMermaidRendererFocalPoint(rendererState, focalPoint);
-  }
-}
-
-/**
  * 按当前正文视口和图表内容刷新 Mermaid 缩放边界。
  * @param rendererState 当前图表状态。
  */
@@ -1319,7 +1113,7 @@ function refreshMarkdownMermaidRendererZoomBounds(
   // 关键步骤：先按图表适配宽度后的实际高度收敛正文容器高度，避免超宽矮图上下留白过大。
   syncMarkdownMermaidInlineBodyHeight(rendererState);
   // 关键步骤：边界仅在首次渲染或外层尺寸变化时更新，避免滚轮缩放导致上限漂移。
-  updateMarkdownMermaidRendererCanvasSize(rendererState);
+  updateMarkdownMermaidRendererCanvasSize(rendererState, rendererState.panZoom.getZoom());
   rendererState.zoomBounds = readMarkdownMermaidRendererZoomBounds(rendererState);
 }
 
@@ -1397,7 +1191,7 @@ function readMarkdownMermaidRendererZoomBounds(
   }
 
   return getMarkdownMermaidZoomBounds({
-    currentZoom: rendererState.zoomValue,
+    currentZoom: rendererState.panZoom.getZoom(),
     fitScale: getMarkdownMermaidRendererFitScale(rendererState),
     naturalWidth: rendererState.naturalWidth,
     naturalHeight: rendererState.naturalHeight,
@@ -1438,79 +1232,20 @@ function getMarkdownMermaidRendererFitScale(rendererState: MarkdownMermaidRender
 }
 
 /**
- * 记录图表缩放前的画布焦点。
- * @param rendererState 当前图表状态。
- * @param zoomAnchor 可选客户端坐标锚点。
- * @returns 画布归一化焦点。
- */
-function captureMarkdownMermaidRendererFocalPoint(
-  rendererState: MarkdownMermaidRendererState,
-  zoomAnchor?: MarkdownViewerZoomAnchor
-): MarkdownViewerFocalPoint | undefined {
-  // 缩放前画布矩形。
-  const canvasRect = rendererState.canvasElement.getBoundingClientRect();
-  if (canvasRect.width <= 0 || canvasRect.height <= 0) {
-    return undefined;
-  }
-  // 正文视口矩形。
-  const bodyRect = rendererState.bodyElement.getBoundingClientRect();
-  // 客户端 X 锚点。
-  const anchorClientX = zoomAnchor?.x ?? bodyRect.left + bodyRect.width / 2;
-  // 客户端 Y 锚点。
-  const anchorClientY = zoomAnchor?.y ?? bodyRect.top + bodyRect.height / 2;
-  // 画布归一化 X。
-  const normalizedX = (anchorClientX - canvasRect.left) / canvasRect.width;
-  // 画布归一化 Y。
-  const normalizedY = (anchorClientY - canvasRect.top) / canvasRect.height;
-  return { anchorClientX, anchorClientY, normalizedX, normalizedY };
-}
-
-/**
- * 在图表缩放后恢复焦点的客户端位置。
- * @param rendererState 当前图表状态。
- * @param focalPoint 缩放前焦点。
- */
-function applyMarkdownMermaidRendererFocalPoint(
-  rendererState: MarkdownMermaidRendererState,
-  focalPoint: MarkdownViewerFocalPoint
-): void {
-  // 缩放后、滚动校正前的画布矩形。
-  const canvasRectBeforeScroll = rendererState.canvasElement.getBoundingClientRect();
-  if (canvasRectBeforeScroll.width <= 0 || canvasRectBeforeScroll.height <= 0) {
-    return;
-  }
-  // 关键步骤：基于当前滚动量做增量校正，避免清零视口造成锚点位置逐次漂移。
-  rendererState.bodyElement.scrollLeft = getMarkdownViewerAnchoredScrollOffset(
-    rendererState.bodyElement.scrollLeft,
-    canvasRectBeforeScroll.left,
-    focalPoint.anchorClientX,
-    focalPoint.normalizedX,
-    canvasRectBeforeScroll.width
-  );
-  rendererState.bodyElement.scrollTop = getMarkdownViewerAnchoredScrollOffset(
-    rendererState.bodyElement.scrollTop,
-    canvasRectBeforeScroll.top,
-    focalPoint.anchorClientY,
-    focalPoint.normalizedY,
-    canvasRectBeforeScroll.height
-  );
-  // 浏览器会把超出范围的滚动量钳制到 0 或最大值。某一轴到达边界后允许内容自然偏移，
-  // 不再叠加 canvas transform 强行维持鼠标锚点，避免产生不可逆的残留位移。
-}
-
-/**
  * 按正文可用区域和缩放比例更新图表画布尺寸。
  * @param rendererState 当前图表状态。
+ * @param zoomValue 当前缩放倍率。
  */
 function updateMarkdownMermaidRendererCanvasSize(
-  rendererState: MarkdownMermaidRendererState
+  rendererState: MarkdownMermaidRendererState,
+  zoomValue: number
 ): void {
   // 图表完整适配视口时的绝对缩放比例。
   const fitScale = getMarkdownMermaidRendererFitScale(rendererState);
   // SVG 固有宽度。
   const naturalWidth = Math.max(rendererState.naturalWidth, 1);
   // 画布宽度表达当前缩放，内部 SVG 按自身 viewBox 等比排版；向下取整防止 100% 贴边时因小数进位出现多余滚动条。
-  const displayWidth = Math.max(1, Math.floor(naturalWidth * fitScale * rendererState.zoomValue));
+  const displayWidth = Math.max(1, Math.floor(naturalWidth * fitScale * zoomValue));
   rendererState.canvasElement.style.width = `${displayWidth}px`;
 }
 
@@ -1530,7 +1265,7 @@ function observeMarkdownMermaidRendererSize(rendererState: MarkdownMermaidRender
   }
   rendererState.resizeObserver = new ResizeObserverConstructor(() => {
     refreshMarkdownMermaidRendererZoomBounds(rendererState);
-    updateMarkdownMermaidRendererZoom(rendererState, rendererState.zoomValue);
+    rendererState.panZoom.refresh();
   });
   // 观察外层 figure 的布局变化，避免 body 滚动条显隐自身触发反馈循环。
   rendererState.resizeObserver.observe(rendererState.figureElement);
@@ -1558,15 +1293,10 @@ function handleMarkdownMermaidSceneActionClick(event: MouseEvent): void {
 function handleMarkdownMermaidKeyDown(event: KeyboardEvent): void {
   // 键盘事件所属实例。
   const state = getMarkdownMermaidRendererStateFromEvent(event);
-  if (!state || !["+", "=", "-", "0"].includes(event.key)) return;
-  event.preventDefault();
-  event.stopPropagation();
-  updateMarkdownMermaidRendererZoom(
-    state,
-    event.key === "0"
-      ? VIEWER_DEFAULT_ZOOM
-      : state.zoomValue + (event.key === "-" ? -1 : 1) * getMarkdownViewerZoomStep(state.zoomValue)
-  );
+  if (!state) return;
+  if (state.panZoom.handleKeyDown(event)) {
+    event.stopPropagation();
+  }
 }
 
 /**

@@ -1,4 +1,4 @@
-/** Mermaid 全屏宿主：仅管理对话框生命周期，图表由统一渲染器创建。 */
+/** Mermaid 全屏宿主：复用通用 DocumentDialogHost 管理对话框生命周期，图表由统一渲染器创建。 */
 import {
   MERMAID_VIEWER_DIALOG_CLASS_NAME,
   MERMAID_VIEWER_CLOSE_BUTTON_CLASS_NAME,
@@ -6,18 +6,20 @@ import {
   MERMAID_CANVAS_CLASS_NAME,
   t
 } from "@scribdown/shared";
+
+import { createDocumentDialogHost, type DocumentDialogHost } from "../core/dialog-host";
 import { VIEWER_CLOSE_ICON_SVG } from "../core/viewer-controls";
 import { createMarkdownMermaidRenderer, type MarkdownMermaidRenderer } from "./mermaid-renderer";
 
-/** 全屏宿主只保留自己的图表实例，不与正文同步状态。 */
+/** 全屏宿主只保留自己的对话框宿主与当前图表实例，不与正文同步状态。 */
 interface MermaidViewerHost {
-  /** 全屏对话框。 */
-  dialog: HTMLDialogElement;
-  /** 本次打开时创建的独立实例。 */
+  /** 托管 `<dialog>` 生命周期的通用宿主。 */
+  dialogHost: DocumentDialogHost;
+  /** 本次打开时创建的独立图表实例。 */
   renderer?: MarkdownMermaidRenderer;
 }
 
-// 每个文档复用对话框壳层，每次打开重新创建默认状态的图表实例。
+/** 每个文档复用一个对话框壳层，每次打开重新创建默认状态的图表实例。 */
 const hosts = new WeakMap<Document, MermaidViewerHost>();
 
 /**
@@ -31,7 +33,7 @@ function openMarkdownMermaidViewer(
   svgSource: string,
   markdownSource: string
 ): void {
-  // 全屏宿主壳层。
+  /** 全屏宿主壳层。 */
   const host = getViewerHost(ownerDocument);
   host.renderer?.destroy();
   host.renderer = createMarkdownMermaidRenderer(
@@ -42,7 +44,7 @@ function openMarkdownMermaidViewer(
       actionIcon: VIEWER_CLOSE_ICON_SVG,
       actionClassNames: [MERMAID_VIEWER_CLOSE_BUTTON_CLASS_NAME],
       actionAvailableWhileLoading: true,
-      onAction: () => closeViewerHost(host)
+      onAction: () => host.dialogHost.close()
     },
     svgSource
   );
@@ -50,14 +52,9 @@ function openMarkdownMermaidViewer(
   host.renderer.element
     .querySelector(`.${MERMAID_CANVAS_CLASS_NAME}`)
     ?.classList.add(MERMAID_VIEWER_CANVAS_CLASS_NAME);
-  host.dialog.append(host.renderer.element);
-  if (!host.dialog.isConnected) ownerDocument.body.append(host.dialog);
-  if (!host.dialog.open) {
-    if (typeof host.dialog.showModal === "function") host.dialog.showModal();
-    else host.dialog.setAttribute("open", "");
-  }
-  host.renderer.element.focus();
-  // showModal 后布局已可测量，统一渲染器按实际容器尺寸适配。
+  host.dialogHost.dialogElement.append(host.renderer.element);
+  host.dialogHost.open(host.renderer.element);
+  // 关键步骤：showModal 后布局已可测量，统一渲染器按实际容器尺寸重新适配。
   host.renderer.refresh();
 }
 
@@ -67,46 +64,22 @@ function openMarkdownMermaidViewer(
  * @returns 全屏宿主。
  */
 function getViewerHost(ownerDocument: Document): MermaidViewerHost {
-  // 已存在的宿主。
+  /** 已存在的宿主。 */
   const existing = hosts.get(ownerDocument);
-  if (existing) return existing;
-  // 全屏对话框本身只负责模态展示。
-  const dialog = ownerDocument.createElement("dialog");
-  dialog.classList.add(MERMAID_VIEWER_DIALOG_CLASS_NAME);
-  dialog.setAttribute("aria-label", t("mermaid.fullscreen"));
-  dialog.setAttribute("aria-modal", "true");
-  dialog.tabIndex = -1;
-  // 与该对话框对应的宿主状态。
-  const host: MermaidViewerHost = { dialog };
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) closeViewerHost(host);
-  });
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    closeViewerHost(host);
-  });
-  dialog.addEventListener("close", () => {
-    // 延迟到达的旧 close 事件不能销毁刚重新打开的实例。
-    if (!dialog.open) disposeViewerRenderer(host);
-  });
-  dialog.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      closeViewerHost(host);
-    }
-  });
+  if (existing) {
+    return existing;
+  }
+
+  /** 与该对话框对应的宿主状态。 */
+  const host: MermaidViewerHost = {
+    dialogHost: createDocumentDialogHost(ownerDocument, {
+      className: MERMAID_VIEWER_DIALOG_CLASS_NAME,
+      ariaLabel: t("mermaid.fullscreen"),
+      onClose: () => disposeViewerRenderer(host)
+    })
+  };
   hosts.set(ownerDocument, host);
   return host;
-}
-
-/**
- * 关闭全屏并释放图表实例。
- * @param host 当前全屏宿主。
- */
-function closeViewerHost(host: MermaidViewerHost): void {
-  if (typeof host.dialog.close === "function" && host.dialog.open) host.dialog.close();
-  else host.dialog.removeAttribute("open");
-  disposeViewerRenderer(host);
 }
 
 /**
