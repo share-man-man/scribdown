@@ -1,0 +1,134 @@
+/* ─── 画材资产（Brushes）─────────────────────────────────────────────
+   「手稿」画风的三支笔 + 纸纹统一在此登记：只描述形状与平铺尺寸，不含任何颜色。
+
+   语义分层：
+   - 钢笔 pen：结构线（代码块 / 表格 / 媒体外框、图标），复用既有 Rough.js 线条与圆角；
+   - 铅笔 pencil：辅助线（分隔线、次级边框、行号、构图角线），石墨颗粒、角落出头；
+   - 蜡笔 crayon：情绪色（高亮、标题涂抹、引用竖条、提示外圈、激活态），永远铺在文字之下；
+   - 纸纹 paper：画纸纤维。
+
+   使用方式（以铅笔出头框为例）：
+     .xxx::after {
+       background-color: var(--scribdown-color-border);         ← 场景注入颜色
+       mask-image: var(--scribdown-brush-pencil-line-horizontal); ← 形状来自画材
+       mask-size: var(--scribdown-brush-pencil-line-tile-horizontal);
+     }
+   资产由 scripts/generate-brush-assets.mjs（铅笔 / 蜡笔 / 纸纹）与 generate-pen-*.mjs / generate-handdrawn-ui-icons.mjs（钢笔）离线生成。 */
+:root {
+  /* 钢笔：平铺直边 + 虚线 + 四角圆角九宫格（合成规则见 frame.css）。 */
+  --scribdown-brush-pen-edge-horizontal: url("../assets/pen-line-horizontal.svg");
+  --scribdown-brush-pen-edge-vertical: url("../assets/pen-line-vertical.svg");
+  --scribdown-brush-pen-dash-horizontal: url("../assets/pen-dash-horizontal.svg");
+  --scribdown-brush-pen-dash-vertical: url("../assets/pen-dash-vertical.svg");
+  --scribdown-brush-pen-corner-tl: url("../assets/pen-corner-tl.svg");
+  --scribdown-brush-pen-corner-tr: url("../assets/pen-corner-tr.svg");
+  --scribdown-brush-pen-corner-br: url("../assets/pen-corner-br.svg");
+  --scribdown-brush-pen-corner-bl: url("../assets/pen-corner-bl.svg");
+  /* 钢笔直边与虚线平铺尺寸：直边 200×6 / 6×200，虚线 64×8 / 8×64，线位于厚度中线。 */
+  --scribdown-brush-pen-edge-tile-horizontal: 200px 6px;
+  --scribdown-brush-pen-edge-tile-vertical: 6px 200px;
+  --scribdown-brush-pen-dash-tile-horizontal: 64px 8px;
+  --scribdown-brush-pen-dash-tile-vertical: 8px 64px;
+  /* 钢笔圆角渲染尺寸。 */
+  --scribdown-brush-pen-corner-size: 20px;
+  /* 钢笔复制图标：代码块 / 表格 / Mermaid / 公式复制按钮默认态。 */
+  --scribdown-brush-pen-icon-copy: url("../assets/pen-icon-copy.svg");
+  /* 钢笔 UI 控件图标：工具栏、查看器与文档站首页统一手绘化（单色 mask，currentColor 注入）。 */
+  --scribdown-brush-pen-icon-toc: url("../assets/pen-icon-toc.svg");
+  --scribdown-brush-pen-icon-toc-open: url("../assets/pen-icon-toc-open.svg");
+  --scribdown-brush-pen-icon-more: url("../assets/pen-icon-more.svg");
+  --scribdown-brush-pen-icon-back-top: url("../assets/pen-icon-back-top.svg");
+  --scribdown-brush-pen-icon-export-pdf: url("../assets/pen-icon-export-pdf.svg");
+  --scribdown-brush-pen-icon-width: url("../assets/pen-icon-width.svg");
+  --scribdown-brush-pen-icon-density: url("../assets/pen-icon-density.svg");
+  --scribdown-brush-pen-icon-theme: url("../assets/pen-icon-theme.svg");
+  --scribdown-brush-pen-icon-language: url("../assets/pen-icon-language.svg");
+  --scribdown-brush-pen-icon-about: url("../assets/pen-icon-about.svg");
+  --scribdown-brush-pen-icon-close: url("../assets/pen-icon-close.svg");
+  --scribdown-brush-pen-icon-minimize: url("../assets/pen-icon-minimize.svg");
+  --scribdown-brush-pen-icon-restore: url("../assets/pen-icon-restore.svg");
+  --scribdown-brush-pen-icon-select-mode: url("../assets/pen-icon-select-mode.svg");
+  --scribdown-brush-pen-icon-drag-mode: url("../assets/pen-icon-drag-mode.svg");
+  --scribdown-brush-pen-icon-reset-zoom: url("../assets/pen-icon-reset-zoom.svg");
+  --scribdown-brush-pen-icon-fullscreen: url("../assets/pen-icon-fullscreen.svg");
+  --scribdown-brush-pen-icon-chrome: url("../assets/pen-icon-chrome.svg");
+  --scribdown-brush-pen-icon-vscode: url("../assets/pen-icon-vscode.svg");
+  --scribdown-brush-pen-icon-highlight-themes: url("../assets/pen-icon-highlight-themes.svg");
+  --scribdown-brush-pen-icon-highlight-visuals: url("../assets/pen-icon-highlight-visuals.svg");
+  --scribdown-brush-pen-icon-highlight-reading: url("../assets/pen-icon-highlight-reading.svg");
+  --scribdown-brush-pen-icon-highlight-everywhere: url("../assets/pen-icon-highlight-everywhere.svg");
+  /* 钢笔语义提示图标、六级无序列表符号与折叠箭头（统一收拢登记于 brushes.css，单色 mask 着色）。 */
+  --scribdown-brush-pen-callout-note: url("../assets/pen-callout-note.svg");
+  --scribdown-brush-pen-callout-tip: url("../assets/pen-callout-tip.svg");
+  --scribdown-brush-pen-callout-important: url("../assets/pen-callout-important.svg");
+  --scribdown-brush-pen-callout-warning: url("../assets/pen-callout-warning.svg");
+  --scribdown-brush-pen-callout-caution: url("../assets/pen-callout-caution.svg");
+  --scribdown-brush-pen-list-bullet-1: url("../assets/pen-list-bullet-1.svg");
+  --scribdown-brush-pen-list-bullet-2: url("../assets/pen-list-bullet-2.svg");
+  --scribdown-brush-pen-list-bullet-3: url("../assets/pen-list-bullet-3.svg");
+  --scribdown-brush-pen-list-bullet-4: url("../assets/pen-list-bullet-4.svg");
+  --scribdown-brush-pen-list-bullet-5: url("../assets/pen-list-bullet-5.svg");
+  --scribdown-brush-pen-list-bullet-6: url("../assets/pen-list-bullet-6.svg");
+  --scribdown-brush-pen-toc-toggle: url("../assets/pen-toc-toggle.svg");
+
+  /* 铅笔：平铺线（出头框 / 圆角框 / 分隔）、四角圆角、粗删除线、虚线（行号 / 错误态）。 */
+  --scribdown-brush-pencil-line-horizontal: url("../assets/pencil-line-horizontal.svg");
+  --scribdown-brush-pencil-line-vertical: url("../assets/pencil-line-vertical.svg");
+  --scribdown-brush-pencil-corner-tl: url("../assets/pencil-corner-tl.svg");
+  --scribdown-brush-pencil-corner-tr: url("../assets/pencil-corner-tr.svg");
+  --scribdown-brush-pencil-corner-br: url("../assets/pencil-corner-br.svg");
+  --scribdown-brush-pencil-corner-bl: url("../assets/pencil-corner-bl.svg");
+  /* 铅笔圆角渲染尺寸，与钢笔九宫格角尺寸一致。 */
+  --scribdown-brush-pencil-corner-size: 20px;
+  --scribdown-brush-pencil-strike-horizontal: url("../assets/pencil-strike-horizontal.svg");
+  --scribdown-brush-pencil-strike-tile-horizontal: 200px 12px;
+  --scribdown-brush-pencil-dash-horizontal: url("../assets/pencil-dash-horizontal.svg");
+  --scribdown-brush-pencil-dash-vertical: url("../assets/pencil-dash-vertical.svg");
+  /* 铅笔平铺尺寸：横向 200×8、纵向 8×200，线位于厚度中线（距边 4px）。 */
+  --scribdown-brush-pencil-line-tile-horizontal: 200px 8px;
+  --scribdown-brush-pencil-line-tile-vertical: 8px 200px;
+  /* 铅笔出头量：横竖线越过交点的长度，出头框伪元素按此外扩。 */
+  --scribdown-brush-pencil-overshoot: 6px;
+  /* 铅笔单件：分隔线（可拉伸）、圈注（可拉伸）、斜排线（18px 平铺）、构图角线（左上，镜像复用）。 */
+  --scribdown-brush-pencil-divider: url("../assets/pencil-divider.svg");
+  --scribdown-brush-pencil-ring: url("../assets/pencil-ring.svg");
+  --scribdown-brush-pencil-hatch: url("../assets/pencil-hatch.svg");
+  --scribdown-brush-pencil-hatch-tile: 18px 18px;
+  --scribdown-brush-pencil-trim-corner: url("../assets/pencil-trim-corner.svg");
+  /* 铅笔复选框：四笔微出头方框 + 石墨颗粒滤镜。 */
+  --scribdown-brush-pencil-checkbox: url("../assets/pencil-checkbox.svg");
+  /* 铅笔失败态图标：图片（山水相框 + 裂痕）、视频（胶片播放 + 斜划）与图表（流程图断链 + 断叉）独立设计，分两层着色。 */
+  --scribdown-brush-pencil-fallback-image-frame: url("../assets/pencil-fallback-image-frame.svg");
+  --scribdown-brush-pencil-fallback-image-crack: url("../assets/pencil-fallback-image-crack.svg");
+  --scribdown-brush-pencil-fallback-video-frame: url("../assets/pencil-fallback-video-frame.svg");
+  --scribdown-brush-pencil-fallback-video-crack: url("../assets/pencil-fallback-video-crack.svg");
+  --scribdown-brush-pencil-fallback-diagram-frame: url("../assets/pencil-fallback-diagram-frame.svg");
+  --scribdown-brush-pencil-fallback-diagram-crack: url("../assets/pencil-fallback-diagram-crack.svg");
+
+  /* 蜡笔：平铺色带（外圈框）、主题色滚动条滑块（日/夜透明底真实毛边）、涂抹（底色，可拉伸）、竖条、圆点、勾。 */
+  --scribdown-brush-crayon-line-horizontal: url("../assets/crayon-line-horizontal.svg");
+  --scribdown-brush-crayon-line-vertical: url("../assets/crayon-line-vertical.svg");
+  --scribdown-brush-crayon-scrollbar-horizontal-light: url("../assets/crayon-scrollbar-horizontal-light.svg");
+  --scribdown-brush-crayon-scrollbar-vertical-light: url("../assets/crayon-scrollbar-vertical-light.svg");
+  --scribdown-brush-crayon-scrollbar-horizontal-dark: url("../assets/crayon-scrollbar-horizontal-dark.svg");
+  --scribdown-brush-crayon-scrollbar-vertical-dark: url("../assets/crayon-scrollbar-vertical-dark.svg");
+  /* 蜡笔色带与滚动条滑块平铺尺寸：横向 200×12、纵向 12×200，色带位于厚度中线（距边 6px）。 */
+  --scribdown-brush-crayon-line-tile-horizontal: 200px 12px;
+  --scribdown-brush-crayon-line-tile-vertical: 12px 200px;
+  --scribdown-brush-crayon-scrollbar-tile-horizontal: 200px 12px;
+  --scribdown-brush-crayon-scrollbar-tile-vertical: 12px 200px;
+  --scribdown-brush-crayon-stroke: url("../assets/crayon-stroke.svg");
+  /* 蜡笔宽色带：横向无缝平铺，随长度自动重复（标题下划线、mark 高亮）。 */
+  --scribdown-brush-crayon-band-horizontal: url("../assets/crayon-band-horizontal.svg");
+  --scribdown-brush-crayon-band-tile-width: 200px;
+  /* 蜡笔平涂纹理：双向平铺，低不透明度做淡底（引用块）。 */
+  --scribdown-brush-crayon-fill: url("../assets/crayon-fill.svg");
+  --scribdown-brush-crayon-fill-tile: 160px 160px;
+  --scribdown-brush-crayon-bar-vertical: url("../assets/crayon-bar-vertical.svg");
+  --scribdown-brush-crayon-dot: url("../assets/crayon-dot.svg");
+  --scribdown-brush-crayon-check: url("../assets/crayon-check.svg");
+
+  /* 纸纹：240px 平铺。 */
+  --scribdown-brush-paper-grain: url("../assets/paper-grain.svg");
+  --scribdown-brush-paper-grain-tile: 240px 240px;
+}

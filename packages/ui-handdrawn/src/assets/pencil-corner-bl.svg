@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <!-- 铅笔圆角（bl）：目录、元数据卡片与操作按钮圆角铅笔边框。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="20" height="20" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="29" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.5" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.52 16.12 C18.84 16.05, 15.91 15.65, 14.38 15.53 C12.85 15.41, 11.4 15.76, 10.35 15.4 C9.3 15.05, 8.7 14.01, 8.08 13.4 C7.47 12.79, 7.28 12.38, 6.64 11.76 C6.01 11.14, 4.79 10.59, 4.28 9.69 C3.77 8.79, 3.54 7.8, 3.58 6.36 C3.61 4.92, 4.45 2, 4.49 1.06" stroke-width="1.55" />
+    <path d="M16.73 15.76 C16.68 15.72, 15.82 15.62, 14.94 15.39 C14.07 15.15, 12.41 14.62, 11.46 14.34 C10.52 14.06, 10.08 14.05, 9.29 13.71 C8.5 13.37, 7.58 13.28, 6.73 12.32 C5.88 11.36, 4.62 9.24, 4.17 7.95 C3.73 6.66, 3.96 5.27, 4.07 4.59 C4.19 3.9, 4.91 3.96, 4.86 3.84" stroke-width="0.95" opacity="0.56" />
+  </g>
+</svg>

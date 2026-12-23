@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- 手绘展开菜单图标：右缘停靠竖线 + 左指展开箭头。 由 scripts/generate-handdrawn-ui-icons.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25.9 20.17 C21.31 18.78, 17.52 20.12, 9.28 20.84 M25.57 20.1 C19.49 20.23, 12.22 20.85, 8.03 20.31" stroke="#000" stroke-width="2.9" fill="none" />
+    <path d="M15.13 12.5 C14.44 15.34, 12.54 16.12, 6.92 19.7 M15.78 12.63 C14.18 14.51, 11.89 16.19, 7.87 20.1 M8.95 19.96 C9.73 21.26, 11.97 24.65, 14.74 26.52 M8.51 20.2 C10.79 22.94, 13.75 24.69, 15.52 26.61" stroke="#000" stroke-width="2.9" fill="none" />
+    <path d="M30.19 7.62 C30.42 14.1, 32.84 18.71, 31.09 32.43 M32.1 9.49 C31.3 14.08, 31.73 19.11, 31.66 30.94" stroke="#000" stroke-width="3" fill="none" />
+  </g>
+</svg>

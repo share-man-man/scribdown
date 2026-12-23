@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- 手绘回到顶部图标：顶横线 + 向上箭头。 由 scripts/generate-handdrawn-ui-icons.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.83 9.74 C12.54 7.39, 16.99 7.12, 31.16 9.13 M9.42 8.05 C17.44 8.79, 24.69 8.03, 30.44 9.23" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M19.97 32.46 C20.09 29.41, 19.77 23.2, 21.06 13.42 M20.68 32.5 C20.14 25.36, 20.57 18.71, 19.76 14.54" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M10.65 21.7 C14.61 20.75, 15.91 17.42, 19.01 14.67 M10.97 21.95 C12.85 20.44, 14.79 18.56, 20.07 13.84 M20.09 13.07 C21.8 17.58, 26.41 20.22, 27.77 22.43 M19.41 12.83 C22.15 15.11, 24.87 17.33, 27.91 22.08" stroke="#000" stroke-width="3" fill="none" />
+  </g>
+</svg>

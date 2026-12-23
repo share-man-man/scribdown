@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- 铅笔构图角线（左上）：纸张四角，水色铅笔。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="24" height="24" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="15" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.62" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round">
+    <path d="M2.01 2.85 C4.08 2.78, 8.85 3.81, 22.8 3.45 M0.62 3.8 C7.97 3.82, 16.2 3.52, 23.69 4.28" />
+    <path d="M4.41 1.73 C4.04 6.37, 4.12 9.9, 4.25 21.72 M4.07 1.49 C3.35 8.53, 3.87 15.75, 3.19 23.51" />
+  </g>
+</svg>

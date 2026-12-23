@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="56" viewBox="0 0 70 56">
+  <!-- 铅笔图表渲染失败图标（断裂叉痕层）：diagram fallback crack。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="70" height="56" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="1320" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.4" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44.71 20.98 C48.94 23, 50.16 23.43, 58.21 31.23 M43.19 18.97 C47.83 23.29, 50.35 25.49, 57.83 33.74" stroke-width="2.35" />
+    <path d="M57.62 20.09 C54.71 22.45, 54.34 24.14, 45.47 34.15 M57.8 20.69 C55.05 23.63, 51.06 25.49, 44.22 33.65" stroke-width="2.35" />
+    <path d="M44.42 19.85 C49.85 21.89, 50.63 24.39, 57.54 31.29 M46.02 20.66 C48.89 24.11, 53.05 27.31, 59.56 32.18" stroke-width="1.25" opacity="0.65" />
+    <path d="M57.64 16.95 C52.53 19.38, 51.59 23.3, 42.67 33.28 M56.77 18.12 C54 22.74, 48.95 26, 44 31.52" stroke-width="1.25" opacity="0.65" />
+    <path d="M59.77 16.47 C60.69 15.97, 61.87 15.08, 63.91 13.76 M59.92 16.34 C61.04 15.54, 62.25 14.65, 63.57 13.68" stroke-width="1.4" opacity="0.65" />
+    <path d="M60.93 26.82 C61.64 27.05, 62.78 27.1, 65.76 27.22 M61.39 26.77 C62.45 27.07, 63.73 27.45, 65.28 27.44" stroke-width="1.4" opacity="0.65" />
+  </g>
+</svg>

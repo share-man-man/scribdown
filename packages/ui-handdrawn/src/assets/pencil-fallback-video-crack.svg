@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="56" viewBox="0 0 70 56">
+  <!-- 铅笔视频加载失败图标（斜划禁播层）：video fallback slash。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="70" height="56" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="1220" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.4" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.03 52.04 C23.74 42.14, 30.86 31.81, 55.37 3.9 M13.48 49.94 C26.26 38.52, 36.65 26.57, 55.77 4.07" stroke-width="2.5" />
+    <path d="M18.39 51.64 C23.7 41.55, 34.99 32.8, 58.47 8.92 M16.9 52.21 C28.67 37.68, 41.52 24.49, 57.94 8.33" stroke-width="1.35" opacity="0.65" />
+  </g>
+</svg>

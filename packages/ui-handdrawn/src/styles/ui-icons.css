@@ -1,0 +1,83 @@
+/* 通用手绘 UI 图标：工具栏、查看器与 Mermaid 控件共用，全部基于单色 SVG mask + currentColor 注入。 */
+.scribdown-ui-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--scribdown-ui-icon-size, 17px);
+  height: var(--scribdown-ui-icon-size, 17px);
+  background-color: currentColor;
+  pointer-events: none;
+  -webkit-mask: var(--scribdown-ui-icon-asset) center / contain no-repeat;
+  mask: var(--scribdown-ui-icon-asset) center / contain no-repeat;
+}
+
+.scribdown-ui-icon--toc {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-toc);
+}
+
+.scribdown-ui-icon--toc-open {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-toc-open);
+}
+
+.scribdown-ui-icon--more {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-more);
+}
+
+.scribdown-ui-icon--back-top {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-back-top);
+}
+
+.scribdown-ui-icon--export-pdf {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-export-pdf);
+}
+
+.scribdown-ui-icon--width {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-width);
+}
+
+.scribdown-ui-icon--density {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-density);
+}
+
+.scribdown-ui-icon--theme {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-theme);
+}
+
+.scribdown-ui-icon--language {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-language);
+}
+
+.scribdown-ui-icon--about {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-about);
+}
+
+.scribdown-ui-icon--close {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-close);
+}
+
+.scribdown-ui-icon--minimize {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-minimize);
+}
+
+.scribdown-ui-icon--restore {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-restore);
+}
+
+.scribdown-ui-icon--check {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-crayon-check);
+}
+
+.scribdown-ui-icon--select-mode {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-select-mode);
+}
+
+.scribdown-ui-icon--drag-mode {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-drag-mode);
+}
+
+.scribdown-ui-icon--reset-zoom {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-reset-zoom);
+}
+
+.scribdown-ui-icon--fullscreen {
+  --scribdown-ui-icon-asset: var(--scribdown-brush-pen-icon-fullscreen);
+}
