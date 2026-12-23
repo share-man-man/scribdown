@@ -14,6 +14,7 @@ import {
   SOURCE_LINE_OFFSCREEN_HINT_TOP_CLASS_NAME,
   TOC_LINK_CLASS_NAME,
   LocalePreference,
+  type ThemePreference,
   isLocalePreference,
   setActiveLocaleFromPreference
 } from "@scribdown/shared";
@@ -322,6 +323,8 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
   let displayedRenderId: number | undefined;
   /** 当前生效的语言偏好，在正文变化后重建菜单时也要保留。 */
   let localePreference: LocalePreference | undefined = options.localePreference;
+  /** 当前面板内用户选中的主题偏好，在正文实时编辑重挂载菜单时保持不变。 */
+  let themePreference: ThemePreference | undefined;
   /** 宿主回执负责结束准备状态，重复点击或重挂载菜单共用同一请求。 */
   let pendingExport: Promise<void> | undefined;
   /** 正在等待打印页打开的菜单操作。 */
@@ -352,7 +355,11 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
       onLocaleChange: handleLocaleChange,
       onExportPdf: displayedRenderId === undefined ? undefined : requestExport,
       localePreference,
-      hostLocale: options.locale
+      hostLocale: options.locale,
+      themePreference,
+      onThemeChange: (preference) => {
+        themePreference = preference;
+      }
     });
   };
 

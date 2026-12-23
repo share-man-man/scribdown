@@ -16,6 +16,7 @@ import {
   getExtensionLocalePreference,
   saveExtensionLocalePreference
 } from "../config/locale";
+import { getExtensionThemePreference, saveExtensionThemePreference } from "../config/theme";
 import rendererStylesheetPath from "./markdown-renderer.css?url";
 
 /**
@@ -201,6 +202,10 @@ export async function renderMarkdownToDocument(
       void saveExtensionLocalePreference(preference);
     },
     localePreference: getExtensionLocalePreference(),
-    hostLocale: getExtensionHostLocale()
+    hostLocale: getExtensionHostLocale(),
+    onThemeChange: (preference) => {
+      void saveExtensionThemePreference(preference);
+    },
+    themePreference: getExtensionThemePreference()
   });
 }

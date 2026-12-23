@@ -1,5 +1,6 @@
 import { t } from "@scribdown/shared";
 import { applyExtensionLocale } from "../config/locale";
+import { applyExtensionTheme } from "../config/theme";
 import { MARKDOWN_PLAINTEXT_MIME_TYPES } from "../config/markdown-mime-types";
 import { EXTENSION_ENABLED_STORAGE_KEY } from "../config/storage";
 import { BYPASS_ONCE_MESSAGE } from "../messages/runtime";
@@ -60,8 +61,8 @@ function renderError(message: string, sourceUrl: string | null): void {
 }
 
 (async () => {
-  // 关键步骤：渲染错误页或 Markdown 前先应用扩展全局语言偏好。
-  await applyExtensionLocale();
+  // 关键步骤：渲染错误页或 Markdown 前先应用扩展全局语言与主题偏好。
+  await Promise.all([applyExtensionLocale(), applyExtensionTheme()]);
   // 关键步骤：拒绝在第三方页面 iframe 中渲染。即使别的网站用
   // `<iframe src="chrome-extension://<id>/viewer.html?src=...">` 嵌入我们，
   // 也不让 fetch 真正发起，避免成为「带凭证内网探测」跳板。
