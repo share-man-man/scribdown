@@ -50,11 +50,23 @@
     translateY(calc(cos(var(--scribdown-rand, 0.21) * 17.3rad) * 0.7px));
 }
 
-/* 纯 CSS 兜底：未经过 hydration 时偶数项使用不同默认随机因子。 */
+/* 纯 CSS 兜底：未经过 hydration 时按项序提供不同默认随机因子。 */
 .scribdown-markdown
   :is(ol, ul):not(.scribdown-toc-list)
-  > li:not(.scribdown-toc-item, [data-scribdown-frame-seed]):nth-child(2n) {
-  --scribdown-rand: 0.73;
+  > li:not(.scribdown-toc-item, [data-scribdown-frame-seed]):nth-child(4n + 2) {
+  --scribdown-rand: 0.43;
+}
+
+.scribdown-markdown
+  :is(ol, ul):not(.scribdown-toc-list)
+  > li:not(.scribdown-toc-item, [data-scribdown-frame-seed]):nth-child(4n + 3) {
+  --scribdown-rand: 0.71;
+}
+
+.scribdown-markdown
+  :is(ol, ul):not(.scribdown-toc-list)
+  > li:not(.scribdown-toc-item, [data-scribdown-frame-seed]):nth-child(4n) {
+  --scribdown-rand: 0.89;
 }
 
 .scribdown-markdown li:not(.scribdown-toc-item) > ul,
@@ -65,40 +77,47 @@
 
 /* 无序列表 bullet 按嵌套深度六级循环轮替：
    手绘实心圆 → 空心圆 → 实心棱形 → 空心棱形 → 实心方块 → 空心方块 → 实心圆…
-   有序列表同样计入深度，混排时层级不乱；选择器覆盖到第 12 层保证深嵌套持续循环。 */
+   同时按形状分级控制随机旋转上限：圆形 ±18°、棱形 ±12°、方块 ±8°（既清晰可见又避免方块斜成棱形）。 */
 .scribdown-markdown ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-1);
   --scribdown-list-bullet-color: var(--scribdown-color-accent);
+  --scribdown-list-bullet-rotate-max: 18deg;
 }
 
 .scribdown-markdown :is(ul, ol) ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-2);
   --scribdown-list-bullet-color: var(--scribdown-color-accent);
+  --scribdown-list-bullet-rotate-max: 18deg;
 }
 
 .scribdown-markdown :is(ul, ol) :is(ul, ol) ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-3);
   --scribdown-list-bullet-color: var(--scribdown-color-link);
+  --scribdown-list-bullet-rotate-max: 12deg;
 }
 
 .scribdown-markdown :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-4);
   --scribdown-list-bullet-color: var(--scribdown-color-link);
+  --scribdown-list-bullet-rotate-max: 12deg;
 }
 
 .scribdown-markdown :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-5);
   --scribdown-list-bullet-color: var(--scribdown-color-text-secondary);
+  --scribdown-list-bullet-rotate-max: 8deg;
 }
 
 .scribdown-markdown :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-6);
   --scribdown-list-bullet-color: var(--scribdown-color-text-secondary);
+  --scribdown-list-bullet-rotate-max: 8deg;
 }
 
 .scribdown-markdown :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-1);
   --scribdown-list-bullet-color: var(--scribdown-color-accent);
+  --scribdown-list-bullet-rotate-max: 18deg;
 }
 
 .scribdown-markdown
@@ -112,6 +131,7 @@
   ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-2);
   --scribdown-list-bullet-color: var(--scribdown-color-accent);
+  --scribdown-list-bullet-rotate-max: 18deg;
 }
 
 .scribdown-markdown
@@ -126,6 +146,7 @@
   ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-3);
   --scribdown-list-bullet-color: var(--scribdown-color-link);
+  --scribdown-list-bullet-rotate-max: 12deg;
 }
 
 .scribdown-markdown
@@ -141,6 +162,7 @@
   ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-4);
   --scribdown-list-bullet-color: var(--scribdown-color-link);
+  --scribdown-list-bullet-rotate-max: 12deg;
 }
 
 .scribdown-markdown
@@ -157,6 +179,7 @@
   ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-5);
   --scribdown-list-bullet-color: var(--scribdown-color-text-secondary);
+  --scribdown-list-bullet-rotate-max: 8deg;
 }
 
 .scribdown-markdown
@@ -174,6 +197,7 @@
   ul {
   --scribdown-list-bullet-icon: var(--scribdown-list-bullet-icon-6);
   --scribdown-list-bullet-color: var(--scribdown-color-text-secondary);
+  --scribdown-list-bullet-rotate-max: 8deg;
 }
 
 .scribdown-markdown ul:not(.scribdown-toc-list) > li:not(.scribdown-toc-item)::before {
@@ -183,12 +207,16 @@
   left: 5px;
   width: 13px;
   height: 13px;
-  /* 关键步骤：图标作为 mask，颜色按嵌套层级注入，微旋角度收敛在 ±3° 内避免方块斜成棱形。 */
+  /* 关键步骤：图标作为 mask，颜色按嵌套层级注入，随机倾角由 --scribdown-rand 与层级上限共同派生。 */
   background-color: var(--scribdown-list-bullet-color);
   -webkit-mask: var(--scribdown-list-bullet-icon) center / contain no-repeat;
   mask: var(--scribdown-list-bullet-icon) center / contain no-repeat;
-  transform: rotate(calc(sin(var(--scribdown-rand, 0.21) * 31.4rad) * 3deg))
-    translateY(calc(cos(var(--scribdown-rand, 0.21) * 19.7rad) * 0.5px));
+  transform: rotate(
+      calc(
+        sin(var(--scribdown-rand, 0.21) * 31.4rad) * var(--scribdown-list-bullet-rotate-max, 14deg)
+      )
+    )
+    translateY(calc(cos(var(--scribdown-rand, 0.21) * 19.7rad) * 0.6px));
 }
 
 .scribdown-markdown .task-list-item::before {
@@ -205,8 +233,9 @@
   appearance: none;
   border: 0;
   background: transparent;
-  /* 复选框微旋角度由列表项的统一随机因子 --scribdown-rand 派生。 */
-  transform: rotate(calc(sin(var(--scribdown-rand, 0.29) * 27.9rad) * 3.2deg));
+  /* 复选框整体微旋与轻纵偏由列表项的统一随机因子 --scribdown-rand 派生（±7.5°）。 */
+  transform: rotate(calc(sin(var(--scribdown-rand, 0.29) * 27.9rad) * 7.5deg))
+    translateY(calc(cos(var(--scribdown-rand, 0.29) * 19.3rad) * 0.5px));
 }
 
 /* 复选框外框与已完成钩共用同一画布坐标，钩的长笔会自然冲出外框右上角。 */
@@ -223,12 +252,13 @@
   mask: var(--scribdown-checkbox-box-icon) center / contain no-repeat;
 }
 
-/* 完成勾：苔绿蜡笔勾，向右上略冒出方框。 */
+/* 完成勾：苔绿蜡笔勾，向右上略冒出方框，并带独立于铅笔外框的细微手写偏角（±5°）。 */
 .scribdown-markdown .task-list-item input[type="checkbox"]:checked::after {
   inset: -5px -4px 1px 1px;
   background-color: var(--scribdown-color-accent);
   -webkit-mask: var(--scribdown-checkbox-check-icon) center / contain no-repeat;
   mask: var(--scribdown-checkbox-check-icon) center / contain no-repeat;
+  transform: rotate(calc(cos(var(--scribdown-rand, 0.29) * 43.1rad) * 5deg));
 }
 
 .scribdown-markdown .task-list-item:has(input[type="checkbox"]:checked) {

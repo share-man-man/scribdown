@@ -4,22 +4,72 @@
 .scribdown-markdown .scribdown-image-figure {
   width: fit-content;
   max-width: min(100%, 720px);
-  /* 上方多留一点呼吸空间，避免贴在顶角向外探出的胶带压到上一段文字。 */
-  margin: calc(var(--scribdown-space-4) * var(--scribdown-density-spacing, 1)) auto
+  /* 上方留足呼吸空间，避免贴在顶角向外探出的宽胶带压到上一段文字。 */
+  margin: max(24px, calc(var(--scribdown-space-4) * var(--scribdown-density-spacing, 1) + 8px)) auto
     calc(var(--scribdown-space-4) * var(--scribdown-density-spacing, 1));
 }
 
 .scribdown-markdown .scribdown-image-frame {
-  /* 关键步骤：图片微倾角（收敛在 ±0.45° 以内保持观感舒适）与两枚胶带偏转统一由 --scribdown-rand 派生。 */
+  /* 关键步骤：图片微倾角（±0.45°）、两枚胶带的倾角（±12° 变化）、贴位微偏与蜡笔配色均由 --scribdown-rand 派生。 */
   --scribdown-image-rotate: calc(sin(var(--scribdown-rand, 0.31) * 13.7rad) * 0.45deg);
   --scribdown-image-tape-left-rotate: calc(
-    -31deg + cos(var(--scribdown-rand, 0.31) * 37.3rad) * 5.5deg
+    -38deg + cos(var(--scribdown-rand, 0.31) * 37.3rad) * 12deg
   );
   --scribdown-image-tape-right-rotate: calc(
-    28deg + sin(var(--scribdown-rand, 0.31) * 59.1rad) * 5.5deg
+    36deg + sin(var(--scribdown-rand, 0.31) * 59.1rad) * 12deg
   );
-  --scribdown-image-tape-left-color: var(--scribdown-color-crayon-sun);
-  --scribdown-image-tape-right-color: var(--scribdown-color-crayon-blush);
+  --scribdown-image-tape-left-shift-x: calc(sin(var(--scribdown-rand, 0.31) * 41.9rad) * 2.5px);
+  --scribdown-image-tape-left-shift-y: calc(cos(var(--scribdown-rand, 0.31) * 23.3rad) * 2px);
+  --scribdown-image-tape-right-shift-x: calc(cos(var(--scribdown-rand, 0.31) * 47.1rad) * 2.5px);
+  --scribdown-image-tape-right-shift-y: calc(sin(var(--scribdown-rand, 0.31) * 29.3rad) * 2px);
+  /* 纯 CSS 分档阶跃：将 [0, 1) 随机因子映射到 6 档独立蜡笔色（左右胶带互补错配，不产生发灰混色）。 */
+  --scribdown-tape-step-1: clamp(0%, (var(--scribdown-rand, 0.31) - 0.1666) * 100000%, 100%);
+  --scribdown-tape-step-2: clamp(0%, (var(--scribdown-rand, 0.31) - 0.3333) * 100000%, 100%);
+  --scribdown-tape-step-3: clamp(0%, (var(--scribdown-rand, 0.31) - 0.5) * 100000%, 100%);
+  --scribdown-tape-step-4: clamp(0%, (var(--scribdown-rand, 0.31) - 0.6666) * 100000%, 100%);
+  --scribdown-tape-step-5: clamp(0%, (var(--scribdown-rand, 0.31) - 0.8333) * 100000%, 100%);
+  --scribdown-image-tape-left-color: color-mix(
+    in srgb,
+    var(--scribdown-color-crayon-clay) var(--scribdown-tape-step-5),
+    color-mix(
+      in srgb,
+      var(--scribdown-color-crayon-lilac) var(--scribdown-tape-step-4),
+      color-mix(
+        in srgb,
+        var(--scribdown-color-crayon-grass) var(--scribdown-tape-step-3),
+        color-mix(
+          in srgb,
+          var(--scribdown-color-crayon-blush) var(--scribdown-tape-step-2),
+          color-mix(
+            in srgb,
+            var(--scribdown-color-crayon-sky) var(--scribdown-tape-step-1),
+            var(--scribdown-color-crayon-sun)
+          )
+        )
+      )
+    )
+  );
+  --scribdown-image-tape-right-color: color-mix(
+    in srgb,
+    var(--scribdown-color-crayon-lilac) var(--scribdown-tape-step-5),
+    color-mix(
+      in srgb,
+      var(--scribdown-color-crayon-sun) var(--scribdown-tape-step-4),
+      color-mix(
+        in srgb,
+        var(--scribdown-color-crayon-sky) var(--scribdown-tape-step-3),
+        color-mix(
+          in srgb,
+          var(--scribdown-color-crayon-grass) var(--scribdown-tape-step-2),
+          color-mix(
+            in srgb,
+            var(--scribdown-color-crayon-clay) var(--scribdown-tape-step-1),
+            var(--scribdown-color-crayon-blush)
+          )
+        )
+      )
+    )
+  );
   /* 失败态四边虚线相位同样由 --scribdown-rand 派生。 */
   --scribdown-image-offset-top: calc(
     (sin(var(--scribdown-rand, 0.31) * 17.3rad) * 0.5 + 0.5) * 200px
@@ -53,17 +103,41 @@
   }
 }
 
-/* 纯 CSS 兜底：未经过 hydration 时，按相邻图序提供不同默认随机因子。 */
+/* 纯 CSS 兜底：未经过 hydration 时，按相邻图序覆盖 6 档不同默认随机因子，呈现不同胶带色彩与角度。 */
 .scribdown-markdown
-  .scribdown-image-figure:nth-of-type(3n + 2)
+  .scribdown-image-figure:nth-of-type(6n + 1)
   .scribdown-image-frame:not([data-scribdown-frame-seed]) {
-  --scribdown-rand: 0.62;
+  --scribdown-rand: 0.08;
 }
 
 .scribdown-markdown
-  .scribdown-image-figure:nth-of-type(3n)
+  .scribdown-image-figure:nth-of-type(6n + 2)
   .scribdown-image-frame:not([data-scribdown-frame-seed]) {
-  --scribdown-rand: 0.87;
+  --scribdown-rand: 0.24;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 3)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.41;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 4)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.58;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 5)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.75;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.92;
 }
 
 .scribdown-markdown .scribdown-image-frame:hover {
@@ -72,15 +146,15 @@
     0 12px 24px -10px rgba(58, 53, 46, 0.34);
 }
 
-/* 左上角与右上角半透明胶带：两端锯齿裁切，颜色取自蜡笔色板，装饰层不拦截图片点击。 */
+/* 左上角与右上角半透明纸胶带：加宽胶带条并向外角微移，既有真实纸胶带存在感又不遮挡主体画面。 */
 .scribdown-markdown .scribdown-image-frame::before,
 .scribdown-markdown .scribdown-image-frame::after {
   content: "";
   position: absolute;
-  top: -8px;
+  top: -9px;
   z-index: 3;
-  width: clamp(54px, 18%, 90px);
-  height: 24px;
+  width: clamp(48px, 15%, 68px);
+  height: 22px;
   pointer-events: none;
   opacity: var(--scribdown-tape-opacity);
   clip-path: polygon(
@@ -102,15 +176,23 @@
 }
 
 .scribdown-markdown .scribdown-image-frame::before {
-  left: -14px;
+  left: -21px;
   background-color: var(--scribdown-image-tape-left-color);
-  transform: rotate(var(--scribdown-image-tape-left-rotate));
+  transform: translate(
+      var(--scribdown-image-tape-left-shift-x),
+      var(--scribdown-image-tape-left-shift-y)
+    )
+    rotate(var(--scribdown-image-tape-left-rotate));
 }
 
 .scribdown-markdown .scribdown-image-frame::after {
-  right: -14px;
+  right: -21px;
   background-color: var(--scribdown-image-tape-right-color);
-  transform: rotate(var(--scribdown-image-tape-right-rotate));
+  transform: translate(
+      var(--scribdown-image-tape-right-shift-x),
+      var(--scribdown-image-tape-right-shift-y)
+    )
+    rotate(var(--scribdown-image-tape-right-rotate));
 }
 
 .scribdown-markdown .scribdown-image-frame > img {

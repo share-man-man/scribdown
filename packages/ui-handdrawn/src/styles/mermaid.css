@@ -70,8 +70,11 @@
     center / var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
 }
 
-/* 左侧 Mermaid 标签：与代码块语言标签对齐，使用 pencil-ring 铅笔圈注与赭土图表墨色。 */
+/* 左侧 Mermaid 标签：与代码块语言标签对齐，文字保持端正，铅笔圈注与宣纸托底随 --scribdown-rand 微旋。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label {
+  --scribdown-lang-ring-rotate: calc(sin(var(--scribdown-rand, 0.19) * 33.1rad) * 5.5deg);
+  --scribdown-lang-ring-shift-y: calc(cos(var(--scribdown-rand, 0.19) * 47.3rad) * 0.7px);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -79,10 +82,10 @@
   isolation: isolate;
   box-sizing: border-box;
   flex-shrink: 0;
-  min-height: 26px;
-  padding: 2px 14px;
+  min-height: 24px;
+  padding: 1px 13px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--scribdown-color-surface) 90%, transparent);
+  background: transparent;
   color: var(--scribdown-color-diagram-ink);
   font-family: var(--scribdown-font-hand);
   font-size: 14px;
@@ -94,6 +97,18 @@
   user-select: none;
 }
 
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
+  transform: rotate(var(--scribdown-lang-ring-rotate))
+    translateY(var(--scribdown-lang-ring-shift-y));
+}
+
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label::before {
   content: "";
   position: absolute;
@@ -103,6 +118,8 @@
   background-color: var(--scribdown-color-diagram-ink);
   -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
   mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  transform: rotate(var(--scribdown-lang-ring-rotate))
+    translateY(var(--scribdown-lang-ring-shift-y));
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__controls {
@@ -481,13 +498,13 @@
     var(--scribdown-brush-pencil-line-tile-vertical);
 }
 
-/* MermaidViewer：mermaid 全屏查看器，与图片查看器并列，整体风格保持一致。 */
+/* MermaidViewer：mermaid 全屏查看器，与图片全屏查看器共享紧凑顶栏高度与极窄视口留白。 */
 .scribdown-mermaid-viewer {
-  /* 与行内 Mermaid 共用控件样式，仅通过变量放大全屏触控尺寸。 */
-  --scribdown-viewer-control-size: 36px;
-  --scribdown-viewer-control-font-size: 16px;
-  --scribdown-viewer-zoom-value-min-width: 56px;
-  --scribdown-viewer-zoom-value-font-size: 14px;
+  /* 全屏复用紧凑控件尺寸（与图片全屏头保持同高），释放更多图表画布空间。 */
+  --scribdown-viewer-control-size: 28px;
+  --scribdown-viewer-control-font-size: 14px;
+  --scribdown-viewer-zoom-value-min-width: 46px;
+  --scribdown-viewer-zoom-value-font-size: 12px;
 
   width: 100vw;
   max-width: none;
@@ -530,29 +547,31 @@
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__chrome {
-  padding: var(--scribdown-space-3) var(--scribdown-space-4);
+  padding: 6px var(--scribdown-space-3);
   background: var(--scribdown-color-surface);
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__label {
-  min-height: 32px;
-  padding: 3px 18px;
-  font-size: 18px;
+  min-height: 24px;
+  padding: 1px 13px;
+  font-size: 14px;
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__body {
   height: auto;
   min-height: 0;
   max-height: none;
-  padding: var(--scribdown-space-5);
+  /* 全屏收窄留白至 8px 且取消双侧固定滚动条槽，让纯矢量图表可宽/高贴满视口。 */
+  padding: var(--scribdown-space-2);
   background: transparent;
   overscroll-behavior: contain;
+  scrollbar-gutter: auto;
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__canvas {
   background: var(--scribdown-color-surface);
-  border-radius: 0;
-  box-shadow: none;
+  border-radius: 4px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
 }
 
 .scribdown-mermaid-viewer__button--close {
@@ -565,20 +584,10 @@
 
 @media (max-width: 640px) {
   .scribdown-mermaid-viewer .scribdown-mermaid__chrome {
-    flex-wrap: wrap;
-    padding: var(--scribdown-space-3);
-  }
-
-  .scribdown-mermaid-viewer .scribdown-mermaid__controls {
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .scribdown-mermaid-viewer {
-    --scribdown-viewer-control-size: 34px;
+    padding: 5px 10px;
   }
 
   .scribdown-mermaid-viewer .scribdown-mermaid__body {
-    padding: var(--scribdown-space-3);
+    padding: var(--scribdown-space-1);
   }
 }

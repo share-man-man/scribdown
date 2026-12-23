@@ -52,9 +52,12 @@ import {
 import {
   VIEWER_DEFAULT_ZOOM,
   VIEWER_FIT_RATIO,
+  VIEWER_FULLSCREEN_FIT_RATIO,
   getMarkdownViewerAnchoredScrollOffset,
+  getMarkdownViewerFitScale,
   getMarkdownViewerWheelZoom,
   getMarkdownViewerZoomStep,
+  readMarkdownViewerContentSize,
   readMarkdownViewerViewportSize,
   shouldZoomMarkdownViewerWheel,
   shouldSkipMarkdownViewerAnchoredZoom,
@@ -1390,33 +1393,35 @@ function readMarkdownMermaidRendererZoomBounds(
 }
 
 /**
- * 计算 Mermaid 图表固有尺寸完整适配正文视口所需的绝对缩放比例。
+ * 判断当前 Mermaid 实例是否运行于全屏查看器中。
  * @param rendererState 当前图表状态。
- * @returns 图表适配正文视口的绝对缩放比例。
+ * @returns 是否为全屏查看器场景。
+ */
+function isMarkdownMermaidFullscreen(rendererState: MarkdownMermaidRendererState): boolean {
+  return rendererState.canvasElement.classList.contains(MERMAID_VIEWER_CANVAS_CLASS_NAME);
+}
+
+/**
+ * 计算 Mermaid 图表固有尺寸完整适配视口所需的绝对缩放比例。
+ * 正文内联态保留 0.92 留白且不放大原图；全屏态按 1.0 去除放大上限，
+ * 无论原 SVG 多小均无损放大到宽或高贴满可用视口。
+ * @param rendererState 当前图表状态。
+ * @returns 图表适配当前视口的绝对缩放比例。
  */
 function getMarkdownMermaidRendererFitScale(rendererState: MarkdownMermaidRendererState): number {
-  /** 不受滚动条显隐影响的正文视口布局尺寸。 */
-  const viewportSize = readMarkdownViewerViewportSize(rendererState.bodyElement);
-  // 布局由场景 CSS 提供，尺寸算法统一扣除实际 padding。
-  const style = rendererState.bodyElement.ownerDocument.defaultView?.getComputedStyle(
-    rendererState.bodyElement
-  );
-  // 水平内边距。
-  const paddingX =
-    (parseFloat(style?.paddingLeft ?? "") || 0) + (parseFloat(style?.paddingRight ?? "") || 0);
-  // 垂直内边距。
-  const paddingY =
-    (parseFloat(style?.paddingTop ?? "") || 0) + (parseFloat(style?.paddingBottom ?? "") || 0);
-  /** 扣除正文 padding 并预留安全边距后的可用宽度。 */
-  const viewportWidth = Math.max((viewportSize.width - paddingX) * VIEWER_FIT_RATIO, 1);
-  /** 扣除正文 padding 并预留安全边距后的可用高度。 */
-  const viewportHeight = Math.max((viewportSize.height - paddingY) * VIEWER_FIT_RATIO, 1);
-  /** SVG 固有宽度的安全值。 */
-  const naturalWidth = Math.max(rendererState.naturalWidth, 1);
-  /** SVG 固有高度的安全值。 */
-  const naturalHeight = Math.max(rendererState.naturalHeight, 1);
+  /** 当前是否为全屏查看器场景。 */
+  const isFullscreen = isMarkdownMermaidFullscreen(rendererState);
+  /** 扣除 CSS padding 后的可用内容区尺寸。 */
+  const contentSize = readMarkdownViewerContentSize(rendererState.bodyElement);
 
-  return Math.min(1, viewportWidth / naturalWidth, viewportHeight / naturalHeight);
+  return getMarkdownViewerFitScale({
+    naturalWidth: rendererState.naturalWidth,
+    naturalHeight: rendererState.naturalHeight,
+    viewportWidth: contentSize.width,
+    viewportHeight: contentSize.height,
+    fitRatio: isFullscreen ? VIEWER_FULLSCREEN_FIT_RATIO : VIEWER_FIT_RATIO,
+    maxScale: isFullscreen ? undefined : 1
+  });
 }
 
 /**
@@ -1487,12 +1492,12 @@ function applyMarkdownMermaidRendererFocalPoint(
 function updateMarkdownMermaidRendererCanvasSize(
   rendererState: MarkdownMermaidRendererState
 ): void {
-  // 图表完整适配正文视口时的绝对缩放比例。
+  // 图表完整适配视口时的绝对缩放比例。
   const fitScale = getMarkdownMermaidRendererFitScale(rendererState);
   // SVG 固有宽度。
   const naturalWidth = Math.max(rendererState.naturalWidth, 1);
-  // 画布宽度表达当前缩放，内部 SVG 按自身 viewBox 等比排版。
-  const displayWidth = Math.max(1, naturalWidth * fitScale * rendererState.zoomValue);
+  // 画布宽度表达当前缩放，内部 SVG 按自身 viewBox 等比排版；向下取整防止 100% 贴边时因小数进位出现多余滚动条。
+  const displayWidth = Math.max(1, Math.floor(naturalWidth * fitScale * rendererState.zoomValue));
   rendererState.canvasElement.style.width = `${displayWidth}px`;
 }
 

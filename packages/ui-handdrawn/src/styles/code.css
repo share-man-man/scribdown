@@ -31,8 +31,8 @@
     var(--scribdown-code-ink) 34%,
     transparent
   );
-  /* chrome 内容行高度。 */
-  --scribdown-code-chrome-height: 36px;
+  /* chrome 内容行高度：为语言标签铅笔圈注随机微旋预留上下呼吸余量。 */
+  --scribdown-code-chrome-height: 38px;
   /* 行号列宽度。 */
   --scribdown-code-line-number-width: 32px;
   /* 行号与代码正文之间的间距。 */
@@ -138,8 +138,11 @@
   }
 }
 
-/* 左侧语言标签：对齐原型使用 pencil-ring 铅笔圈注，暮紫文字与圈线在斜排线上清晰可读。 */
+/* 左侧语言标签：对齐原型使用 pencil-ring 铅笔圈注；文字保持端正可读，椭圆纸底与圈线背景随 --scribdown-rand 微旋。 */
 .scribdown-markdown .scribdown-code-block__lang {
+  --scribdown-lang-ring-rotate: calc(sin(var(--scribdown-rand, 0.27) * 29.3rad) * 5.5deg);
+  --scribdown-lang-ring-shift-y: calc(cos(var(--scribdown-rand, 0.27) * 41.7rad) * 0.7px);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -147,11 +150,11 @@
   isolation: isolate;
   box-sizing: border-box;
   flex-shrink: 0;
-  min-height: 26px;
+  min-height: 24px;
   margin-left: 8px;
-  padding: 2px 14px;
+  padding: 1px 13px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--scribdown-color-surface) 90%, transparent);
+  background: transparent;
   color: var(--scribdown-code-ink);
   font-family: var(--scribdown-font-hand);
   font-size: 14px;
@@ -164,6 +167,19 @@
   user-select: none;
 }
 
+/* 椭圆宣纸托底：与外层 pencil-ring 同步旋转，托出语言文字并压住下方斜排线。 */
+.scribdown-markdown .scribdown-code-block__lang::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
+  transform: rotate(var(--scribdown-lang-ring-rotate))
+    translateY(var(--scribdown-lang-ring-shift-y));
+}
+
 .scribdown-markdown .scribdown-code-block__lang::before {
   content: "";
   position: absolute;
@@ -173,6 +189,8 @@
   background-color: var(--scribdown-code-ink);
   -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
   mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  transform: rotate(var(--scribdown-lang-ring-rotate))
+    translateY(var(--scribdown-lang-ring-shift-y));
 }
 
 /* 右上角复制按钮：复用通用 .scribdown-copy-button 的手绘轮廓与双态图标，此处仅注入代码块暮紫色。 */
