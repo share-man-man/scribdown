@@ -67,7 +67,7 @@ interface HomeLocaleCopy {
   chromeStoreLabel: string;
   /** VS Code 商店安装按钮文案。 */
   vscodeStoreLabel: string;
-  /** 首屏动图替代文本。 */
+  /** 首屏演示动图替代文本。 */
   demoAlt: string;
   /** 试玩区标题。 */
   stageTitle: string;
@@ -97,7 +97,7 @@ interface HomeLocaleCopy {
 
 /** 首屏右侧展示的完整交互演示动图地址（GitHub user-attachments 托管）。 */
 const HERO_DEMO_GIF_URL =
-  "https://github.com/user-attachments/assets/60ee09ac-24d7-4e89-8854-400656c713ec";
+  "https://github.com/user-attachments/assets/f37b2c48-38c3-438d-9aaf-960721abe7cb";
 
 /** 实时试玩区的编辑防抖时长（毫秒）。 */
 const PLAYGROUND_RENDER_DEBOUNCE_MS = 160;
@@ -135,7 +135,7 @@ const HOME_COPY: Record<HomeLangKey, HomeLocaleCopy> = {
     lead: "暖纸质感搭配手绘排版，让每一次阅读与记录都更专注。",
     chromeStoreLabel: "Chrome 商店安装",
     vscodeStoreLabel: "VS Code 商店安装",
-    demoAlt: "Scribdown 完整交互演示动图",
+    demoAlt: "Scribdown 手稿画风完整交互演示动图",
     stageTitle: "写下即所见，亲手试试手绘排版",
     tabsAriaLabel: "选择实时预览样例",
     playgroundAriaLabel: "Scribdown 实时渲染试玩",
@@ -267,7 +267,7 @@ const HOME_COPY: Record<HomeLangKey, HomeLocaleCopy> = {
     lead: "Warm paper texture and hand-drawn typography for calm, focused reading.",
     chromeStoreLabel: "Install for Chrome",
     vscodeStoreLabel: "Install for VS Code",
-    demoAlt: "Scribdown interactive walkthrough animation",
+    demoAlt: "Scribdown Manuscript style interactive walkthrough animation",
     stageTitle: "Try Hand-Drawn Markdown Live",
     tabsAriaLabel: "Choose a live preview sample",
     playgroundAriaLabel: "Scribdown live Markdown playground",

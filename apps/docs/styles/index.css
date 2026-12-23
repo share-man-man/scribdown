@@ -77,16 +77,48 @@ body {
   background-color: var(--scribdown-color-bg);
 }
 
-/* ─── 文档站首页（极简手绘素描本布局，色彩与滚动条均源自 @scribdown/ui-handdrawn）─── */
+/* ── Rspress 顶栏底边与菜单分隔竖线：复用项目铅笔画材，去除生硬 CSS 直线 ── */
+.rp-nav {
+  border-bottom: 0 !important;
+}
+
+.rp-nav::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  z-index: 1;
+  height: 8px;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--scribdown-color-border) 74%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-line-horizontal) 0 center /
+    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+  mask: var(--scribdown-brush-pencil-line-horizontal) 0 center /
+    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+}
+
+.rp-nav-menu__divider {
+  width: 8px !important;
+  height: 18px !important;
+  background-color: color-mix(in srgb, var(--scribdown-color-border) 82%, transparent) !important;
+  -webkit-mask: var(--scribdown-brush-pencil-line-vertical) center 0 /
+    var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
+  mask: var(--scribdown-brush-pencil-line-vertical) center 0 /
+    var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
+}
+
+/* ─── 文档站首页（极简手绘素描本布局，色彩、线条与滚动条均复用 @scribdown/ui-handdrawn）─── */
 .home-page {
   color: var(--scribdown-color-text-primary);
   font-family: var(--scribdown-font-body);
 }
 
-/* .scribdown-frame 在正文外复用时补齐定位与盒模型，承载手绘 SVG 描边 ::after。 */
+/* .scribdown-frame 在正文外复用时补齐定位、盒模型与圆角，承载手绘九宫格钢笔描边 ::after。 */
 .home-page .scribdown-frame {
   position: relative;
   box-sizing: border-box;
+  border-radius: var(--scribdown-frame-radius);
   background: var(--scribdown-color-surface);
   box-shadow: var(--scribdown-shadow-sm);
 }
@@ -176,14 +208,15 @@ body {
   gap: 0.85rem;
 }
 
-/* ── 复用 frame.css 统一九宫格铅笔圆角边框（.scribdown-frame--pencil-compact）+ 蜡笔悬停反馈 ── */
+/* ── 复用 frame.css 统一九宫格铅笔圆角边框（.scribdown-frame--pencil-compact）+ crayon-stroke 蜡笔背景 ── */
 .home-sketch-btn {
   --home-btn-stroke: color-mix(
     in srgb,
     var(--scribdown-color-border) 72%,
     var(--scribdown-color-text-secondary)
   );
-  --home-btn-fill: color-mix(in srgb, var(--scribdown-color-surface) 94%, transparent);
+  /* 蜡笔涂抹色：次按钮悬停/按下用灰青蜡笔，主按钮与激活标签在下方覆写为草绿蜡笔。 */
+  --home-btn-crayon: var(--scribdown-color-crayon-sky);
   /* 九宫格铅笔边框由 frame.css 绘于 ::before，此处仅注入边框色与贴边内缩。 */
   --scribdown-frame-edge-color: var(--home-btn-stroke);
   --scribdown-frame-inset: 0;
@@ -210,14 +243,18 @@ body {
     color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 关键步骤：底色通过 ::after 内收 3px，严格落在铅笔九宫格笔触中线内部；次按钮悬停时切换为天空蜡笔涂抹底。 */
+/* 关键步骤：按钮背景统一复用 crayon-stroke 蜡笔涂抹资产（内收 3px 落在铅笔边框内侧），
+   默认态透明露纸，悬停/激活与主按钮通过不透明度与蜡笔色板呈现层级，不使用纯色平铺底。 */
 .home-sketch-btn::after {
   content: "";
   position: absolute;
   inset: 3px;
   z-index: -1;
-  border-radius: 7px 9px 8px 9px;
-  background: var(--home-btn-fill);
+  pointer-events: none;
+  background-color: var(--home-btn-crayon);
+  opacity: 0;
+  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
   transition:
     background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard),
     opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
@@ -229,17 +266,11 @@ body {
 }
 
 .home-sketch-btn:not(.home-sketch-btn--primary):hover::after {
-  background: var(--scribdown-color-crayon-sky);
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.6);
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.62);
 }
 
 .home-sketch-btn:not(.home-sketch-btn--primary):active::after {
-  background: var(--scribdown-color-crayon-sky);
   opacity: var(--scribdown-crayon-under-opacity);
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
 }
 
 .home-sketch-btn:hover {
@@ -253,7 +284,7 @@ body {
 }
 
 .home-sketch-btn:focus-visible {
-  outline: 2px solid var(--scribdown-color-accent);
+  outline: 1.5px dashed var(--scribdown-color-link);
   outline-offset: 2px;
 }
 
@@ -267,30 +298,28 @@ body {
   font-size: 0.78rem;
 }
 
-/* 主按钮与激活态标签：内嵌强调色底色 + 外层手绘笔触轮廓，与纸感次按钮拉开清晰层级。 */
+/* 主按钮与激活态标签：直接铺草绿蜡笔涂抹底（与手稿原型激活按钮同源），文字保持清晰主墨色。 */
 .home-sketch-btn--primary {
-  --home-btn-fill: var(--scribdown-color-accent);
-  --home-btn-stroke: color-mix(
-    in srgb,
-    var(--scribdown-color-accent) 78%,
-    var(--scribdown-color-text-primary)
-  );
-  color: var(--scribdown-color-surface);
+  --home-btn-crayon: var(--scribdown-color-crayon-grass);
+  --home-btn-stroke: var(--scribdown-color-accent);
+  color: var(--scribdown-color-text-primary);
+}
+
+.home-sketch-btn--primary::after {
+  opacity: var(--scribdown-crayon-under-opacity);
 }
 
 .home-sketch-btn--primary:hover {
-  --home-btn-fill: color-mix(
+  --home-btn-stroke: color-mix(
     in srgb,
-    var(--scribdown-color-accent) 86%,
+    var(--scribdown-color-accent) 76%,
     var(--scribdown-color-text-primary)
   );
-  --home-btn-stroke: var(--scribdown-color-text-primary);
-  color: var(--scribdown-color-surface);
+  color: var(--scribdown-color-text-primary);
 }
 
-html.rp-dark .home-sketch-btn--primary,
-html.rp-dark .home-sketch-btn--primary:hover {
-  color: var(--scribdown-color-bg);
+.home-sketch-btn--primary:hover::after {
+  opacity: 1;
 }
 
 .home-sketch-icon {
@@ -305,46 +334,132 @@ html.rp-dark .home-sketch-btn--primary:hover {
   flex: none;
 }
 
-/* ── 首屏右侧：完整交互动图窗框 ── */
+/* ── 首屏右侧：完整交互动图窗框（九宫格钢笔外框 + pencil-hatch 顶栏 + pencil-dash 分隔 + pencil-ring 标签）── */
 .home-hero-demo {
   margin: 0;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--scribdown-frame-radius);
   box-shadow: var(--scribdown-shadow-md);
 }
 
+/* 关键步骤：让外层钢笔九宫格描边位于顶栏斜排线与视频视口之上，避免内部内容遮盖手绘外框。 */
+.home-hero-demo::after,
+.home-playground::after {
+  z-index: 3;
+}
+
 .home-hero-demo__chrome {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 56px 1fr 56px;
+  grid-template-columns: 60px 1fr 60px;
   align-items: center;
-  padding: 0.5rem 0.9rem;
-  border-bottom: 1px dashed
-    color-mix(in srgb, var(--scribdown-color-accent) 38%, var(--scribdown-color-border));
-  background: color-mix(in srgb, var(--scribdown-color-accent) 9%, var(--scribdown-color-surface));
+  padding: 0.5rem 0.95rem;
+  background: var(--scribdown-color-surface);
+}
+
+/* 顶栏斜排线底纹：与代码块 / 表格 / Mermaid 顶栏共用 pencil-hatch 资产。 */
+.home-hero-demo__chrome::before,
+.home-playground__bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--scribdown-color-accent) 26%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+    repeat;
+  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
+}
+
+/* 顶栏底部分隔线：复用 pencil-dash-horizontal 资产，替代原生 CSS 虚线。 */
+.home-hero-demo__chrome::after,
+.home-playground__bar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  z-index: 2;
+  height: 8px;
+  pointer-events: none;
+  background-color: color-mix(
+    in srgb,
+    var(--scribdown-color-accent) 46%,
+    var(--scribdown-color-border)
+  );
+  -webkit-mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
+    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+  mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
+    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
 }
 
 .home-stage__dots {
   display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
+/* 窗口装饰点：复用手绘空心圆画材资产（pen-list-bullet-2），避免纯几何 CSS 圆环。 */
 .home-stage__dots i {
   display: block;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid color-mix(in srgb, var(--scribdown-color-text-secondary) 55%, transparent);
-  border-radius: 999px;
+  width: 10px;
+  height: 10px;
+  background-color: color-mix(
+    in srgb,
+    var(--scribdown-color-text-secondary) 74%,
+    var(--scribdown-color-accent)
+  );
+  -webkit-mask: var(--scribdown-brush-pen-list-bullet-2) center / contain no-repeat;
+  mask: var(--scribdown-brush-pen-list-bullet-2) center / contain no-repeat;
+}
+
+/* 窗口标题 / 文件名标签：与代码块语言标签共用 pencil-ring 铅笔圈注资产 + 椭圆宣纸托底。 */
+.home-hero-demo__address,
+.home-playground__file {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 14px;
+  border-radius: 50%;
+  background: transparent;
+  font-family: var(--scribdown-font-code);
+  white-space: nowrap;
+}
+
+.home-hero-demo__address::after,
+.home-playground__file::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
+}
+
+.home-hero-demo__address::before,
+.home-playground__file::before {
+  content: "";
+  position: absolute;
+  inset: -3px -3px -2px -3px;
+  z-index: 1;
+  pointer-events: none;
+  background-color: color-mix(
+    in srgb,
+    var(--scribdown-color-accent) 62%,
+    var(--scribdown-color-border)
+  );
+  -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
 }
 
 .home-hero-demo__address {
   justify-self: center;
-  padding: 0.14rem 0.78rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--scribdown-color-bg) 72%, var(--scribdown-color-surface));
   color: var(--scribdown-color-text-secondary);
-  font-family: var(--scribdown-font-code);
   font-size: 0.74rem;
-  white-space: nowrap;
 }
 
 .home-hero-demo__viewport {
@@ -398,11 +513,7 @@ html.rp-dark .home-sketch-btn--primary:hover {
 }
 
 .home-stage__tab.is-active {
-  color: var(--scribdown-color-surface);
-}
-
-html.rp-dark .home-stage__tab.is-active {
-  color: var(--scribdown-color-bg);
+  color: var(--scribdown-color-text-primary);
 }
 
 .home-playground {
@@ -411,19 +522,19 @@ html.rp-dark .home-stage__tab.is-active {
   max-width: 72rem;
   margin: 0 auto;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--scribdown-frame-radius);
   box-shadow: var(--scribdown-shadow-md);
 }
 
 .home-playground__bar {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.6rem 1.05rem;
-  border-bottom: 1px dashed
-    color-mix(in srgb, var(--scribdown-color-accent) 40%, var(--scribdown-color-border));
-  background: color-mix(in srgb, var(--scribdown-color-accent) 9%, var(--scribdown-color-surface));
+  padding: 0.55rem 1.05rem;
+  background: var(--scribdown-color-surface);
 }
 
 .home-playground__bar-left,
@@ -435,11 +546,7 @@ html.rp-dark .home-stage__tab.is-active {
 }
 
 .home-playground__file {
-  padding: 0.14rem 0.7rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--scribdown-color-bg) 72%, var(--scribdown-color-surface));
   color: var(--scribdown-color-text-primary);
-  font-family: var(--scribdown-font-code);
   font-size: 0.76rem;
   font-weight: 600;
 }
@@ -462,12 +569,29 @@ html.rp-dark .home-stage__tab.is-active {
   height: 440px;
 }
 
+/* 关键步骤：编辑区与预览区的分栏线复用铅笔虚线资产（pencil-dash-vertical），与代码块行号列分隔线一致。 */
 .home-playground__editor {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px dashed color-mix(in srgb, var(--scribdown-color-border) 85%, transparent);
   background: color-mix(in srgb, var(--scribdown-color-bg) 48%, var(--scribdown-color-surface));
+}
+
+.home-playground__editor::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  z-index: 2;
+  width: 8px;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--scribdown-color-border) 86%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-dash-vertical) center 0 /
+    var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
+  mask: var(--scribdown-brush-pencil-dash-vertical) center 0 /
+    var(--scribdown-brush-pencil-line-tile-vertical) repeat-y;
 }
 
 .home-playground__textarea {
@@ -586,14 +710,17 @@ html.rp-dark .home-stage__tab.is-active {
   color: var(--home-card-ink);
 }
 
-/* 底色内收 3px，严格落在九宫格铅笔轮廓内侧。 */
+/* 图标微底复用蜡笔圆点画材（crayon-dot），与铅笔框内缘保持 3px 呼吸距。 */
 .home-highlight-card__icon::after {
   content: "";
   position: absolute;
   inset: 3px;
   z-index: -1;
-  border-radius: 7px 8px 7px 9px;
-  background: color-mix(in srgb, var(--home-card-ink) 12%, var(--scribdown-color-surface));
+  pointer-events: none;
+  background-color: var(--home-card-ink);
+  opacity: 0.16;
+  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 90% 90% no-repeat;
+  mask: var(--scribdown-brush-crayon-dot) center / 90% 90% no-repeat;
 }
 
 .home-highlight-card__title {
@@ -611,11 +738,26 @@ html.rp-dark .home-stage__tab.is-active {
   line-height: 1.62;
 }
 
-/* ── 双语首页页脚 ── */
+/* ── 双语首页页脚（顶部分隔线复用 pencil-line-horizontal 铅笔平铺线资产）── */
 .home-footer {
+  position: relative;
   padding: 2rem 1.5rem 2.25rem;
-  border-top: 1px solid var(--rp-c-divider-light);
   text-align: center;
+}
+
+.home-footer::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: 0;
+  left: 0;
+  height: 8px;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--scribdown-color-border) 72%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-line-horizontal) 0 center /
+    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+  mask: var(--scribdown-brush-pencil-line-horizontal) 0 center /
+    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
 }
 
 .home-footer__message {
@@ -638,9 +780,18 @@ html.rp-dark .home-stage__tab.is-active {
     height: auto;
   }
 
-  .home-playground__editor {
-    border-right: 0;
-    border-bottom: 1px dashed color-mix(in srgb, var(--scribdown-color-border) 85%, transparent);
+  /* 移动端上下分栏时，编辑区底部分隔线切换为横向铅笔虚线（pencil-dash-horizontal）。 */
+  .home-playground__editor::after {
+    top: auto;
+    right: 0;
+    bottom: -4px;
+    left: 0;
+    width: auto;
+    height: 8px;
+    -webkit-mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
+      var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+    mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
+      var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
   }
 
   .home-playground__textarea {

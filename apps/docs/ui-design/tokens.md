@@ -25,20 +25,32 @@ Token 分两层：
 
 ## 颜色
 
-| Token                              | 浅色      | 暗色      | 说明                           |
-| ---------------------------------- | --------- | --------- | ------------------------------ |
-| `--scribdown-color-bg`             | `#ebe1c8` | `#1e1915` | 主背景，暖纸色 / 夜间暖褐近黑  |
-| `--scribdown-color-surface`        | `#f8f0db` | `#2a241f` | 正文纸面、卡片与内容块表面背景 |
-| `--scribdown-color-text-primary`   | `#2f2620` | `#ebdfcc` | 正文主文字                     |
-| `--scribdown-color-text-secondary` | `#786758` | `#ae9b85` | 辅助说明、次标题               |
-| `--scribdown-color-accent`         | `#436b5b` | `#7ebbab` | 主题强调色，重点与交互态       |
-| `--scribdown-color-link`           | `#355a7d` | `#94b8de` | 链接                           |
-| `--scribdown-color-link-visited`   | `#6a527b` | `#b39bcd` | 链接 visited 态                |
-| `--scribdown-color-mark`           | `#d7ab48` | `#d3aa57` | `<mark>` 高亮背景色            |
-| `--scribdown-color-border`         | `#c5ad8a` | `#5a4a39` | 轻描边与分隔线                 |
-| `--scribdown-color-danger`         | `#a8504a` | `#db847a` | 错误态                         |
-| `--scribdown-color-warning`        | `#8d6432` | `#d3a45f` | Unsupported 态                 |
-| `--scribdown-color-code-ink`       | `#5e5483` | `#beacdc` | 代码块墨色，与正文文字色区分   |
+| Token                              | 浅色      | 暗色      | 说明                                          |
+| ---------------------------------- | --------- | --------- | --------------------------------------------- |
+| `--scribdown-color-bg`             | `#e4ddcc` | `#0f1517` | 桌面背景：夏日午后暖米灰 / 月夜森林深蓝绿近黑 |
+| `--scribdown-color-surface`        | `#f1ecdf` | `#172024` | 正文画纸（柔和宣纸 / 深蓝绿纸面）、卡片表面   |
+| `--scribdown-color-text-primary`   | `#3a352e` | `#d7ded6` | 正文主墨色（深褐墨 / 月光墨）                 |
+| `--scribdown-color-text-secondary` | `#6b6458` | `#93a49f` | 辅助说明、次标题（石墨 / 雾灰绿）             |
+| `--scribdown-color-accent`         | `#4a6e55` | `#8fc2a3` | 主题强调色（苔绿），表格、重点与交互态        |
+| `--scribdown-color-link`           | `#3f6788` | `#8db7d4` | 水色铅笔：链接、焦点与纸面四角构图线          |
+| `--scribdown-color-link-visited`   | `#6a5d8e` | `#ada9d8` | 暮紫：链接 visited 态                         |
+| `--scribdown-color-mark`           | `#d8c592` | `#807145` | 麦穗蜡笔：`<mark>` 高亮底色                   |
+| `--scribdown-color-border`         | `#9a907e` | `#5d7072` | 铅笔线：轻描边、轨道与分隔线                  |
+| `--scribdown-color-danger`         | `#a54b3f` | `#dc9a90` | 朱色铅笔：删除线、危险与失败态                |
+| `--scribdown-color-warning`        | `#8c5d38` | `#d6b07c` | 赭石：警告与 Unsupported 态                   |
+| `--scribdown-color-code-ink`       | `#6a5d8e` | `#ada9d8` | 暮紫：代码块结构墨色                          |
+| `--scribdown-color-diagram-ink`    | `#94603f` | `#d6a47c` | 赭土：Mermaid 图表结构墨色                    |
+
+装饰级蜡笔色板（仅用于外圈、侧条、短涂抹、相纸胶带与低透明淡底）：
+
+| Token                            | 浅色      | 暗色      | 说明                    |
+| -------------------------------- | --------- | --------- | ----------------------- |
+| `--scribdown-color-crayon-sky`   | `#a9b9c2` | `#435f6f` | 灰青蜡笔（信息 / Note） |
+| `--scribdown-color-crayon-grass` | `#b0b99a` | `#486250` | 橄榄灰绿（提示 / Tip）  |
+| `--scribdown-color-crayon-sun`   | `#d8c592` | `#807145` | 麦穗土黄（高亮 / 胶带） |
+| `--scribdown-color-crayon-blush` | `#d4b1a2` | `#765452` | 赭粉蜡笔（警示 / 胶带） |
+| `--scribdown-color-crayon-lilac` | `#bab3c6` | `#575474` | 灰藤紫（重要 / 胶带）   |
+| `--scribdown-color-crayon-clay`  | `#ccb092` | `#6f5a46` | 赭土蜡笔（暖调 / 胶带） |
 
 引用块的四个颜色由上表派生，两套主题的配比不同：
 
@@ -51,13 +63,15 @@ Token 分两层：
 
 ## 纸面与阴影
 
-| Token                      | 浅色                               | 暗色                            | 说明                                       |
-| -------------------------- | ---------------------------------- | ------------------------------- | ------------------------------------------ |
-| `--scribdown-paper-grain`  | `rgba(138, 106, 58, 0.34)`         | `rgba(207, 230, 223, 0.12)`     | 画纸纤维纸纹着色（配合 `paper-grain.svg`） |
-| `--scribdown-paper-edge`   | `rgba(168, 138, 98, 0.46)`         | `rgba(104, 84, 62, 0.48)`       | 正文纸片裁切外缘细边色                     |
-| `--scribdown-paper-shadow` | 轻量贴桌接触柔影                   | 夜间贴桌接触柔影                | 正文纸片载体的干净外阴影                   |
-| `--scribdown-shadow-sm`    | `2px 3px 0 rgba(47, 38, 32, 0.13)` | `2px 3px 0 rgba(0, 0, 0, 0.36)` | 轻浮起感                                   |
-| `--scribdown-shadow-md`    | `4px 6px 0 rgba(47, 38, 32, 0.18)` | `4px 6px 0 rgba(0, 0, 0, 0.48)` | 卡片与浮层阴影                             |
+| Token                         | 浅色                                 | 暗色                              | 说明                                       |
+| ----------------------------- | ------------------------------------ | --------------------------------- | ------------------------------------------ |
+| `--scribdown-paper-grain`     | `rgba(138, 106, 58, 0.34)`           | `rgba(207, 230, 223, 0.12)`       | 画纸纤维纸纹着色（配合 `paper-grain.svg`） |
+| `--scribdown-paper-edge`      | `rgba(154, 144, 126, 0.42)`          | `rgba(93, 112, 114, 0.45)`        | 正文纸片裁切外缘细边色                     |
+| `--scribdown-paper-shadow`    | 轻量贴桌接触柔影                     | 夜间贴桌接触柔影                  | 正文纸片载体的干净外阴影                   |
+| `--scribdown-peg-shadow`      | `inset 0 1px 2px rgba(58,53,46,.24)` | `inset 0 1px 2px rgba(0,0,0,.58)` | 顶部居中动画用纸定位孔内凹阴影             |
+| `--scribdown-viewer-backdrop` | `rgba(44, 39, 34, 0.84)`             | `rgba(8, 12, 14, 0.88)`           | 图片 / Mermaid 全屏查看器柔和暗幕遮罩      |
+| `--scribdown-shadow-sm`       | `2px 3px 0 rgba(47, 38, 32, 0.13)`   | `2px 3px 0 rgba(0, 0, 0, 0.36)`   | 轻浮起感                                   |
+| `--scribdown-shadow-md`       | `4px 6px 0 rgba(47, 38, 32, 0.18)`   | `4px 6px 0 rgba(0, 0, 0, 0.48)`   | 卡片与浮层阴影                             |
 
 浮层与组件阴影采用零模糊的偏移写法，保留手绘"墨晕"感；正文纸片载体（`.scribdown-markdown`）保持干净均匀的表面底色，仅以细纸口边线与轻柔外接触影与底层背景区分。
 
