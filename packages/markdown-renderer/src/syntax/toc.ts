@@ -28,6 +28,7 @@ import GithubSlugger from "github-slugger";
 import type { Link, Paragraph, Root } from "mdast";
 import { visit } from "unist-util-visit";
 
+import { findAnchorTargetElement } from "../core/anchor";
 import { extractNodeText, type Toc, type TocItem, type TocList, type TocToggle } from "../core/ast";
 
 /**
@@ -635,15 +636,8 @@ function hydrateToc(
       if (!rawTargetId) {
         return;
       }
-      // 目标标题元素：优先按原文匹配，失败再尝试解码兜底（兼容被编码的中文 id）。
-      let targetElement = ownerDocument.getElementById(rawTargetId);
-      if (!targetElement) {
-        try {
-          targetElement = ownerDocument.getElementById(decodeURIComponent(rawTargetId));
-        } catch {
-          targetElement = null;
-        }
-      }
+      // 目标标题元素：统一由 findAnchorTargetElement 执行原文匹配与解码兜底。
+      const targetElement = findAnchorTargetElement(ownerDocument, rawTargetId);
       if (targetElement) {
         scrollToHeading(targetElement);
       }

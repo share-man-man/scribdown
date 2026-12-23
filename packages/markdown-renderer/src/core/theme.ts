@@ -7,6 +7,8 @@ import {
   ThemePreference
 } from "@scribdown/shared";
 
+import { readSafeStorage, writeSafeStorage } from "./safe-storage";
+
 /**
  * 读取本地存储中显式保存的主题偏好；未保存或不可访问时返回 undefined，
  * 便于区分“用户尚未在工具栏设置过主题（保留宿主当前主题类）”与“已显式选择偏好”。
@@ -14,13 +16,9 @@ import {
  * @returns 已保存的主题偏好，缺失或非法时返回 undefined。
  */
 export function readStoredThemePreference(ownerDocument: Document): ThemePreference | undefined {
-  try {
-    /** 本地存储中保存的原始主题偏好字符串。 */
-    const stored = ownerDocument.defaultView?.localStorage.getItem(THEME_PREFERENCE_STORAGE_KEY);
-    return isThemePreference(stored) ? stored : undefined;
-  } catch {
-    return undefined;
-  }
+  /** 本地存储中保存的原始主题偏好字符串。 */
+  const stored = readSafeStorage(ownerDocument, THEME_PREFERENCE_STORAGE_KEY);
+  return isThemePreference(stored) ? stored : undefined;
 }
 
 /**
@@ -38,14 +36,11 @@ export function loadThemePreference(ownerDocument: Document): ThemePreference {
  * @param preference 待保存的主题偏好。
  */
 export function saveThemePreference(ownerDocument: Document, preference: ThemePreference): void {
-  try {
-    ownerDocument.defaultView?.localStorage.setItem(
-      THEME_PREFERENCE_STORAGE_KEY,
-      normalizeThemePreference(preference)
-    );
-  } catch {
-    // 存储不可用时不阻断本次阅读的主题切换。
-  }
+  writeSafeStorage(
+    ownerDocument,
+    THEME_PREFERENCE_STORAGE_KEY,
+    normalizeThemePreference(preference)
+  );
 }
 
 /**

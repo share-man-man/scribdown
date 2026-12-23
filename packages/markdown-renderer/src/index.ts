@@ -38,8 +38,10 @@ import { remarkHighlightMark } from "./syntax/highlight-mark";
 import { hydrateMathBlocks, remarkMathBoundaries, typesetMarkdownMath } from "./syntax/math";
 import { hydrateMarkdownTables } from "./syntax/tables";
 import { hydrateToc, remarkTableOfContents } from "./syntax/toc";
-import { applyContentWidth, loadContentWidth, mountPageToolbar } from "./toolbar";
+import { mountPageToolbar } from "./shell/mount";
+import { applyContentWidth, loadContentWidth } from "./shell/preferences";
 
+export { findAnchorTargetElement } from "./core/anchor";
 export { applyContentDensity, normalizeContentDensity } from "./core/content-density";
 export { resolveMarkdownPreviewThemeClass, withPreparedMarkdownForPrint } from "./core/print";
 export {
@@ -214,7 +216,7 @@ export function mountMarkdownToolbar(
   /** 宿主未显式注入时，从所属窗口读取语言，保证“跟随应用语言”可恢复初始语言。 */
   const hostLocale = options.hostLocale ?? ownerDocument.defaultView.navigator.language;
   // 关键步骤：恢复上次保存的内容宽度，再挂载工具栏。
-  applyContentWidth(ownerDocument, loadContentWidth());
+  applyContentWidth(ownerDocument, loadContentWidth(ownerDocument));
   mountPageToolbar(ownerDocument, container, options.scrollToHeading ?? defaultScrollToHeading, {
     ...options,
     hostLocale

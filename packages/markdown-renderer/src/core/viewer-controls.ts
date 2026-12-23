@@ -4,26 +4,25 @@
 
 import {
   CRAYON_DOT_CLASS_NAME,
-  UI_ICON_CLASS_NAME,
-  UI_ICON_VARIANT_CLASS_NAMES,
   VIEWER_CONTROL_BUTTON_CLASS_NAME,
   VIEWER_ZOOM_GROUP_CLASS_NAME,
   VIEWER_ZOOM_VALUE_CLASS_NAME
 } from "@scribdown/shared";
 
+import { createUiIconMarkup } from "./ui-icon";
 import { VIEWER_ZOOM_IN_TEXT, VIEWER_ZOOM_OUT_TEXT } from "./viewer-shared";
 
-// 查看器选择模式手绘图标（单色 SVG mask，颜色随 currentColor 注入）。
-const VIEWER_SELECT_MODE_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.selectMode}" aria-hidden="true"></span>`;
+/** 查看器选择模式手绘图标（单色 SVG mask，颜色随 currentColor 注入）。 */
+const VIEWER_SELECT_MODE_ICON_SVG = createUiIconMarkup("selectMode");
 
-// 查看器拖拽模式手绘图标。
-const VIEWER_DRAG_MODE_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.dragMode}" aria-hidden="true"></span>`;
+/** 查看器拖拽模式手绘图标。 */
+const VIEWER_DRAG_MODE_ICON_SVG = createUiIconMarkup("dragMode");
 
-// 查看器重置缩放手绘图标。
-const VIEWER_RESET_ZOOM_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.resetZoom}" aria-hidden="true"></span>`;
+/** 查看器重置缩放手绘图标。 */
+const VIEWER_RESET_ZOOM_ICON_SVG = createUiIconMarkup("resetZoom");
 
-// 查看器关闭手绘图标（单色钢笔叉，颜色随 currentColor 注入）。
-const VIEWER_CLOSE_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.close}" aria-hidden="true"></span>`;
+/** 查看器关闭手绘图标（单色钢笔叉，颜色随 currentColor 注入）。 */
+const VIEWER_CLOSE_ICON_SVG = createUiIconMarkup("close");
 
 /**
  * 共用缩放控件的可访问名称。

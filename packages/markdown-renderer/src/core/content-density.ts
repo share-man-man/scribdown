@@ -10,6 +10,8 @@ import {
   DEFAULT_CONTENT_DENSITY
 } from "@scribdown/shared";
 
+import { readSafeStorage, writeSafeStorage } from "./safe-storage";
+
 /**
  * 限制滑块值并吸附步进，非法数值恢复标准排版。
  * @param density 待校验的间距百分比。
@@ -29,18 +31,14 @@ export function normalizeContentDensity(density: number): number {
  * @returns 校验后的间距百分比。
  */
 export function loadContentDensity(ownerDocument: Document): number {
-  try {
-    /** 宿主本地存储中的原始值。 */
-    const stored = ownerDocument.defaultView?.localStorage.getItem(CONTENT_DENSITY_STORAGE_KEY);
-    if (!stored?.trim()) return DEFAULT_CONTENT_DENSITY;
-    /** 旧版档位映射，避免升级后丢失用户选择。 */
-    const legacyPreset = CONTENT_DENSITY_PRESETS.find((preset) => preset.value === stored);
-    return normalizeContentDensity(
-      legacyPreset ? legacyPreset.spacing * CONTENT_DENSITY_PERCENT_SCALE : Number(stored)
-    );
-  } catch {
-    return DEFAULT_CONTENT_DENSITY;
-  }
+  /** 宿主本地存储中的原始值。 */
+  const stored = readSafeStorage(ownerDocument, CONTENT_DENSITY_STORAGE_KEY);
+  if (!stored?.trim()) return DEFAULT_CONTENT_DENSITY;
+  /** 旧版档位映射，避免升级后丢失用户选择。 */
+  const legacyPreset = CONTENT_DENSITY_PRESETS.find((preset) => preset.value === stored);
+  return normalizeContentDensity(
+    legacyPreset ? legacyPreset.spacing * CONTENT_DENSITY_PERCENT_SCALE : Number(stored)
+  );
 }
 
 /**
@@ -49,14 +47,11 @@ export function loadContentDensity(ownerDocument: Document): number {
  * @param density 用户选择的间距百分比。
  */
 export function saveContentDensity(ownerDocument: Document, density: number): void {
-  try {
-    ownerDocument.defaultView?.localStorage.setItem(
-      CONTENT_DENSITY_STORAGE_KEY,
-      String(normalizeContentDensity(density))
-    );
-  } catch {
-    // 存储不可用时不阻断滑块交互。
-  }
+  writeSafeStorage(
+    ownerDocument,
+    CONTENT_DENSITY_STORAGE_KEY,
+    String(normalizeContentDensity(density))
+  );
 }
 
 /**

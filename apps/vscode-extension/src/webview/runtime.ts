@@ -1,6 +1,7 @@
 import morphdom from "morphdom";
 import "./print-page";
 import {
+  findAnchorTargetElement,
   hydrateMarkdown,
   mountMarkdownToolbar,
   resolveMarkdownPreviewThemeClass
@@ -171,26 +172,6 @@ export interface VscodePreviewRuntimeBootstrapOptions {
  * command: 链接可直接执行任意 VS Code 命令，渲染的是不可信 Markdown，必须屏蔽。
  */
 const BLOCKED_LINK_SCHEME_PATTERN = /^command:/i;
-
-/**
- * 按锚点 id 查找目标元素：优先按原文匹配，失败再尝试解码兜底（兼容被编码的中文 id）。
- * @param rawAnchorId 锚点 id 原文（不含前导 #）。
- * @returns 命中的目标元素；未命中时返回 null。
- */
-function findAnchorTargetElement(rawAnchorId: string): HTMLElement | null {
-  // 按原文命中的目标元素。
-  const directTarget = document.getElementById(rawAnchorId);
-
-  if (directTarget) {
-    return directTarget;
-  }
-
-  try {
-    return document.getElementById(decodeURIComponent(rawAnchorId));
-  } catch {
-    return null;
-  }
-}
 
 /**
  * 运行时消息的最小标准结构。
@@ -397,7 +378,7 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
           return;
         }
         // 锚点 id（去掉前导 #）对应的目标元素。
-        const targetElement = findAnchorTargetElement(rawHref.slice(1));
+        const targetElement = findAnchorTargetElement(document, rawHref.slice(1));
         if (!targetElement) {
           return;
         }
@@ -642,7 +623,7 @@ export function bootstrapVscodePreviewRuntime(options: VscodePreviewRuntimeBoots
       }
 
       // 锚点对应的目标元素（原文与解码兜底双重匹配）。
-      const anchorTargetElement = findAnchorTargetElement(anchorId);
+      const anchorTargetElement = findAnchorTargetElement(document, anchorId);
 
       // 关键步骤：跨文件链接打开新文档后按锚点定位章节；未命中时保持默认位置。
       anchorTargetElement?.scrollIntoView({ behavior: "smooth", block: "start" });

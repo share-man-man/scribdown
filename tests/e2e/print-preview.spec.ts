@@ -9,12 +9,10 @@ import {
   MERMAID_FALLBACK_TEXT_CLASS_NAME,
   MERMAID_FIGURE_FAILED_CLASS_NAME,
   MERMAID_FIGURE_LOADED_CLASS_NAME,
+  SCRIBDOWN_THEME_DARK_CLASS_NAME,
+  SCRIBDOWN_THEME_LIGHT_CLASS_NAME,
   TABLE_PRINT_GROUPS_CLASS_NAME
 } from "../../packages/shared/src/class-names";
-import {
-  SCRIBDOWN_THEME_DARK_CLASS_NAME,
-  SCRIBDOWN_THEME_LIGHT_CLASS_NAME
-} from "../../packages/shared/src/constants";
 
 /** 使用真实样式入口与代表性的已渲染正文结构，无需开发服务器或外部图片。 */
 const fixtureUrl = pathToFileURL(resolve("tests/e2e/fixtures/print-preview.html")).href;
