@@ -1,9 +1,9 @@
 ---
-"@scribdown/browser-extension": minor
-"scribdown-markdown-preview": minor
-"@scribdown/markdown-renderer": minor
-"@scribdown/shared": minor
-"@scribdown/ui-handdrawn": minor
+"@scribdown/browser-extension": major
+"scribdown-markdown-preview": major
+"@scribdown/markdown-renderer": major
+"@scribdown/shared": major
+"@scribdown/ui-handdrawn": major
 ---
 
 全面重构「手稿（Manuscript）」视觉画风并增强工具栏与全屏阅读体验：
