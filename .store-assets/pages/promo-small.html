@@ -1,107 +1,180 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <title>Scribdown 小型宣传图块</title>
     <!--
       Chrome 商店小型宣传图块（440x280）。
-
-      这是设计稿而非截图：440x280 太小，塞真实界面只会糊成色块。
-      配色取自 packages/ui-handdrawn/src/styles/tokens.css 的浅色调色板，
-      字体走扩展构建产物里的 content.css（路径由 manifest.json 固定，
-      不随构建哈希变化）。
+      对齐「手稿 Manuscript」画风：柔和宣纸底色 + 纸纹 + 四角水色铅笔构图角线 +
+      麦穗蜡笔下划线；无 alpha 通道、铺满画布不留白边。
     -->
-    <link rel="stylesheet" href="/content-scripts/content.css" />
+    <link rel="stylesheet" href="/content-scripts/file.css" />
     <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-      /* 商店会自行裁切，宣传图必须铺满画布、不留白边、不做圆角 */
-      html, body {
+      /* 商店会自行裁切，宣传图必须铺满画布、不留白边、不做圆角、不带透明通道。 */
+      html,
+      body {
         width: 440px;
         height: 280px;
         overflow: hidden;
       }
+
       body {
-        background: #ebe1c8;
+        position: relative;
+        isolation: isolate;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 18px;
-        position: relative;
-        color: #2f2620;
+        background-color: var(--scribdown-color-surface, #f1ecdf);
+        background-image: radial-gradient(
+          95% 90% at 50% 18%,
+          rgba(241, 236, 223, 0.96) 0%,
+          rgba(228, 221, 204, 0.88) 100%
+        );
+        color: var(--scribdown-color-text-primary, #3a352e);
+        -webkit-font-smoothing: antialiased;
       }
 
-      /* 纸张纹理：与渲染页的暖色纸面呼应，避免大块死板的纯色 */
-      body::before {
-        content: '';
+      /* 宣纸纤维纹理铺于底层（z-index: -1），不覆盖文字。 */
+      body::after {
+        content: "";
         position: absolute;
         inset: 0;
-        background:
-          radial-gradient(90% 80% at 50% 8%, rgba(248, 240, 219, 0.95) 0%, rgba(248, 240, 219, 0) 70%),
-          repeating-linear-gradient(90deg, rgba(132, 96, 44, 0.05) 0 1px, transparent 1px 26px),
-          repeating-linear-gradient(0deg, rgba(67, 107, 91, 0.045) 0 1px, transparent 1px 26px);
+        z-index: -1;
+        pointer-events: none;
+        background-color: var(--scribdown-paper-grain);
+        -webkit-mask: var(--scribdown-brush-paper-grain) 0 0 /
+          var(--scribdown-brush-paper-grain-tile) repeat;
+        mask: var(--scribdown-brush-paper-grain) 0 0 / var(--scribdown-brush-paper-grain-tile)
+          repeat;
+      }
+
+      /* 四角水色铅笔构图角线。 */
+      .trim {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        pointer-events: none;
+        background-color: var(--scribdown-color-link, #3f6788);
+        opacity: 0.48;
+        -webkit-mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+        mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+      }
+      .trim--tl {
+        top: 14px;
+        left: 14px;
+      }
+      .trim--tr {
+        top: 14px;
+        right: 14px;
+        transform: scaleX(-1);
+      }
+      .trim--bl {
+        bottom: 14px;
+        left: 14px;
+        transform: scaleY(-1);
+      }
+      .trim--br {
+        bottom: 14px;
+        right: 14px;
+        transform: scale(-1, -1);
       }
 
       .stack {
         position: relative;
+        z-index: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 14px;
+        gap: 13px;
       }
 
       .mark {
-        width: 78px;
-        height: 78px;
+        width: 72px;
+        height: 72px;
         display: block;
-        filter: drop-shadow(3px 4px 0 rgba(47, 38, 32, 0.16));
+        transform: rotate(-3deg);
+        filter: drop-shadow(2px 3px 0 rgba(58, 53, 46, 0.14));
       }
 
       .wordmark {
-        font-family: 'LXGW WenKai Screen', 'Kaiti SC', serif;
-        font-size: 50px;
-        line-height: 1;
+        position: relative;
+        isolation: isolate;
+        padding: 0 6px;
+        font-family: var(--scribdown-font-heading);
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1.05;
         letter-spacing: 0.01em;
       }
 
-      /* 手绘风下划线，呼应渲染页标题的笔触 */
-      .wordmark::after {
-        content: '';
-        display: block;
-        height: 4px;
-        margin-top: 8px;
-        border-radius: 999px;
-        background: #d7ab48;
-        transform: rotate(-0.5deg);
+      /* 麦穗蜡笔宽色带，与正文 h1 高光一脉相承。 */
+      .wordmark::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -6px;
+        right: -8px;
+        bottom: 1px;
+        height: 15px;
+        background-color: var(--scribdown-color-crayon-sun, #d8c592);
+        opacity: var(--scribdown-crayon-under-opacity, 0.85);
+        -webkit-mask-image:
+          linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 16px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        -webkit-mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width, 200px) 100%;
+        -webkit-mask-repeat: no-repeat, repeat-x;
+        -webkit-mask-composite: source-in, source-over;
+        mask-image:
+          linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 16px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width, 200px) 100%;
+        mask-repeat: no-repeat, repeat-x;
+        mask-composite: intersect, add;
       }
 
       .tagline {
-        font-family: 'Noto Serif SC Variable', 'Songti SC', serif;
-        font-size: 19px;
-        color: #5d5044;
+        font-family: var(--scribdown-font-body);
+        font-size: 18px;
+        color: var(--scribdown-color-text-secondary, #6b6458);
         letter-spacing: 0.01em;
       }
     </style>
   </head>
   <body>
+    <i class="trim trim--tl" aria-hidden="true"></i>
+    <i class="trim trim--tr" aria-hidden="true"></i>
+    <i class="trim trim--bl" aria-hidden="true"></i>
+    <i class="trim trim--br" aria-hidden="true"></i>
+
     <div class="stack">
       <img class="mark" src="/icons/icon-128.png" alt="" />
       <div class="wordmark">Scribdown</div>
-      <div class="tagline">Markdown, rendered in place</div>
+      <div class="tagline">Markdown, like sketchbook notes</div>
     </div>
+
     <script>
       /** 供截图脚本轮询的就绪标记。 */
       window.__assetReady = false;
 
-      // 字体来自本地 WOFF2，未加载完就截图会拍到回退字体
-      Promise.all([document.fonts.ready, new Promise((resolve) => window.addEventListener('load', resolve))]).then(
-        () => {
-          setTimeout(() => {
-            window.__assetReady = true;
-          }, 300);
-        },
-      );
+      Promise.all([
+        document.fonts.ready,
+        new Promise((resolve) => window.addEventListener("load", resolve))
+      ]).then(() => {
+        setTimeout(() => {
+          window.__assetReady = true;
+        }, 300);
+      });
     </script>
   </body>
 </html>

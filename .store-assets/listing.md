@@ -38,9 +38,9 @@ Turn plain .md pages into warm, hand-drawn reading notes — the moment you open
 
 No setup, no clutter. Scribdown replaces Chrome's harsh plain-text view with soft paper texture, organic ink borders, and calm typography made for comfortable reading.
 
-• Warm Paper & Night Mode: Light cream paper and dark sepia themes follow your system automatically, down to hand-drawn icons, checkboxes, and scrollbars.
-• Beautiful, Clear Layout: Headings, callouts, tables, checklists, code blocks, math formulas, and flowcharts are neatly styled — click images or diagrams to zoom and inspect fullscreen.
-• Effortless Reading Controls: Browse long docs with a resizable outline sidebar, tune page width and spacing to your liking, copy any block in one click, or export a clean PDF.
+• Soft Paper & Moonlit Forest Mode: Switch effortlessly between light rice paper, Moonlit Forest dark mode, or system theme — down to hand-drawn icons, checkboxes, and crayon scrollbars.
+• Beautiful, Clear Layout: Headings, callouts, tables, checklists, code blocks, math formulas, and hand-drawn flowcharts are neatly styled — click images or diagrams to inspect fullscreen.
+• Effortless Reading Controls: Browse long docs with a resizable outline sidebar, tune page width and spacing, minimize the toolbar out of your way, copy any block in one click, or export a clean PDF.
 • Works with Local Files: Enable "Allow access to file URLs" to preview local .md files with automatic refresh as you edit.
 • Quiet & Private: Flip one switch to return to plain text anytime. No accounts, no tracking, no analytics — available in 10 languages and paired with a matching VS Code extension.
 
@@ -56,9 +56,9 @@ GitHub: https://github.com/share-man-man/scribdown
 
 无需配置，没有干扰。Scribdown 用柔和的暖纸质感、细腻的手绘墨线与舒展的排版，替代浏览器冰冷的纯文本页面，让长文阅读更轻松、更专注。
 
-• 暖纸与夜读双主题：浅色暖米纸与夜间暗褐主题自动跟随系统，从边框、图标、复选框到滚动条都保持统一手绘质感。
-• 清晰耐看的内容排版：标题、提示块、表格、任务清单、代码、公式与流程图皆井然有序；图片与图表支持缩放和全屏细看。
-• 顺手又克制的阅读工具：可折叠调宽的目录侧栏快速定位章节，页面宽度与排版松紧随心调节，支持一键复制与干净的分页 PDF 导出。
+• 柔和宣纸与月夜森林双主题：支持跟随系统或工具栏一键切换浅色/暗色主题，从边框、图标、复选框到蜡笔滚动条保持统一手稿质感。
+• 清晰耐看的内容排版：标题、提示块、表格、任务清单、代码、公式与手绘流程图皆井然有序；图片与图表支持全屏撑满与无损矢量缩放。
+• 顺手又克制的阅读工具：可折叠调宽的目录侧栏快速定位章节，页面宽度与排版松紧随心调节，支持最小化工具栏、一键复制与干净的分页 PDF 导出。
 • 本地文件自动跟进：开启「允许访问文件网址」即可预览电脑上的 .md 文件，编辑保存后自动刷新。
 • 随时关闭，隐私安心：弹窗一键切回纯文本；无账号、无追踪、无统计，支持 10 种界面语言，并提供同款 VS Code 插件。
 
@@ -74,9 +74,9 @@ GitHub：https://github.com/share-man-man/scribdown
 
 無需設定，沒有干擾。Scribdown 以柔和的暖紙質感、細膩的手繪墨線與舒展排版，取代瀏覽器生硬的純文字畫面，讓長文閱讀更輕鬆、更專注。
 
-• 暖紙與夜讀雙主題：淺色暖米紙與夜間暗褐主題自動跟隨系統，從邊框、圖示、核取方塊到捲軸都維持一致的手繪風格。
-• 清晰耐看的內容排版：標題、提示區塊、表格、任務清單、程式碼、公式與流程圖井然有序；圖片與圖表支援縮放與全螢幕細看。
-• 順手又克制的閱讀工具：可收合調寬的目錄側欄快速跳轉章節，自由微調頁面寬度與閱讀疏密，並支援一鍵複製與乾淨的分頁 PDF 匯出。
+• 柔和宣紙與月夜森林雙主題：支援跟隨系統或工具列一鍵切換淺色/暗色主題，從邊框、圖示、核取方塊到蠟筆捲軸都維持一致的手稿風格。
+• 清晰耐看的內容排版：標題、提示區塊、表格、任務清單、程式碼、公式與手繪流程圖井然有序；圖片與圖表支援全螢幕撐滿與無損向量縮放。
+• 順手又克制的閱讀工具：可收合調寬的目錄側欄快速跳轉章節，自由微調頁面寬度與閱讀疏密，支援最小化工具列、一鍵複製與乾淨的分頁 PDF 匯出。
 • 本機檔案自動更新：開啟「允許存取檔案網址」即可預覽電腦中的 .md 檔案，編輯存檔後自動跟進。
 • 隨時切換，隱私安心：彈出視窗一鍵回到純文字；無帳號、無追蹤、無統計，支援 10 種介面語言，並提供同款 VS Code 擴充功能。
 
