@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 构建「手稿 Manuscript」画风原型页：
- * 解析 packages/ui-handdrawn/src/styles/brushes.css 的画材登记，把对应 SVG 内联为 data URI
+ * 解析 packages/ui-handdrawn/src/styles/base/brushes.css 的画材登记，把对应 SVG 内联为 data URI
  * （静态页以 file:// 或独立路径打开时，mask-image 受 CORS 限制无法引用相对资源），
  * 替换模板中的 \/*@BRUSH_ASSETS@*\/ 占位，输出到文档站静态目录。
  *
@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 /** 仓库根目录。 */
 const repoRoot = new URL("../", import.meta.url);
 /** 画材登记样式表。 */
-const brushesCssUrl = new URL("packages/ui-handdrawn/src/styles/brushes.css", repoRoot);
+const brushesCssUrl = new URL("packages/ui-handdrawn/src/styles/base/brushes.css", repoRoot);
 /** 画材资产目录。 */
 const assetsDirectory = new URL("packages/ui-handdrawn/src/assets/", repoRoot);
 /** 原型模板。 */
@@ -42,8 +42,9 @@ function toDataUri(fileName) {
  * @returns {string} 注入到模板的 CSS 文本。
  */
 function buildBrushVariables(brushesCss) {
-  /** 资产 URL 变量：--scribdown-brush-xxx: url("../assets/yyy.svg"); */
-  const urlPattern = /(--scribdown-brush-[a-z0-9-]+):\s*url\("\.\.\/assets\/([a-z0-9-]+\.svg)"\);/g;
+  /** 资产 URL 变量：--scribdown-brush-xxx: url("../../assets/yyy.svg"); */
+  const urlPattern =
+    /(--scribdown-brush-[a-z0-9-]+):\s*url\("(?:\.\.\/)+assets\/([a-z0-9-]+\.svg)"\);/g;
   /** 尺寸类变量：值以数字开头（平铺尺寸、出头量）。 */
   const sizePattern = /(--scribdown-brush-[a-z0-9-]+):\s*([0-9][^;]*);/g;
   /** 输出行。 */

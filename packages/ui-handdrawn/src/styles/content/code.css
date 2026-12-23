@@ -17,7 +17,8 @@
   box-decoration-break: clone;
 }
 
-/* CodeBlock：暮紫主题手绘外框 + 顶部 chrome（pencil-hatch / pencil-ring 语言标签 / 通用手绘复制按钮） + 正文 + 行号。 */
+/* CodeBlock：暮紫主题手绘外框（.scribdown-frame）+ 顶部斜排线 chrome（.scribdown-chrome-bar）
+   + 铅笔圈注语言标签（.scribdown-ring-badge）+ 通用手绘复制按钮 + 正文 + 行号。 */
 .scribdown-markdown .scribdown-code-block {
   /* 暮紫代码块墨色：统一用于外框、顶部斜排线、语言标签、复制按钮与行号滚动阴影。 */
   --scribdown-code-ink: var(--scribdown-color-code-ink);
@@ -69,8 +70,20 @@
   z-index: 3;
 }
 
-/* 顶部 chrome：使用相对定位并处于文档流内，避免依赖外层预留 padding。 */
+/* 顶部 chrome：复用 primitives/chrome-bar.css 的斜排线底纹与底部钢笔手绘边线。 */
 .scribdown-markdown .scribdown-code-block__chrome {
+  --scribdown-chrome-ink: var(--scribdown-code-ink);
+  --scribdown-chrome-hatch-fill: var(--scribdown-code-chrome-hatch-fill);
+  --scribdown-chrome-hatch-z-index: 0;
+  --scribdown-chrome-divider-brush: var(--scribdown-frame-edge-horizontal);
+  --scribdown-chrome-divider-tile: var(--scribdown-frame-edge-tile-horizontal);
+  --scribdown-chrome-divider-offset: var(--scribdown-frame-offset-top, 40%);
+  --scribdown-chrome-divider-pos-y: bottom;
+  --scribdown-chrome-divider-height: 6px;
+  --scribdown-chrome-divider-bottom: -1px;
+  --scribdown-chrome-divider-right: -1px;
+  --scribdown-chrome-divider-z-index: 2;
+
   position: relative;
   z-index: 2;
   isolation: isolate;
@@ -85,112 +98,19 @@
   pointer-events: none;
 }
 
-/* 关键步骤：chrome 背景纹理使用 pencil-hatch 平铺，颜色由 border token 注入。 */
-.scribdown-markdown .scribdown-code-block__chrome::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background-color: var(--scribdown-code-chrome-hatch-fill);
-  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
-    repeat;
-  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
-}
-
 /* 关键步骤：保证语言标签和复制按钮位于纹理层之上。 */
 .scribdown-markdown .scribdown-code-block__chrome > * {
   position: relative;
   z-index: 1;
 }
 
-/* 关键步骤：chrome 底部增加手绘边线，与代码块外框风格保持一致。 */
-.scribdown-markdown .scribdown-code-block__chrome::after {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  left: 0px;
-  right: -1px;
-  bottom: -1px;
-  height: 6px;
-  pointer-events: none;
-  background-image: var(--scribdown-frame-edge-horizontal);
-  background-repeat: repeat-x;
-  background-size: var(--scribdown-frame-edge-tile-horizontal);
-  background-position: 40% bottom;
-}
-
-@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-  .scribdown-markdown .scribdown-code-block__chrome::after {
-    background-color: var(--scribdown-code-ink);
-    background-image: none;
-    -webkit-mask-image: var(--scribdown-frame-edge-horizontal);
-    -webkit-mask-repeat: repeat-x;
-    -webkit-mask-size: var(--scribdown-frame-edge-tile-horizontal);
-    -webkit-mask-position: var(--scribdown-frame-offset-top, 40%) bottom;
-    -webkit-mask-mode: alpha;
-    mask-image: var(--scribdown-frame-edge-horizontal);
-    mask-repeat: repeat-x;
-    mask-size: var(--scribdown-frame-edge-tile-horizontal);
-    mask-position: var(--scribdown-frame-offset-top, 40%) bottom;
-    mask-mode: alpha;
-  }
-}
-
-/* 左侧语言标签：对齐原型使用 pencil-ring 铅笔圈注；文字保持端正可读，椭圆纸底与圈线背景随 --scribdown-rand 微旋。 */
+/* 左侧语言标签：复用 primitives/chrome-bar.css 的 .scribdown-ring-badge，此处注入暮紫色与随 --scribdown-rand 派生的圈注微旋。 */
 .scribdown-markdown .scribdown-code-block__lang {
-  --scribdown-lang-ring-rotate: calc(5.5deg * sin(29.3rad * var(--scribdown-rand, 0.27)));
-  --scribdown-lang-ring-shift-y: calc(0.7px * cos(41.7rad * var(--scribdown-rand, 0.27)));
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  min-height: 24px;
+  --scribdown-badge-ink: var(--scribdown-code-ink);
+  --scribdown-badge-ring-rotate: calc(5.5deg * sin(29.3rad * var(--scribdown-rand, 0.27)));
+  --scribdown-badge-ring-shift-y: calc(0.7px * cos(41.7rad * var(--scribdown-rand, 0.27)));
   margin-left: 8px;
-  padding: 1px 13px;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--scribdown-code-ink);
-  font-family: var(--scribdown-font-hand);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  text-align: center;
-  white-space: nowrap;
   pointer-events: auto;
-  user-select: none;
-}
-
-/* 椭圆宣纸托底：与外层 pencil-ring 同步旋转，托出语言文字并压住下方斜排线。 */
-.scribdown-markdown .scribdown-code-block__lang::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
-  transform: rotate(var(--scribdown-lang-ring-rotate))
-    translateY(var(--scribdown-lang-ring-shift-y));
-}
-
-.scribdown-markdown .scribdown-code-block__lang::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: -3px -3px -2px -3px;
-  pointer-events: none;
-  background-color: var(--scribdown-code-ink);
-  -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
-  transform: rotate(var(--scribdown-lang-ring-rotate))
-    translateY(var(--scribdown-lang-ring-shift-y));
 }
 
 /* 右上角复制按钮：复用通用 .scribdown-copy-button 的手绘轮廓与双态图标，此处仅注入代码块暮紫色。 */

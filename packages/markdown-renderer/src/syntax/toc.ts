@@ -4,8 +4,11 @@
  */
 
 import {
+  CRAYON_DOT_CLASS_NAME,
+  CRAYON_STROKE_CLASS_NAME,
   DISCLOSURE_SUMMARY_CLASS_NAME,
   FRAME_CLASS_NAME,
+  FRAME_PENCIL_CLASS_NAME,
   HEADING_MARK_CLASS_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
   TOC_CLASS_NAME,
@@ -184,8 +187,8 @@ function createTocNode(tocHeadings: TocHeading[], markerNode: Paragraph): Toc {
     data: {
       hName: "details",
       hProperties: {
-        // 关键步骤：目录根 opt-in 手绘边框，再由 toc.css 叠加目录自身样式。
-        className: [TOC_CLASS_NAME, FRAME_CLASS_NAME]
+        // 关键步骤：目录根显式 opt-in 8px 铅笔圆角边框，再由 toc.css 叠加目录自身样式。
+        className: [TOC_CLASS_NAME, FRAME_CLASS_NAME, FRAME_PENCIL_CLASS_NAME]
       }
     },
     children: [
@@ -338,7 +341,7 @@ function createTocToggleNode(): TocToggle {
       hName: "button",
       hProperties: {
         type: "button",
-        className: [TOC_TOGGLE_CLASS_NAME],
+        className: [TOC_TOGGLE_CLASS_NAME, CRAYON_DOT_CLASS_NAME],
         ariaExpanded: "true",
         ariaLabel: t("toc.toggle")
       }
@@ -360,7 +363,7 @@ function createTocLinkNode(tocItem: TocTreeItem): Link {
     url: `#${tocItem.id}`,
     data: {
       hProperties: {
-        className: [TOC_LINK_CLASS_NAME]
+        className: [TOC_LINK_CLASS_NAME, CRAYON_STROKE_CLASS_NAME]
       }
     },
     children: [
@@ -552,7 +555,7 @@ function createTocListItemElement(ownerDocument: Document, tocItem: TocTreeItem)
   if (hasChildren) {
     const toggleElement = ownerDocument.createElement("button");
     toggleElement.type = "button";
-    toggleElement.className = TOC_TOGGLE_CLASS_NAME;
+    toggleElement.className = `${TOC_TOGGLE_CLASS_NAME} ${CRAYON_DOT_CLASS_NAME}`;
     toggleElement.setAttribute("aria-expanded", "true");
     toggleElement.setAttribute("aria-label", t("toc.toggle"));
     itemElement.appendChild(toggleElement);
@@ -560,7 +563,7 @@ function createTocListItemElement(ownerDocument: Document, tocItem: TocTreeItem)
 
   // 标题链接：叶子与分支完全相同，仅产出原生 <a href="#id">，跳转交给宿主锚点处理。
   const linkElement = ownerDocument.createElement("a");
-  linkElement.className = TOC_LINK_CLASS_NAME;
+  linkElement.className = `${TOC_LINK_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
   linkElement.href = `#${tocItem.id}`;
   linkElement.textContent = tocItem.text;
   itemElement.appendChild(linkElement);

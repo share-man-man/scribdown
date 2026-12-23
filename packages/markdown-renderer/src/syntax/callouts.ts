@@ -5,11 +5,14 @@ import {
   CALLOUT_MARKER_PATTERN,
   CALLOUT_META,
   CALLOUT_TITLE_CLASS_NAME,
+  CRAYON_WASH_CLASS_NAME,
   CalloutKind,
   CalloutToken,
   DETAILS_CONTAINER_NAME,
   DETAILS_CONTAINER_TITLE,
-  FRAME_CLASS_NAME
+  FRAME_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_CRAYON_CLASS_NAME
 } from "@scribdown/shared";
 import type { Blockquote, Root } from "mdast";
 import type {} from "mdast-util-to-hast";
@@ -30,7 +33,14 @@ function decorateCallout(node: Blockquote, kind: CalloutKind, title: string): vo
     hName: "div",
     hProperties: {
       ...node.data?.hProperties,
-      className: [CALLOUT_CLASS_NAME, FRAME_CLASS_NAME, CALLOUT_META[kind].className]
+      className: [
+        CALLOUT_CLASS_NAME,
+        FRAME_CLASS_NAME,
+        FRAME_CROSS_CLASS_NAME,
+        FRAME_CROSS_CRAYON_CLASS_NAME,
+        CRAYON_WASH_CLASS_NAME,
+        CALLOUT_META[kind].className
+      ]
     }
   };
   node.children.unshift({

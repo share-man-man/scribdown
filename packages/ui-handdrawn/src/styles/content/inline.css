@@ -42,8 +42,8 @@
 }
 
 .scribdown-markdown a:focus-visible {
-  outline: 2px solid var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
   border-radius: 2px;
 }
 

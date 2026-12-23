@@ -5,6 +5,9 @@
 
 import {
   FALLBACK_ICON_CLASS_NAME,
+  FRAME_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_DASHED_CLASS_NAME,
   VIDEO_ELEMENT_CLASS_NAME,
   VIDEO_FALLBACK_CLASS_NAME,
   VIDEO_FALLBACK_ICON_CLASS_NAME,
@@ -107,7 +110,7 @@ function createVideoFigureHast(videoNode: Element): Element {
       {
         type: "element",
         tagName: "span",
-        properties: { className: [VIDEO_FRAME_CLASS_NAME] },
+        properties: { className: [VIDEO_FRAME_CLASS_NAME, FRAME_CLASS_NAME] },
         children: [videoNode, createVideoFallbackHast(sourceUrl)]
       }
     ]
@@ -274,6 +277,8 @@ function updateMarkdownVideoState(videoElement: HTMLVideoElement): void {
   const isLoaded = videoElement.readyState >= videoElement.HAVE_CURRENT_DATA;
 
   frameElement.classList.toggle(VIDEO_FRAME_FAILED_CLASS_NAME, isFailed);
+  frameElement.classList.toggle(FRAME_CROSS_CLASS_NAME, isFailed);
+  frameElement.classList.toggle(FRAME_CROSS_DASHED_CLASS_NAME, isFailed);
   frameElement.classList.toggle(VIDEO_FRAME_LOADED_CLASS_NAME, isLoaded && !isFailed);
 }
 
@@ -289,7 +294,11 @@ function markMarkdownVideoFailed(videoElement: HTMLVideoElement): void {
     return;
   }
 
-  frameElement.classList.add(VIDEO_FRAME_FAILED_CLASS_NAME);
+  frameElement.classList.add(
+    VIDEO_FRAME_FAILED_CLASS_NAME,
+    FRAME_CROSS_CLASS_NAME,
+    FRAME_CROSS_DASHED_CLASS_NAME
+  );
   frameElement.classList.remove(VIDEO_FRAME_LOADED_CLASS_NAME);
 }
 

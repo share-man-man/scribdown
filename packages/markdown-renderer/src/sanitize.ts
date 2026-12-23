@@ -8,9 +8,16 @@ import {
   CALLOUT_CLASS_NAME,
   CALLOUT_META,
   CALLOUT_TITLE_CLASS_NAME,
+  CRAYON_DOT_CLASS_NAME,
+  CRAYON_STROKE_CLASS_NAME,
+  CRAYON_WASH_CLASS_NAME,
   DETAILS_CLASS_NAME,
   DISCLOSURE_SUMMARY_CLASS_NAME,
   FRAME_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_CRAYON_CLASS_NAME,
+  FRAME_CROSS_PENCIL_CLASS_NAME,
+  FRAME_PENCIL_CLASS_NAME,
   FRONTMATTER_CHROME_CLASS_NAME,
   FRONTMATTER_CLASS_NAME,
   FALLBACK_ICON_CLASS_NAME,
@@ -76,12 +83,15 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
   // details 元素的属性白名单（目录根 + 用户手写折叠块；分支已改用 button，不再用 details）。
   const detailsAttributes = [
     "open",
-    ["className", DETAILS_CLASS_NAME, FRAME_CLASS_NAME, TOC_CLASS_NAME] as [
-      string,
-      string,
-      string,
-      string
-    ]
+    [
+      "className",
+      DETAILS_CLASS_NAME,
+      FRAME_CLASS_NAME,
+      FRAME_PENCIL_CLASS_NAME,
+      FRAME_CROSS_CLASS_NAME,
+      FRAME_CROSS_PENCIL_CLASS_NAME,
+      TOC_CLASS_NAME
+    ] as [string, ...string[]]
   ];
   // summary 元素的属性白名单：目录根 summary 与折叠块共用的箭头 class。
   const summaryAttributes = [
@@ -97,7 +107,10 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
     "ariaLabelledBy",
     "dataFootnoteBackref",
     "dataFootnoteRef",
-    ["className", "data-footnote-backref", TOC_LINK_CLASS_NAME] as [string, string, string],
+    ["className", "data-footnote-backref", TOC_LINK_CLASS_NAME, CRAYON_STROKE_CLASS_NAME] as [
+      string,
+      ...string[]
+    ],
     "href"
   ];
   // button 元素的属性白名单：仅放行目录分支折叠按钮所需属性，禁止任何事件处理属性。
@@ -105,7 +118,7 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
     "type",
     "ariaExpanded",
     "ariaLabel",
-    ["className", TOC_TOGGLE_CLASS_NAME] as [string, string]
+    ["className", TOC_TOGGLE_CLASS_NAME, CRAYON_DOT_CLASS_NAME] as [string, ...string[]]
   ];
   // ol 元素的属性白名单。
   const orderedListAttributes = [
@@ -117,13 +130,17 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
       ...string[]
     ]
   ];
-  // div 元素的属性白名单：放行 frontmatter 元数据卡片容器与 chrome 的 class。
+  // div 元素的属性白名单：放行 frontmatter 元数据卡片容器与提示块的语义及原语 class。
   const divAttributes = [
     ...(defaultAttributes.div ?? []),
     [
       "className",
       FRONTMATTER_CLASS_NAME,
       FRAME_CLASS_NAME,
+      FRAME_PENCIL_CLASS_NAME,
+      FRAME_CROSS_CLASS_NAME,
+      FRAME_CROSS_CRAYON_CLASS_NAME,
+      CRAYON_WASH_CLASS_NAME,
       FRONTMATTER_CHROME_CLASS_NAME,
       CALLOUT_CLASS_NAME,
       ...Object.values(CALLOUT_META).map((meta) => meta.className)
@@ -150,6 +167,7 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
       FALLBACK_ICON_CLASS_NAME,
       IMAGE_FALLBACK_TEXT_CLASS_NAME,
       IMAGE_FALLBACK_SOURCE_CLASS_NAME,
+      FRAME_CLASS_NAME,
       VIDEO_FRAME_CLASS_NAME,
       VIDEO_FALLBACK_CLASS_NAME,
       VIDEO_FALLBACK_ICON_CLASS_NAME,
@@ -187,6 +205,11 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
   ];
   // source 元素的属性白名单（<video> 多源回退用）。
   const sourceAttributes = ["src", "type", "media"];
+  // table 元素的属性白名单：放行手绘钢笔圆角边框基类，便于原生与打印表格显式复用 frame.css。
+  const tableAttributes = [
+    ...(defaultAttributes.table ?? []),
+    ["className", FRAME_CLASS_NAME] as [string, string]
+  ];
   // abbr 元素的属性白名单：保留 title 以展示完整释义。
   const abbrAttributes = ["title"];
   // li 元素的属性白名单。目录条目 class 由统一前缀拼出正则，避免与 shared 常量漂移。
@@ -245,6 +268,7 @@ function createScribdownSanitizeSchema(): typeof defaultSchema {
       p: [...(defaultAttributes.p ?? []), ["className", CALLOUT_TITLE_CLASS_NAME]],
       dl: definitionListAttributes,
       span: spanAttributes,
+      table: tableAttributes,
       abbr: abbrAttributes,
       figure: figureAttributes,
       figcaption: figcaptionAttributes,

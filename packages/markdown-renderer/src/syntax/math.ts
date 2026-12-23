@@ -5,6 +5,8 @@
  */
 
 import {
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_DASHED_CLASS_NAME,
   MATH_CLASS_NAME,
   MATH_COPY_BUTTON_CLASS_NAME,
   MATH_DISPLAY_CLASS_NAME,
@@ -158,9 +160,9 @@ function renderDisplayMath(preAttributes: string, encodedSource: string): string
   if (result.html !== undefined) {
     return `<div class="${MATH_CLASS_NAME} ${MATH_DISPLAY_CLASS_NAME}"${preAttributes}><div class="${MATH_SCROLL_CLASS_NAME}">${result.html}</div></div>`;
   }
-  // 关键步骤：解析失败时展示原文与局部错误提示，不影响文档其余部分。
+  // 关键步骤：解析失败时展示原文与局部错误提示，并显式挂直角虚线出头框原语，不影响文档其余部分。
   return (
-    `<div class="${MATH_CLASS_NAME} ${MATH_DISPLAY_CLASS_NAME} ${MATH_ERROR_CLASS_NAME}" role="note"${preAttributes}>` +
+    `<div class="${MATH_CLASS_NAME} ${MATH_DISPLAY_CLASS_NAME} ${MATH_ERROR_CLASS_NAME} ${FRAME_CROSS_CLASS_NAME} ${FRAME_CROSS_DASHED_CLASS_NAME}" role="note"${preAttributes}>` +
     `<div class="${MATH_SCROLL_CLASS_NAME}"><code class="${MATH_SOURCE_CLASS_NAME}">${encodedSource}</code></div>` +
     `<p class="${MATH_MESSAGE_CLASS_NAME}">${escapeHtml(result.error)}</p></div>`
   );

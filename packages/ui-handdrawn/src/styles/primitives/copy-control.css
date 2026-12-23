@@ -1,7 +1,9 @@
 /* Markdown 通用复制按钮：代码块、表格、公式与 Mermaid 共用同一套按钮尺寸、双态手绘图标与蜡笔悬停反馈；
-   九宫格铅笔圆角边框由 frame.css 统一绘于 ::before，底色通过透明 2px 边框 + background-clip: padding-box 内收。 */
+   九宫格铅笔圆角边框由 .scribdown-frame--pencil-compact（frame.css）绘于 ::before，
+   蜡笔点染反馈由 .scribdown-crayon-dot（crayon-effects.css）绘于 ::after。 */
 .scribdown-copy-button {
   --scribdown-rand: 0.37;
+  --scribdown-crayon-dot-selected-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
 
   position: relative;
   isolation: isolate;
@@ -27,42 +29,13 @@
     transform var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 按钮悬停 / 激活 / 已复制态蜡笔涂抹底（对齐原型状态规则：悬停淡天空蜡笔、激活实天空蜡笔、成功苔绿蜡笔）。 */
-.scribdown-copy-button::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  transition:
-    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
-.scribdown-copy-button:hover::after {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
-}
-
 .scribdown-copy-button:active {
   transform: translateY(1px);
 }
 
-.scribdown-copy-button:active::after {
-  opacity: var(--scribdown-crayon-under-opacity);
-}
-
-.scribdown-copy-button[data-scribdown-copied="true"]::after {
-  background-color: var(--scribdown-color-crayon-grass);
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
-}
-
 .scribdown-copy-button:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 /* 默认态使用钢笔复制图标，成功态使用苔绿蜡笔勾；颜色通过 mask + background-color 注入。 */

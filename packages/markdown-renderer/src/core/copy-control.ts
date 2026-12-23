@@ -3,6 +3,8 @@
  */
 
 import {
+  CRAYON_DOT_CLASS_NAME,
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   MARKDOWN_SOURCE_DATA_ATTRIBUTE,
   CONTENT_COPY_BUTTON_CLASS_NAME,
   CONTENT_COPY_ICON_CHECK_CLASS_NAME,
@@ -36,7 +38,7 @@ function createMarkdownCopyButton(
   );
 
   buttonElement.type = "button";
-  buttonElement.className = CONTENT_COPY_BUTTON_CLASS_NAME;
+  buttonElement.className = `${CONTENT_COPY_BUTTON_CLASS_NAME} ${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_DOT_CLASS_NAME}`;
   buttonElement.setAttribute("aria-label", ariaLabel);
   buttonElement.append(copyIconElement, checkIconElement);
   return buttonElement;

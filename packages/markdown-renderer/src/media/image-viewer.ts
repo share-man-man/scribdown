@@ -4,6 +4,7 @@
  */
 
 import {
+  CHROME_BAR_CLASS_NAME,
   FRAME_PENCIL_COMPACT_CLASS_NAME,
   IMAGE_VIEWER_BUTTON_CLASS_NAME,
   IMAGE_VIEWER_CAPTION_CLASS_NAME,
@@ -299,7 +300,7 @@ function createMarkdownImageViewerState(ownerDocument: Document): MarkdownImageV
   dialogElement.className = IMAGE_VIEWER_DIALOG_CLASS_NAME;
   dialogElement.setAttribute("aria-modal", "true");
   dialogElement.setAttribute("tabindex", "-1");
-  chromeElement.className = IMAGE_VIEWER_CHROME_CLASS_NAME;
+  chromeElement.className = `${IMAGE_VIEWER_CHROME_CLASS_NAME} ${CHROME_BAR_CLASS_NAME}`;
   captionGroupElement.className = IMAGE_VIEWER_CAPTION_GROUP_CLASS_NAME;
   captionElement.className = IMAGE_VIEWER_CAPTION_CLASS_NAME;
   hintElement.className = IMAGE_VIEWER_HINT_CLASS_NAME;

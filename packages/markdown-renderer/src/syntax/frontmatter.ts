@@ -4,6 +4,7 @@
 
 import {
   FRAME_CLASS_NAME,
+  FRAME_PENCIL_CLASS_NAME,
   FRONTMATTER_CHROME_CLASS_NAME,
   FRONTMATTER_CLASS_NAME,
   FRONTMATTER_LABEL_CLASS_NAME,
@@ -82,7 +83,9 @@ function createFrontmatterNode(yamlNode: Yaml): FrontmatterMetadata | Code {
     position: yamlNode.position,
     data: {
       hName: "div",
-      hProperties: { className: [FRONTMATTER_CLASS_NAME, FRAME_CLASS_NAME] }
+      hProperties: {
+        className: [FRONTMATTER_CLASS_NAME, FRAME_CLASS_NAME, FRAME_PENCIL_CLASS_NAME]
+      }
     },
     children: [
       {

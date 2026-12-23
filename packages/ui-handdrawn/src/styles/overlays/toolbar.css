@@ -1,5 +1,5 @@
 /* ─── Floating Toolbar ──────────────────────────────────────────────── */
-/* 浮动控件使用铅笔灰描边，与正文的强调色边框区分，随主题切换；
+/* 浮动控件使用铅笔灰描边（.scribdown-frame），与正文的强调色边框区分，随主题切换；
    底色与阴影由内收 2.5px 的 ::before 承接，严格落在手绘边框内侧，避免背景探出外缘。 */
 .scribdown-toolbar,
 .scribdown-toolbar-menu,
@@ -29,7 +29,7 @@
   position: fixed;
   top: 2px;
   right: 2px;
-  z-index: 9000;
+  z-index: var(--scribdown-z-toolbar);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -90,7 +90,12 @@
   display: flex;
 }
 
+/* 工具栏按钮：蜡笔圆点悬停/按下/展开底由 .scribdown-crayon-dot--before（crayon-effects.css）绘于 ::before，
+   ::after 留给悬浮 tooltip。 */
 .scribdown-toolbar-btn {
+  --scribdown-crayon-dot-inset: 2px;
+  --scribdown-crayon-dot-selected-opacity: var(--scribdown-crayon-under-opacity);
+
   position: relative;
   isolation: isolate;
   display: flex;
@@ -108,36 +113,13 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* 对齐原型按钮交互：悬停淡天空蜡笔圆点、按下实天空蜡笔圆点、展开态草地蜡笔圆点。 */
-.scribdown-toolbar-btn::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  transition:
-    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
-.scribdown-toolbar-btn:hover {
+.scribdown-toolbar-btn:hover,
+.scribdown-toolbar-btn[aria-expanded="true"] {
   color: var(--scribdown-color-accent);
 }
 
-.scribdown-toolbar-btn:hover::before {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
-}
-
-.scribdown-toolbar-btn:active::before {
-  opacity: var(--scribdown-crayon-under-opacity);
-}
-
 .scribdown-toolbar-btn:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
+  outline: var(--scribdown-focus-outline);
   outline-offset: -2px;
 }
 
@@ -214,7 +196,7 @@
 }
 
 .scribdown-toolbar-current:focus-visible {
-  outline: 2px solid var(--scribdown-color-accent);
+  outline: var(--scribdown-focus-outline);
   outline-offset: -2px;
 }
 
@@ -264,16 +246,6 @@
   opacity: 1;
 }
 
-/* 工具栏按钮展开态（目录侧栏 / 更多菜单共用）：对齐原型 .tb.on，图标下方垫实草地蜡笔圆点。 */
-.scribdown-toolbar-btn[aria-expanded="true"] {
-  color: var(--scribdown-color-accent);
-}
-
-.scribdown-toolbar-btn[aria-expanded="true"]::before {
-  background-color: var(--scribdown-color-crayon-grass);
-  opacity: var(--scribdown-crayon-under-opacity);
-}
-
 /* ─── 更多下拉菜单 ──────────────────────────────────────────────── */
 /* 关键步骤：菜单挂在 .scribdown-toolbar 内部，绝对定位到工具栏右下方。 */
 .scribdown-toolbar-menu {
@@ -284,7 +256,7 @@
   width: var(--scribdown-toolbar-menu-width);
   box-sizing: border-box;
   padding: 6px;
-  /* 下拉菜单与工具栏共用 SVG 手绘边框，底色由内收 2.5px 的 ::before 绘制避免溢边。 */
+  /* 下拉菜单与工具栏共用 .scribdown-frame 手绘边框，底色由内收 2.5px 的 ::before 绘制避免溢边。 */
   border: 0;
   border-radius: var(--scribdown-frame-radius);
   /* 关键步骤：菜单默认隐藏并保留过渡，open 后再淡入。 */
@@ -310,7 +282,7 @@
   visibility: visible;
 }
 
-/* 单个菜单项：横向 icon + 文本（可能是 button 或 a，链接形态需去掉下划线）。 */
+/* 单个菜单项：横向 icon + 文本；蜡笔涂抹悬停底由 .scribdown-crayon-stroke（crayon-effects.css）提供。 */
 .scribdown-toolbar-menu-item {
   position: relative;
   isolation: isolate;
@@ -332,37 +304,14 @@
   transition: color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 菜单项蜡笔涂抹悬停底：复用 crayon-stroke 资产，对齐原型按钮悬停交互。 */
-.scribdown-toolbar-menu-item::before {
-  content: "";
-  position: absolute;
-  inset: 2px 3px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  transition: opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 .scribdown-toolbar-menu-item:hover,
 .scribdown-toolbar-menu-item:focus-visible {
   color: var(--scribdown-color-accent);
 }
 
-.scribdown-toolbar-menu-item:hover::before,
-.scribdown-toolbar-menu-item:focus-visible::before {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.55);
-}
-
 .scribdown-toolbar-menu-item:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
+  outline: var(--scribdown-focus-outline);
   outline-offset: -2px;
-}
-
-.scribdown-toolbar-menu-item:active::before {
-  opacity: var(--scribdown-crayon-under-opacity);
 }
 
 .scribdown-toolbar-menu-item svg,
@@ -528,8 +477,10 @@
   }
 }
 
-/* 档位选项：垂直列表项，左侧勾选位预留固定宽度，避免选中切换时文本抖动。 */
+/* 档位选项：垂直列表项；蜡笔涂抹悬停与选中态由 .scribdown-crayon-stroke（crayon-effects.css）提供。 */
 .scribdown-toolbar-menu-sub-item {
+  --scribdown-crayon-stroke-inset: 1px 2px;
+
   position: relative;
   isolation: isolate;
   display: flex;
@@ -547,21 +498,6 @@
   text-align: left;
   cursor: pointer;
   transition: color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
-.scribdown-toolbar-menu-sub-item::before {
-  content: "";
-  position: absolute;
-  inset: 1px 2px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  transition:
-    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
 /* 关键步骤：文字与勾选图标继承 button 的 pointer；列表空隙则由 choices 容器承接。 */
@@ -595,32 +531,14 @@
 }
 
 .scribdown-toolbar-menu-sub-item:hover,
-.scribdown-toolbar-menu-sub-item:focus-visible {
-  color: var(--scribdown-color-accent);
-}
-
-.scribdown-toolbar-menu-sub-item:hover::before,
-.scribdown-toolbar-menu-sub-item:focus-visible::before {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.55);
-}
-
-.scribdown-toolbar-menu-sub-item:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: -2px;
-}
-
+.scribdown-toolbar-menu-sub-item:focus-visible,
 .scribdown-toolbar-menu-sub-item[aria-selected="true"] {
   color: var(--scribdown-color-accent);
 }
 
-.scribdown-toolbar-menu-sub-item[aria-selected="true"]::before {
-  background-color: var(--scribdown-color-crayon-grass);
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.45);
-}
-
-.scribdown-toolbar-menu-sub-item[aria-selected="true"]:hover::before,
-.scribdown-toolbar-menu-sub-item[aria-selected="true"]:focus-visible::before {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
+.scribdown-toolbar-menu-sub-item:focus-visible {
+  outline: var(--scribdown-focus-outline);
+  outline-offset: -2px;
 }
 
 /* ─── 目录侧栏 + 正文布局 ────────────────────────────────────── */
@@ -747,7 +665,7 @@
      切到 0 时正文让出 var(--scribdown-toc-width)，整体平滑过渡。 */
   margin-left: calc(-1 * var(--scribdown-toc-width, min(280px, 70vw)));
   transition: margin-left var(--scribdown-duration-base) var(--scribdown-easing-standard);
-  z-index: 9001;
+  z-index: var(--scribdown-z-toc);
 }
 
 .scribdown-toolbar-toc-panel.is-open {
@@ -769,7 +687,7 @@
   pointer-events: none;
   /* 关键步骤：拖拽为横向手势，禁用触摸端的默认横向平移，避免与页面滚动争抢。 */
   touch-action: none;
-  z-index: 9001;
+  z-index: var(--scribdown-z-toc);
 }
 
 .scribdown-toc-resizer.is-open {
@@ -845,7 +763,8 @@
     var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
 }
 
-/* 抽屉关闭按钮：右上角手绘 × 图标，九宫格铅笔圆角边框由 frame.css 统一绘于 ::before。 */
+/* 抽屉关闭按钮：九宫格铅笔圆角边框由 .scribdown-frame--pencil-compact 绘于 ::before，
+   蜡笔点染悬停底由 .scribdown-crayon-dot 绘于 ::after。 */
 .scribdown-toolbar-toc-panel-close {
   --scribdown-rand: 0.51;
 
@@ -867,35 +786,13 @@
   transition: color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 关闭按钮蜡笔点染悬停底：与工具栏/查看器按钮保持一致。 */
-.scribdown-toolbar-toc-panel-close::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  transition: opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 .scribdown-toolbar-toc-panel-close:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 .scribdown-toolbar-toc-panel-close:hover {
   color: var(--scribdown-color-accent);
-}
-
-.scribdown-toolbar-toc-panel-close:hover::after {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
-}
-
-.scribdown-toolbar-toc-panel-close:active::after {
-  opacity: var(--scribdown-crayon-under-opacity);
 }
 
 .scribdown-toolbar-toc-panel-close svg,
@@ -952,44 +849,24 @@
   cursor: default;
 }
 
-/* 紧凑程度滑动条：轨道使用横向平铺蜡笔宽色带（crayon-band-horizontal，不拉伸），手柄使用蜡笔圆点（crayon-dot）。 */
+/* 紧凑程度滑动条：轨道复用 .scribdown-crayon-band（crayon-effects.css）的横向平铺蜡笔宽色带，手柄使用蜡笔圆点。 */
 .scribdown-toolbar-density-slider {
+  --scribdown-crayon-band-color: var(--scribdown-color-crayon-grass);
+  --scribdown-crayon-band-opacity: 1;
+  --scribdown-crayon-band-top: 8px;
+  --scribdown-crayon-band-right: 12px;
+  --scribdown-crayon-band-bottom: 8px;
+  --scribdown-crayon-band-left: 12px;
+  --scribdown-crayon-band-height: auto;
+  --scribdown-crayon-band-fade-start: 8px;
+  --scribdown-crayon-band-fade-end: 8px;
+
   display: block;
   position: relative;
+  isolation: isolate;
   width: calc(100% - 44px);
   height: 28px;
   margin: 0 10px 0 34px;
-}
-
-.scribdown-toolbar-density-slider::before {
-  content: "";
-  position: absolute;
-  /* 轨道起止点与 24px 蜡笔手柄的中心对应，避免端点露出多余色带。 */
-  inset: 8px 12px;
-  background-color: var(--scribdown-color-crayon-grass);
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  -webkit-mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  -webkit-mask-repeat: no-repeat, repeat-x;
-  -webkit-mask-position:
-    0 0,
-    0 0;
-  -webkit-mask-composite: source-in, source-over;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  mask-repeat: no-repeat, repeat-x;
-  mask-position:
-    0 0,
-    0 0;
-  mask-composite: intersect, add;
-  pointer-events: none;
 }
 
 /* input 继续负责拖动、触摸和键盘交互，仅替换原生绘制。 */
@@ -1059,8 +936,8 @@
 }
 
 .scribdown-toolbar-density input[type="range"]:focus-visible {
-  outline: 2px solid var(--scribdown-color-accent);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
   border-radius: 4px;
 }
 

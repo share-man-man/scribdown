@@ -18,13 +18,13 @@ describe("renderMarkdown", () => {
     const renderedHtml = await renderMarkdown(markdownText);
     // 分支条目的折叠按钮 HTML（叶子无按钮，分支才有；与标题链接分离）。
     const tocToggleHtml =
-      '<button type="button" class="scribdown-toc-toggle" aria-expanded="true" aria-label="展开或折叠子目录"></button>';
+      '<button type="button" class="scribdown-toc-toggle scribdown-crayon-dot" aria-expanded="true" aria-label="展开或折叠子目录"></button>';
 
     expect(renderedHtml).toContain(
       '<h1 id="文档标题" data-source-line="1"><span class="scribdown-heading-mark">文档标题</span></h1>'
     );
     expect(renderedHtml).toContain(
-      '<details class="scribdown-toc scribdown-frame" data-source-line="3"><summary class="scribdown-toc-summary scribdown-disclosure-summary">目录</summary>'
+      '<details class="scribdown-toc scribdown-frame scribdown-frame--pencil" data-source-line="3"><summary class="scribdown-toc-summary scribdown-disclosure-summary">目录</summary>'
     );
     expect(renderedHtml).toContain('<nav aria-label="目录" class="scribdown-toc-nav">');
     // 分支条目：li + 折叠按钮 + 与叶子完全相同的标题链接（节点间有换行，分别断言）。
@@ -33,17 +33,17 @@ describe("renderMarkdown", () => {
     );
     expect(renderedHtml).toContain(tocToggleHtml);
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("文档标题")}" class="scribdown-toc-link">文档标题</a>`
+      `<a href="#${encodeURIComponent("文档标题")}" class="scribdown-toc-link scribdown-crayon-stroke">文档标题</a>`
     );
     expect(renderedHtml).toContain('<ol class="scribdown-toc-list scribdown-toc-list--nested">');
     expect(renderedHtml).toContain('data-toc-index="1.1"');
     expect(renderedHtml).toContain('data-toc-index="1.1.1"');
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("目录说明")}" class="scribdown-toc-link">目录说明</a>`
+      `<a href="#${encodeURIComponent("目录说明")}" class="scribdown-toc-link scribdown-crayon-stroke">目录说明</a>`
     );
     // 叶子条目：仅标题链接，无折叠按钮。
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("子章节")}" class="scribdown-toc-link">子章节</a>`
+      `<a href="#${encodeURIComponent("子章节")}" class="scribdown-toc-link scribdown-crayon-stroke">子章节</a>`
     );
     // 不再渲染分支右侧的 # 跳转锚点。
     expect(renderedHtml).not.toContain("scribdown-toc-branch-link");
@@ -68,21 +68,21 @@ describe("renderMarkdown", () => {
     const tocBranchMatches = renderedHtml.match(/scribdown-toc-item--branch/gu) ?? [];
     // 分支条目的折叠按钮 HTML。
     const tocToggleHtml =
-      '<button type="button" class="scribdown-toc-toggle" aria-expanded="true" aria-label="展开或折叠子目录"></button>';
+      '<button type="button" class="scribdown-toc-toggle scribdown-crayon-dot" aria-expanded="true" aria-label="展开或折叠子目录"></button>';
 
     expect(tocBranchMatches).toHaveLength(2);
     expect(renderedHtml).toContain(tocToggleHtml);
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("父级")}" class="scribdown-toc-link">父级</a>`
+      `<a href="#${encodeURIComponent("父级")}" class="scribdown-toc-link scribdown-crayon-stroke">父级</a>`
     );
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("子级")}" class="scribdown-toc-link">子级</a>`
+      `<a href="#${encodeURIComponent("子级")}" class="scribdown-toc-link scribdown-crayon-stroke">子级</a>`
     );
     expect(renderedHtml).toContain(
       'data-toc-index="1.1.1" class="scribdown-toc-item scribdown-toc-item--depth-4"'
     );
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("同级")}" class="scribdown-toc-link">同级</a>`
+      `<a href="#${encodeURIComponent("同级")}" class="scribdown-toc-link scribdown-crayon-stroke">同级</a>`
     );
   });
 
@@ -110,10 +110,10 @@ describe("renderMarkdown", () => {
       '<h2 id="重复标题-1" data-source-line="5"><span class="scribdown-heading-mark">重复标题</span></h2>'
     );
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("重复标题")}" class="scribdown-toc-link">重复标题</a>`
+      `<a href="#${encodeURIComponent("重复标题")}" class="scribdown-toc-link scribdown-crayon-stroke">重复标题</a>`
     );
     expect(renderedHtml).toContain(
-      `<a href="#${encodeURIComponent("重复标题-1")}" class="scribdown-toc-link">重复标题</a>`
+      `<a href="#${encodeURIComponent("重复标题-1")}" class="scribdown-toc-link scribdown-crayon-stroke">重复标题</a>`
     );
   });
 
@@ -145,10 +145,10 @@ describe("renderMarkdown", () => {
     const renderedHtml = await renderMarkdown(markdownText);
     // 分支条目的折叠按钮 HTML（验证 button 及其属性通过白名单清洗）。
     const tocToggleHtml =
-      '<button type="button" class="scribdown-toc-toggle" aria-expanded="true" aria-label="展开或折叠子目录"></button>';
+      '<button type="button" class="scribdown-toc-toggle scribdown-crayon-dot" aria-expanded="true" aria-label="展开或折叠子目录"></button>';
 
     expect(renderedHtml).toContain(
-      '<details class="scribdown-toc scribdown-frame" data-source-line="1"><summary class="scribdown-toc-summary scribdown-disclosure-summary">目录</summary>'
+      '<details class="scribdown-toc scribdown-frame scribdown-frame--pencil" data-source-line="1"><summary class="scribdown-toc-summary scribdown-disclosure-summary">目录</summary>'
     );
     expect(renderedHtml).toContain('<nav aria-label="目录" class="scribdown-toc-nav">');
     expect(renderedHtml).toContain('<ol class="scribdown-toc-list">');
@@ -158,11 +158,11 @@ describe("renderMarkdown", () => {
     );
     expect(renderedHtml).toContain(tocToggleHtml);
     expect(renderedHtml).toContain(
-      '<a href="#safe-heading" class="scribdown-toc-link">Safe Heading</a>'
+      '<a href="#safe-heading" class="scribdown-toc-link scribdown-crayon-stroke">Safe Heading</a>'
     );
     expect(renderedHtml).toContain('<ol class="scribdown-toc-list scribdown-toc-list--nested">');
     expect(renderedHtml).toContain(
-      '<a href="#nested-heading" class="scribdown-toc-link">Nested Heading</a>'
+      '<a href="#nested-heading" class="scribdown-toc-link scribdown-crayon-stroke">Nested Heading</a>'
     );
     expect(renderedHtml).toContain(
       '<h2 id="safe-heading" data-source-line="3"><span class="scribdown-heading-mark">Safe Heading</span></h2>'
@@ -187,8 +187,10 @@ describe("renderMarkdown", () => {
     // 渲染结果。
     const renderedHtml = await renderMarkdown(markdownText);
 
-    // 关键断言：内容折叠块被打上 .scribdown-details + .scribdown-frame，且通过白名单清洗。
-    expect(renderedHtml).toContain('<details class="scribdown-details scribdown-frame">');
+    // 关键断言：内容折叠块被打上 .scribdown-details + .scribdown-frame + 直角铅笔出头框类，且通过白名单清洗。
+    expect(renderedHtml).toContain(
+      '<details class="scribdown-details scribdown-frame scribdown-frame--cross scribdown-frame--cross-pencil">'
+    );
     // 反向断言：目录专用 class 不会落到内容折叠块上。
     expect(renderedHtml).not.toContain("scribdown-toc");
   });
@@ -306,9 +308,9 @@ describe("renderMarkdown", () => {
     // 渲染结果。
     const renderedHtml = await renderMarkdown(markdownText);
 
-    // 卡片容器复用 .scribdown-frame 手绘边框，并保留源码行锚点。
+    // 卡片容器复用 .scribdown-frame.scribdown-frame--pencil 铅笔圆角边框，并保留源码行锚点。
     expect(renderedHtml).toContain(
-      '<div class="scribdown-frontmatter scribdown-frame" data-source-line="1">'
+      '<div class="scribdown-frontmatter scribdown-frame scribdown-frame--pencil" data-source-line="1">'
     );
     expect(renderedHtml).toContain(
       '<div class="scribdown-frontmatter__chrome"><span class="scribdown-frontmatter__label">元数据</span></div>'

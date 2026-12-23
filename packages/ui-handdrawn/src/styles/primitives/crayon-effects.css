@@ -1,0 +1,195 @@
+/* ─── 蜡笔交互与涂抹原语（Crayon Effects）──────────────────────────────────
+   统一收拢四类高频蜡笔视觉效果，所有规则均使用 :where() 零特异度，消费方按需覆写变量即可：
+   1. .scribdown-crayon-dot（::after） / .scribdown-crayon-dot--before（::before）：图标按钮蜡笔点染悬停/激活底；
+   2. .scribdown-crayon-stroke（::before） / .scribdown-crayon-stroke--after（::after）：菜单项、链接与按钮蜡笔涂抹底；
+   3. .scribdown-crayon-band（::before）：两端渐隐收锋的横向平铺蜡笔宽色带（标题高光、滑块轨道）；
+   4. .scribdown-crayon-wash（::before）：crayon-fill 双向平铺蜡笔淡底（提示块、失败说明、警示横幅）。 */
+
+/* 1. 蜡笔圆点点染悬停/激活底 */
+:where(.scribdown-crayon-dot, .scribdown-crayon-dot--before) {
+  --scribdown-crayon-dot-inset: 1px;
+  --scribdown-crayon-dot-color: var(--scribdown-color-crayon-sky);
+  --scribdown-crayon-dot-active-color: var(--scribdown-color-crayon-grass);
+  --scribdown-crayon-dot-hover-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
+  --scribdown-crayon-dot-active-opacity: var(--scribdown-crayon-under-opacity);
+  --scribdown-crayon-dot-selected-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.85);
+}
+
+:where(.scribdown-crayon-dot)::after,
+:where(.scribdown-crayon-dot--before)::before {
+  content: "";
+  position: absolute;
+  inset: var(--scribdown-crayon-dot-inset);
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--scribdown-crayon-dot-color);
+  opacity: 0;
+  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+  transition:
+    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
+    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+:where(.scribdown-crayon-dot:hover:not(:disabled))::after,
+:where(.scribdown-crayon-dot--before:hover:not(:disabled))::before {
+  opacity: var(--scribdown-crayon-dot-hover-opacity);
+}
+
+:where(.scribdown-crayon-dot:active:not(:disabled))::after,
+:where(.scribdown-crayon-dot--before:active:not(:disabled))::before {
+  opacity: var(--scribdown-crayon-dot-active-opacity);
+}
+
+:where(
+  .scribdown-crayon-dot[aria-pressed="true"],
+  .scribdown-crayon-dot[aria-expanded="true"],
+  .scribdown-crayon-dot[data-scribdown-copied="true"]
+)::after,
+:where(
+  .scribdown-crayon-dot--before[aria-pressed="true"],
+  .scribdown-crayon-dot--before[aria-expanded="true"],
+  .scribdown-crayon-dot--before[data-scribdown-copied="true"]
+)::before {
+  background-color: var(--scribdown-crayon-dot-active-color);
+  opacity: var(--scribdown-crayon-dot-selected-opacity);
+}
+
+/* 2. 蜡笔长条涂抹悬停/选中底 */
+:where(.scribdown-crayon-stroke, .scribdown-crayon-stroke--after) {
+  --scribdown-crayon-stroke-inset: 2px 3px;
+  --scribdown-crayon-stroke-color: var(--scribdown-color-crayon-sky);
+  --scribdown-crayon-stroke-active-color: var(--scribdown-color-crayon-grass);
+  --scribdown-crayon-stroke-opacity: 0;
+  --scribdown-crayon-stroke-hover-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.55);
+  --scribdown-crayon-stroke-active-opacity: var(--scribdown-crayon-under-opacity);
+  --scribdown-crayon-stroke-selected-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.45);
+  --scribdown-crayon-stroke-selected-hover-opacity: calc(
+    var(--scribdown-crayon-under-opacity) * 0.65
+  );
+}
+
+:where(.scribdown-crayon-stroke)::before,
+:where(.scribdown-crayon-stroke--after)::after {
+  content: "";
+  position: absolute;
+  inset: var(--scribdown-crayon-stroke-inset);
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--scribdown-crayon-stroke-color);
+  opacity: var(--scribdown-crayon-stroke-opacity);
+  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
+  transition:
+    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
+    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+:where(.scribdown-crayon-stroke:hover, .scribdown-crayon-stroke:focus-visible)::before,
+:where(.scribdown-crayon-stroke--after:hover)::after {
+  opacity: var(--scribdown-crayon-stroke-hover-opacity);
+}
+
+:where(.scribdown-crayon-stroke:active)::before,
+:where(.scribdown-crayon-stroke--after:active)::after {
+  opacity: var(--scribdown-crayon-stroke-active-opacity);
+}
+
+:where(.scribdown-crayon-stroke[aria-selected="true"])::before,
+:where(.scribdown-crayon-stroke--after[aria-selected="true"])::after {
+  background-color: var(--scribdown-crayon-stroke-active-color);
+  opacity: var(--scribdown-crayon-stroke-selected-opacity);
+}
+
+:where(
+  .scribdown-crayon-stroke[aria-selected="true"]:hover,
+  .scribdown-crayon-stroke[aria-selected="true"]:focus-visible
+)::before,
+:where(.scribdown-crayon-stroke--after[aria-selected="true"]:hover)::after {
+  opacity: var(--scribdown-crayon-stroke-selected-hover-opacity);
+}
+
+/* 3. 横向平铺两端羽化蜡笔宽色带（含正文 h1 / h2 共享，避免重复维护双层 mask-composite） */
+:where(.scribdown-crayon-band, .scribdown-markdown :is(h1, h2)) {
+  --scribdown-crayon-band-color: var(--scribdown-color-crayon-sun);
+  --scribdown-crayon-band-opacity: var(--scribdown-crayon-under-opacity);
+  --scribdown-crayon-band-top: auto;
+  --scribdown-crayon-band-right: -0.18em;
+  --scribdown-crayon-band-bottom: 0.04em;
+  --scribdown-crayon-band-left: -0.14em;
+  --scribdown-crayon-band-height: 0.44em;
+  --scribdown-crayon-band-fade-start: 12px;
+  --scribdown-crayon-band-fade-end: 22px;
+  --scribdown-crayon-band-phase: 0px;
+}
+
+:where(.scribdown-crayon-band, .scribdown-markdown :is(h1, h2))::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--scribdown-crayon-band-top);
+  right: var(--scribdown-crayon-band-right);
+  bottom: var(--scribdown-crayon-band-bottom);
+  left: var(--scribdown-crayon-band-left);
+  height: var(--scribdown-crayon-band-height);
+  pointer-events: none;
+  background-color: var(--scribdown-crayon-band-color);
+  opacity: var(--scribdown-crayon-band-opacity);
+  -webkit-mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--scribdown-crayon-band-fade-start),
+      #000 calc(100% - var(--scribdown-crayon-band-fade-end)),
+      transparent
+    ),
+    var(--scribdown-brush-crayon-band-horizontal);
+  -webkit-mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-band-tile-width) 100%;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  -webkit-mask-position:
+    0 0,
+    var(--scribdown-crayon-band-phase) 0;
+  -webkit-mask-composite: source-in, source-over;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--scribdown-crayon-band-fade-start),
+      #000 calc(100% - var(--scribdown-crayon-band-fade-end)),
+      transparent
+    ),
+    var(--scribdown-brush-crayon-band-horizontal);
+  mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-band-tile-width) 100%;
+  mask-repeat: no-repeat, repeat-x;
+  mask-position:
+    0 0,
+    var(--scribdown-crayon-band-phase) 0;
+  mask-composite: intersect, add;
+}
+
+/* 4. 蜡笔平涂淡底（crayon-fill 双向平铺，铺在文字下方 z-index: -1） */
+:where(.scribdown-crayon-wash) {
+  --scribdown-crayon-wash-color: var(--scribdown-color-crayon-sky);
+  --scribdown-crayon-wash-alpha: var(--scribdown-crayon-wash-opacity);
+  --scribdown-crayon-wash-inset: 1px;
+  --scribdown-crayon-wash-phase-x: calc(-160px * var(--scribdown-rand, 0.27));
+  --scribdown-crayon-wash-phase-y: var(--scribdown-crayon-wash-phase-x);
+}
+
+:where(.scribdown-crayon-wash)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--scribdown-crayon-wash-inset);
+  pointer-events: none;
+  background-color: var(--scribdown-crayon-wash-color);
+  opacity: var(--scribdown-crayon-wash-alpha);
+  -webkit-mask: var(--scribdown-brush-crayon-fill) var(--scribdown-crayon-wash-phase-x)
+    var(--scribdown-crayon-wash-phase-y) / var(--scribdown-brush-crayon-fill-tile) repeat;
+  mask: var(--scribdown-brush-crayon-fill) var(--scribdown-crayon-wash-phase-x)
+    var(--scribdown-crayon-wash-phase-y) / var(--scribdown-brush-crayon-fill-tile) repeat;
+}

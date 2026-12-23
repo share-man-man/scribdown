@@ -4,7 +4,13 @@
  */
 
 import {
+  CHROME_BAR_CLASS_NAME,
+  CRAYON_WASH_CLASS_NAME,
   FALLBACK_ICON_CLASS_NAME,
+  FRAME_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_DASHED_CLASS_NAME,
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   MARKDOWN_SOURCE_DATA_ATTRIBUTE,
   MERMAID_BODY_CLASS_NAME,
   MERMAID_BODY_HEIGHT_CSS_VAR,
@@ -26,6 +32,7 @@ import {
   MERMAID_VIEWER_CANVAS_CLASS_NAME,
   MERMAID_ZOOM_GROUP_CLASS_NAME,
   MERMAID_ZOOM_VALUE_CLASS_NAME,
+  RING_BADGE_CLASS_NAME,
   SOURCE_LINE_DATA_ATTRIBUTE,
   VIEWER_CONTROL_BUTTON_CLASS_NAME,
   t
@@ -366,36 +373,36 @@ function createMarkdownMermaidRenderer(
   options: MarkdownMermaidRendererOptions,
   svgSource?: string
 ): MarkdownMermaidRenderer {
-  // 外层 figure 容器，承载顶部标签与图表正文。
+  // 外层 figure 容器，显式复用钢笔圆角边框，承载顶部标签与图表正文。
   const figureElement = ownerDocument.createElement("figure");
-  figureElement.className = `${MERMAID_FIGURE_CLASS_NAME} ${MERMAID_FIGURE_LOADING_CLASS_NAME}`;
+  figureElement.className = `${MERMAID_FIGURE_CLASS_NAME} ${FRAME_CLASS_NAME} ${MERMAID_FIGURE_LOADING_CLASS_NAME}`;
 
-  // 顶部 chrome，仅承载 Mermaid 类型标签。
+  // 顶部 chrome，显式复用斜排线顶栏原语，承载 Mermaid 类型标签与控件。
   const chromeElement = ownerDocument.createElement("div");
-  chromeElement.className = MERMAID_CHROME_CLASS_NAME;
+  chromeElement.className = `${MERMAID_CHROME_CLASS_NAME} ${CHROME_BAR_CLASS_NAME}`;
 
-  // 图表类型标签。
+  // 图表类型标签，显式复用铅笔圈注标签原语。
   const labelElement = ownerDocument.createElement("span");
-  labelElement.className = MERMAID_LABEL_CLASS_NAME;
+  labelElement.className = `${MERMAID_LABEL_CLASS_NAME} ${RING_BADGE_CLASS_NAME}`;
   labelElement.textContent = MERMAID_LABEL_TEXT;
 
   // 右上角工具组。
   const controlsElement = ownerDocument.createElement("div");
   controlsElement.className = MERMAID_CONTROLS_CLASS_NAME;
 
-  // 选择 / 拖拽模式切换按钮。
+  // 选择 / 拖拽模式切换按钮（套用紧凑铅笔圆角边框原语，与图片查看器保持一致）。
   const modeButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     t("mermaid.switchToDrag"),
     VIEWER_SELECT_MODE_ICON_SVG,
-    [MERMAID_CONTROL_BUTTON_CLASS_NAME]
+    [MERMAID_CONTROL_BUTTON_CLASS_NAME, FRAME_PENCIL_COMPACT_CLASS_NAME]
   );
   modeButtonElement.dataset[MERMAID_CONTROL_ACTION_DATA_KEY] = MERMAID_CONTROL_ACTION.mode;
   modeButtonElement.setAttribute("aria-pressed", "false");
   modeButtonElement.disabled = true;
   modeButtonElement.addEventListener("click", handleMarkdownMermaidModeClick);
 
-  // 缩放按钮组及子节点。
+  // 缩放按钮组及子节点（套用紧凑铅笔圆角边框原语）。
   const {
     groupElement: zoomGroupElement,
     zoomOutButtonElement,
@@ -408,7 +415,7 @@ function createMarkdownMermaidRenderer(
       zoomOut: t("mermaid.zoomOut"),
       zoomIn: t("mermaid.zoomIn")
     },
-    [MERMAID_ZOOM_GROUP_CLASS_NAME],
+    [MERMAID_ZOOM_GROUP_CLASS_NAME, FRAME_PENCIL_COMPACT_CLASS_NAME],
     [MERMAID_CONTROL_BUTTON_CLASS_NAME],
     [MERMAID_ZOOM_VALUE_CLASS_NAME]
   );
@@ -420,12 +427,12 @@ function createMarkdownMermaidRenderer(
   zoomInButtonElement.disabled = true;
   zoomInButtonElement.addEventListener("click", handleMarkdownMermaidZoomInClick);
 
-  // 重置按钮。
+  // 重置按钮（套用紧凑铅笔圆角边框原语）。
   const resetButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     t("mermaid.zoomReset"),
     VIEWER_RESET_ZOOM_ICON_SVG,
-    [MERMAID_CONTROL_BUTTON_CLASS_NAME]
+    [MERMAID_CONTROL_BUTTON_CLASS_NAME, FRAME_PENCIL_COMPACT_CLASS_NAME]
   );
   resetButtonElement.dataset[MERMAID_CONTROL_ACTION_DATA_KEY] = MERMAID_CONTROL_ACTION.reset;
   resetButtonElement.disabled = true;
@@ -450,12 +457,16 @@ function createMarkdownMermaidRenderer(
   canvasElement.setAttribute("role", "img");
   canvasElement.setAttribute("aria-label", MERMAID_LABEL_TEXT);
 
-  // 全屏按钮，渲染成功后再启用。
+  // 全屏按钮，渲染成功后再启用（套用紧凑铅笔圆角边框原语）。
   const sceneButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     options.actionLabel,
     options.actionIcon,
-    [MERMAID_CONTROL_BUTTON_CLASS_NAME, ...options.actionClassNames]
+    [
+      MERMAID_CONTROL_BUTTON_CLASS_NAME,
+      FRAME_PENCIL_COMPACT_CLASS_NAME,
+      ...options.actionClassNames
+    ]
   );
   sceneButtonElement.dataset[MERMAID_CONTROL_ACTION_DATA_KEY] = MERMAID_CONTROL_ACTION.scene;
   // 渲染过程中先禁用，避免点击空白图表。
@@ -819,10 +830,12 @@ function showMermaidFallback(
 
   // mermaid 错误对象常带可读 message，附在源码块前给排查使用。
   const errorMessage = extractErrorMessage(renderError);
+  /** 失败态说明与源码块共用的直角虚线框 + 蜡笔淡底类名。 */
+  const fallbackSourceClassName = `${MERMAID_FALLBACK_SOURCE_CLASS_NAME} ${FRAME_CROSS_CLASS_NAME} ${FRAME_CROSS_DASHED_CLASS_NAME} ${CRAYON_WASH_CLASS_NAME}`;
   if (errorMessage) {
     // 渲染器返回的错误详情。
     const messageElement = ownerDocument.createElement("p");
-    messageElement.className = MERMAID_FALLBACK_SOURCE_CLASS_NAME;
+    messageElement.className = fallbackSourceClassName;
     messageElement.textContent = errorMessage;
     fallbackElement.append(messageElement);
   }
@@ -831,7 +844,7 @@ function showMermaidFallback(
   if (mermaidSource.length > 0) {
     // 失败时展示的图表代码。
     const sourceElement = ownerDocument.createElement("pre");
-    sourceElement.className = MERMAID_FALLBACK_SOURCE_CLASS_NAME;
+    sourceElement.className = fallbackSourceClassName;
     sourceElement.textContent = mermaidSource;
     fallbackElement.append(sourceElement);
   }

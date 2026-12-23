@@ -4,6 +4,7 @@
  */
 
 import {
+  CHROME_BAR_CLASS_NAME,
   CODE_BLOCK_BODY_CLASS_NAME,
   CODE_BLOCK_CHROME_CLASS_NAME,
   CODE_BLOCK_CLASS_NAME,
@@ -12,6 +13,8 @@ import {
   CODE_BLOCK_GUTTER_LINE_CLASS_NAME,
   CODE_BLOCK_LANG_CLASS_NAME,
   CODE_BLOCK_LINE_CLASS_NAME,
+  FRAME_CLASS_NAME,
+  RING_BADGE_CLASS_NAME,
   SOURCE_LINE_DATA_ATTRIBUTE,
   t
 } from "@scribdown/shared";
@@ -117,13 +120,13 @@ function decorateCodeBlock(preElement: HTMLPreElement): void {
   // 把代码内容按行拆分为带类名的 span，并得到总行数用于固定行号列。
   const codeLineCount = rewriteCodeBlockLines(codeElement, ownerDocument);
 
-  // 顶部 chrome 区域，承载语言标签与复制按钮。
+  // 顶部 chrome 区域，承载语言标签与复制按钮，显式复用斜排线顶栏原语。
   const chromeElement = ownerDocument.createElement("div");
-  chromeElement.className = CODE_BLOCK_CHROME_CLASS_NAME;
+  chromeElement.className = `${CODE_BLOCK_CHROME_CLASS_NAME} ${CHROME_BAR_CLASS_NAME}`;
 
-  // 语言标签元素。
+  // 语言标签元素，显式复用铅笔圈注标签原语。
   const langElement = ownerDocument.createElement("span");
-  langElement.className = CODE_BLOCK_LANG_CLASS_NAME;
+  langElement.className = `${CODE_BLOCK_LANG_CLASS_NAME} ${RING_BADGE_CLASS_NAME}`;
   langElement.textContent = languageLabel;
   chromeElement.append(langElement);
 
@@ -132,9 +135,9 @@ function decorateCodeBlock(preElement: HTMLPreElement): void {
   copyButtonElement.classList.add(CODE_BLOCK_COPY_CLASS_NAME);
   chromeElement.append(copyButtonElement);
 
-  // 外层 figure 容器，让 chrome 与 pre 在同一手绘边框内。
+  // 外层 figure 容器，显式复用钢笔圆角九宫格边框，让 chrome 与 pre 在同一手绘边框内。
   const figureElement = ownerDocument.createElement("figure");
-  figureElement.className = CODE_BLOCK_CLASS_NAME;
+  figureElement.className = `${CODE_BLOCK_CLASS_NAME} ${FRAME_CLASS_NAME}`;
   figureElement.dataset.scribdownCodeLang = languageId;
 
   // 正文容器，用于独立绘制代码区分隔线和纸面。

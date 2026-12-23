@@ -88,69 +88,20 @@
   box-decoration-break: clone;
 }
 
+/* 块级解析失败：朱色直角铅笔虚线出头框由 .scribdown-frame--cross-dashed（frame-cross.css）统一提供。 */
 .scribdown-markdown .scribdown-math--error.scribdown-math--display {
-  --scribdown-math-error-overshoot: 4px;
-  /* 四边平铺相位由统一随机因子 --scribdown-rand 派生。 */
-  --scribdown-math-offset-top: calc(
-    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.23)))
-  );
-  --scribdown-math-offset-bottom: calc(
-    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.23)))
-  );
-  --scribdown-math-offset-left: calc(
-    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.23)))
-  );
-  --scribdown-math-offset-right: calc(
-    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.23)))
-  );
+  --scribdown-cross-overshoot: 4px;
 
   position: relative;
   padding: var(--scribdown-space-2) var(--scribdown-space-3);
-  margin: var(--scribdown-math-error-overshoot) 0
+  margin: var(--scribdown-cross-overshoot) 0
     calc(
       var(--scribdown-space-3) * var(--scribdown-density-spacing, 1) +
-        var(--scribdown-math-error-overshoot)
+        var(--scribdown-cross-overshoot)
     );
   border: 0;
   border-radius: 0;
   background: transparent;
-}
-
-.scribdown-markdown .scribdown-math--error.scribdown-math--display::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--scribdown-math-error-overshoot));
-  pointer-events: none;
-  /* 朱色铅笔虚线框：四条铅笔虚线在直角处自然出头交叉。 */
-  background-color: var(--scribdown-color-danger);
-  -webkit-mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  -webkit-mask-position:
-    var(--scribdown-math-offset-top) calc(var(--scribdown-math-error-overshoot) - 4px),
-    var(--scribdown-math-offset-bottom) calc(100% - var(--scribdown-math-error-overshoot) + 4px),
-    calc(var(--scribdown-math-error-overshoot) - 4px) var(--scribdown-math-offset-left),
-    calc(100% - var(--scribdown-math-error-overshoot) + 4px) var(--scribdown-math-offset-right);
-  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  -webkit-mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
-  mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  mask-position:
-    var(--scribdown-math-offset-top) calc(var(--scribdown-math-error-overshoot) - 4px),
-    var(--scribdown-math-offset-bottom) calc(100% - var(--scribdown-math-error-overshoot) + 4px),
-    calc(var(--scribdown-math-error-overshoot) - 4px) var(--scribdown-math-offset-left),
-    calc(100% - var(--scribdown-math-error-overshoot) + 4px) var(--scribdown-math-offset-right);
-  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
 }
 
 .scribdown-markdown .scribdown-math--error .scribdown-math__source {

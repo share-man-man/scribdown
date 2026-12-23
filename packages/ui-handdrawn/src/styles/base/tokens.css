@@ -191,6 +191,15 @@
   --scribdown-duration-base: 200ms;
   --scribdown-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
+  /* 统一键盘焦点轮廓：默认水色铅笔虚线，各控件按需微调偏移量即可。 */
+  --scribdown-focus-outline: 1.5px dashed var(--scribdown-color-link);
+  --scribdown-focus-outline-offset: 2px;
+
+  /* 浮动层层级阶梯：工具栏 < 目录侧栏 < 宿主浮层（如文档站返回入口）。 */
+  --scribdown-z-toolbar: 9000;
+  --scribdown-z-toc: 9001;
+  --scribdown-z-host-overlay: 9002;
+
   /* 关键步骤：目录折叠箭头 SVG 由 inline TOC、toolbar 抽屉与内容折叠块共用，
      指向 brushes.css 统一登记的钢笔资产。 */
   --scribdown-toc-toggle-icon: var(--scribdown-brush-pen-toc-toggle);

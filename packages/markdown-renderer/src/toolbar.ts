@@ -9,8 +9,13 @@ import {
   CONTENT_DENSITY_MAX,
   CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE,
   CONTENT_DENSITY_STEP,
+  CRAYON_BAND_CLASS_NAME,
+  CRAYON_DOT_BEFORE_CLASS_NAME,
+  CRAYON_DOT_CLASS_NAME,
+  CRAYON_STROKE_CLASS_NAME,
   DEFAULT_CONTENT_DENSITY,
   FRAME_CLASS_NAME,
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_LAYOUT_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_LAYOUT_TITLE_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_DENSITY_CLASS_NAME,
@@ -217,7 +222,7 @@ function createPageToolbarBtn(
 ): HTMLButtonElement {
   const btn = ownerDocument.createElement("button");
   btn.type = "button";
-  btn.className = SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME;
+  btn.className = `${SCRIBDOWN_TOOLBAR_BTN_CLASS_NAME} ${CRAYON_DOT_BEFORE_CLASS_NAME}`;
   btn.setAttribute("aria-label", ariaLabel);
   btn.innerHTML = svgContent;
   return btn;
@@ -384,9 +389,9 @@ function mountPageToolbar(
 
   const ownerWindow = ownerDocument.defaultView;
 
-  /** 工具栏容器（横向布局，仅承载「目录」「更多」两个入口）。 */
+  /** 工具栏容器（横向布局，显式复用钢笔圆角边框，仅承载「目录」「更多」两个入口）。 */
   const toolbar = ownerDocument.createElement("div");
-  toolbar.className = SCRIBDOWN_TOOLBAR_CLASS_NAME;
+  toolbar.className = `${SCRIBDOWN_TOOLBAR_CLASS_NAME} ${FRAME_CLASS_NAME}`;
 
   // ── 目录抽屉（按钮回调需要引用，先建好）──
   /** 目录浮动面板。 */
@@ -411,10 +416,10 @@ function mountPageToolbar(
   tocTitleText.textContent = t("toolbar.toc");
   tocTitle.appendChild(tocTitleText);
 
-  /** 抽屉关闭按钮（右上角 ×）。 */
+  /** 抽屉关闭按钮（右上角 ×，显式复用紧凑铅笔圆角边框与蜡笔点染原语）。 */
   const tocCloseBtn = ownerDocument.createElement("button");
   tocCloseBtn.type = "button";
-  tocCloseBtn.className = SCRIBDOWN_TOOLBAR_TOC_PANEL_CLOSE_CLASS_NAME;
+  tocCloseBtn.className = `${SCRIBDOWN_TOOLBAR_TOC_PANEL_CLOSE_CLASS_NAME} ${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_DOT_CLASS_NAME}`;
   tocCloseBtn.setAttribute("aria-label", t("toolbar.tocClose"));
   tocCloseBtn.innerHTML = TOOLBAR_CLOSE_ICON_SVG;
   // ── 目录按钮（工具栏第 1 个入口） ──
@@ -586,9 +591,9 @@ function mountPageToolbar(
   moreBtn.setAttribute("aria-expanded", "false");
 
   // ── 更多下拉菜单 ──
-  /** 「更多」下拉菜单容器。 */
+  /** 「更多」下拉菜单容器（显式复用钢笔圆角边框）。 */
   const menu = ownerDocument.createElement("div");
-  menu.className = SCRIBDOWN_TOOLBAR_MENU_CLASS_NAME;
+  menu.className = `${SCRIBDOWN_TOOLBAR_MENU_CLASS_NAME} ${FRAME_CLASS_NAME}`;
   menu.setAttribute("role", "menu");
 
   // 菜单项：切换页面宽度（下拉选择）
@@ -609,7 +614,7 @@ function mountPageToolbar(
   /** 宽度下拉触发行：左侧 icon + 文字、右侧当前档位值 + chevron。 */
   const widthTrigger = ownerDocument.createElement("button");
   widthTrigger.type = "button";
-  widthTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select`;
+  widthTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select ${CRAYON_STROKE_CLASS_NAME}`;
   widthTrigger.setAttribute("role", "menuitem");
   widthTrigger.setAttribute("aria-haspopup", "listbox");
   widthTrigger.setAttribute("aria-expanded", "false");
@@ -642,7 +647,7 @@ function mountPageToolbar(
     /** 单个宽度档位选项按钮。 */
     const subItem = ownerDocument.createElement("button");
     subItem.type = "button";
-    subItem.className = SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME;
+    subItem.className = `${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
     subItem.setAttribute("role", "option");
     subItem.setAttribute("aria-selected", String(idx === widthIndex));
     // 关键步骤：左侧勾选位预留固定宽度的占位，未选中时不可见，避免标签左右抖动。
@@ -728,9 +733,9 @@ function mountPageToolbar(
     // 关键步骤：结束一次调整后保存，避免拖动期间持续写入存储。
     saveContentDensity(ownerDocument, densitySlider.valueAsNumber);
   });
-  /** 手绘轨道独立于原生 input，避免轨道的 SVG mask 裁切拖动手柄。 */
+  /** 手绘轨道独立于原生 input，显式复用横向羽化蜡笔色带原语，避免轨道 mask 裁切拖动手柄。 */
   const densitySliderFrame = ownerDocument.createElement("span");
-  densitySliderFrame.className = SCRIBDOWN_TOOLBAR_DENSITY_SLIDER_CLASS_NAME;
+  densitySliderFrame.className = `${SCRIBDOWN_TOOLBAR_DENSITY_SLIDER_CLASS_NAME} ${CRAYON_BAND_CLASS_NAME}`;
   densitySliderFrame.appendChild(densitySlider);
   densityGroup.append(densityHeader, densitySliderFrame);
   layoutGroup.appendChild(densityGroup);
@@ -770,7 +775,7 @@ function mountPageToolbar(
   /** 主题下拉触发行，右侧展示当前主题文案与箭头。 */
   const themeTrigger = ownerDocument.createElement("button");
   themeTrigger.type = "button";
-  themeTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select`;
+  themeTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select ${CRAYON_STROKE_CLASS_NAME}`;
   themeTrigger.setAttribute("role", "menuitem");
   themeTrigger.setAttribute("aria-haspopup", "listbox");
   themeTrigger.setAttribute("aria-expanded", "false");
@@ -808,7 +813,7 @@ function mountPageToolbar(
     /** 单个主题选项按钮。 */
     const subItem = ownerDocument.createElement("button");
     subItem.type = "button";
-    subItem.className = SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME;
+    subItem.className = `${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
     subItem.setAttribute("role", "option");
     subItem.setAttribute("aria-selected", String(option.preference === activeThemePreference));
     subItem.innerHTML =
@@ -868,7 +873,7 @@ function mountPageToolbar(
   /** 语言下拉触发行，右侧展示当前生效语言。 */
   const languageTrigger = ownerDocument.createElement("button");
   languageTrigger.type = "button";
-  languageTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select`;
+  languageTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select ${CRAYON_STROKE_CLASS_NAME}`;
   languageTrigger.setAttribute("role", "menuitem");
   languageTrigger.setAttribute("aria-haspopup", "listbox");
   languageTrigger.setAttribute("aria-expanded", "false");
@@ -903,7 +908,7 @@ function mountPageToolbar(
     /** 单个语言选项按钮。 */
     const subItem = ownerDocument.createElement("button");
     subItem.type = "button";
-    subItem.className = SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME;
+    subItem.className = `${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
     subItem.setAttribute("role", "option");
     subItem.setAttribute("aria-selected", String(option.preference === localePreference));
     subItem.innerHTML =
@@ -1009,7 +1014,7 @@ function mountPageToolbar(
   /** 「回到顶部」菜单项。 */
   const backTopItem = ownerDocument.createElement("button");
   backTopItem.type = "button";
-  backTopItem.className = SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME;
+  backTopItem.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
   backTopItem.setAttribute("role", "menuitem");
   backTopItem.innerHTML = `${TOOLBAR_BACK_TOP_ICON_SVG}<span>${t("toolbar.backTop")}</span>`;
   backTopItem.addEventListener("click", () => {
@@ -1024,7 +1029,7 @@ function mountPageToolbar(
   /** 「最小化菜单」菜单项。 */
   const minimizeItem = ownerDocument.createElement("button");
   minimizeItem.type = "button";
-  minimizeItem.className = SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME;
+  minimizeItem.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
   minimizeItem.setAttribute("role", "menuitem");
   minimizeItem.innerHTML = `${TOOLBAR_MINIMIZE_ICON_SVG}<span>${t("toolbar.minimize")}</span>`;
   minimizeItem.addEventListener("click", () => {
@@ -1043,7 +1048,7 @@ function mountPageToolbar(
   aboutItem.target = "_blank";
   // noopener/noreferrer 阻断被打开页对本页的引用。
   aboutItem.rel = "noopener noreferrer";
-  aboutItem.className = SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME;
+  aboutItem.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
   aboutItem.setAttribute("role", "menuitem");
   aboutItem.innerHTML = `${TOOLBAR_ABOUT_ICON_SVG}<span>${t("toolbar.about")}</span>`;
   aboutItem.addEventListener("click", () => {
@@ -1062,7 +1067,7 @@ function mountPageToolbar(
     /** 使用原生按钮，使键盘与指针均可启动宿主导出流程。 */
     const exportPdfItem = ownerDocument.createElement("button");
     exportPdfItem.type = "button";
-    exportPdfItem.className = SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME;
+    exportPdfItem.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${CRAYON_STROKE_CLASS_NAME}`;
     exportPdfItem.setAttribute("role", "menuitem");
     exportPdfItem.innerHTML = `${TOOLBAR_EXPORT_PDF_ICON_SVG}<span>${t("toolbar.exportPdf")}</span>`;
     exportPdfItem.addEventListener("click", async () => {

@@ -1,13 +1,19 @@
 import { ChangeEvent, ReactElement, useEffect, useRef, useState } from "react";
 import {
+  CRAYON_BAND_CLASS_NAME,
+  CRAYON_DOT_CLASS_NAME,
+  CRAYON_STROKE_AFTER_CLASS_NAME,
+  CRAYON_WASH_CLASS_NAME,
   FRAME_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_DASHED_CLASS_NAME,
   FRAME_PENCIL_COMPACT_CLASS_NAME,
   PROJECT_NAME,
   SHEET_TRIM_CLASS_NAME,
   SHEET_TRIM_CORNER_CLASS_NAMES,
   t
 } from "@scribdown/shared";
-import "@scribdown/ui-handdrawn/styles.css";
+import "@scribdown/ui-handdrawn/styles/primitives.css";
 import {
   DEFAULT_REFRESH_INTERVAL_SEC,
   EXTENSION_ENABLED_STORAGE_KEY,
@@ -240,7 +246,9 @@ export function Popup(): ReactElement {
       <header className="scribdown-popup__header">
         <span className="scribdown-popup__logo" aria-hidden="true" />
         <h1 className="scribdown-popup__title">
-          <span className="scribdown-popup__title-mark">{PROJECT_NAME}</span>
+          <span className={`scribdown-popup__title-mark ${CRAYON_BAND_CLASS_NAME}`}>
+            {PROJECT_NAME}
+          </span>
         </h1>
         <button
           type="button"
@@ -260,13 +268,19 @@ export function Popup(): ReactElement {
       </header>
 
       {!enabled && (
-        <p className="scribdown-popup__empty" role="status">
+        <p
+          className={`scribdown-popup__empty ${FRAME_CROSS_CLASS_NAME} ${FRAME_CROSS_DASHED_CLASS_NAME}`}
+          role="status"
+        >
           {t("popup.disabledEmpty")}
         </p>
       )}
 
       {enabled && showFileAccessBanner && (
-        <div className="scribdown-popup__banner" role="alert">
+        <div
+          className={`scribdown-popup__banner ${FRAME_CROSS_CLASS_NAME} ${FRAME_CROSS_DASHED_CLASS_NAME} ${CRAYON_WASH_CLASS_NAME}`}
+          role="alert"
+        >
           <div className="scribdown-popup__banner-meta">
             <span className="scribdown-popup__banner-title">
               {t("popup.fileAccessBannerTitle")}
@@ -275,7 +289,7 @@ export function Popup(): ReactElement {
           </div>
           <button
             type="button"
-            className={`scribdown-popup__action ${FRAME_PENCIL_COMPACT_CLASS_NAME}`}
+            className={`scribdown-popup__action ${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_STROKE_AFTER_CLASS_NAME}`}
             onClick={handleOpenFileAccessSettings}
             aria-label={t("popup.fileAccessActionAria")}
           >
@@ -305,7 +319,7 @@ export function Popup(): ReactElement {
               <span className="scribdown-popup__toggle-label">{t("popup.autoRefreshLabel")}</span>
               <button
                 type="button"
-                className="scribdown-popup__info"
+                className={`scribdown-popup__info ${CRAYON_DOT_CLASS_NAME}`}
                 aria-label={t("popup.autoRefreshInfoAria")}
                 aria-expanded={openTip === "refresh"}
                 onClick={() => setOpenTip((current) => (current === "refresh" ? null : "refresh"))}
@@ -347,7 +361,7 @@ export function Popup(): ReactElement {
                 </label>
                 <button
                   type="button"
-                  className="scribdown-popup__info"
+                  className={`scribdown-popup__info ${CRAYON_DOT_CLASS_NAME}`}
                   aria-label={t("popup.intervalInfoAria")}
                   aria-expanded={openTip === "interval"}
                   onClick={() =>
@@ -390,7 +404,10 @@ export function Popup(): ReactElement {
       )}
 
       {showRefreshTip && (
-        <p className="scribdown-popup__tip" role="status">
+        <p
+          className={`scribdown-popup__tip ${FRAME_CROSS_CLASS_NAME} ${FRAME_CROSS_DASHED_CLASS_NAME}`}
+          role="status"
+        >
           {t("popup.savedTip")}
         </p>
       )}

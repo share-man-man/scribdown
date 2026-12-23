@@ -14,6 +14,8 @@ import {
   DETAILS_CLASS_NAME,
   DISCLOSURE_SUMMARY_CLASS_NAME,
   FRAME_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_PENCIL_CLASS_NAME,
   FRAME_SEED_DATA_ATTRIBUTE,
   FRONTMATTER_CLASS_NAME,
   IMAGE_FRAME_CLASS_NAME,
@@ -91,15 +93,21 @@ interface SyntaxRandomFactor {
 }
 
 /**
- * rehype 插件：为内容折叠块注入手绘边框 class，实现样式层的 opt-in。
- * 用户手写的原生 <details>（非目录用）打上 scribdown-details + scribdown-frame；
- * 目录根的 scribdown-frame 已在 mdast 阶段注入，目录根在此跳过（分支已改用 button，无 details）。
+ * rehype 插件：为内容折叠块与原生表格注入手绘边框原语 class，实现样式层的显式 opt-in。
+ * 用户手写的原生 <details>（非目录用）打上 scribdown-details + scribdown-frame + 直角铅笔出头框类；
+ * <table> 打上 scribdown-frame，使未包裹态与打印列分组表直接复用 frame.css 九宫格钢笔边框。
  * 该插件运行在 rehype-raw 之后、rehype-sanitize 之前，注入的 class 由 sanitize 白名单放行。
  * @returns hast 转换器。
  */
 function rehypeFrameClass(): (tree: Root) => void {
   return (tree: Root) => {
     visit(tree, "element", (node) => {
+      if (node.tagName === "table") {
+        // 关键步骤：让原生表格与打印列组表格显式 opt-in 钢笔圆角外框。
+        classnames(node, FRAME_CLASS_NAME);
+        return;
+      }
+
       if (node.tagName !== "details") {
         return;
       }
@@ -109,8 +117,14 @@ function rehypeFrameClass(): (tree: Root) => void {
 
       // 目录根使用自己的命名空间，不当作内容折叠块处理。
       if (!classNames.includes(TOC_CLASS_NAME)) {
-        // 关键步骤：hast-util-classnames 追加 class 并去重，保留已有 class。
-        classnames(node, DETAILS_CLASS_NAME, FRAME_CLASS_NAME);
+        // 关键步骤：hast-util-classnames 追加 class 并去重，使用直角铅笔实线出头框原语。
+        classnames(
+          node,
+          DETAILS_CLASS_NAME,
+          FRAME_CLASS_NAME,
+          FRAME_CROSS_CLASS_NAME,
+          FRAME_CROSS_PENCIL_CLASS_NAME
+        );
 
         // 直接子级 summary：复用目录的手绘展开 / 收起箭头。
         const summary = node.children.find(

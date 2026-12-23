@@ -9,11 +9,15 @@
 
 import { useLang } from "@rspress/core/runtime";
 import {
+  CHROME_BAR_CLASS_NAME,
   CHROME_WEB_STORE_URL,
+  CRAYON_BAND_CLASS_NAME,
+  CRAYON_STROKE_AFTER_CLASS_NAME,
   FRAME_CLASS_NAME,
   FRAME_PENCIL_COMPACT_CLASS_NAME,
   LocaleType,
   PROJECT_NAME,
+  RING_BADGE_CLASS_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
   SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME,
   VSCODE_MARKETPLACE_URL
@@ -518,7 +522,7 @@ function HomeLivePlaygroundStage({ copy }: { copy: HomeLocaleCopy }): React.Reac
               type="button"
               role="tab"
               aria-selected={isSelected}
-              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-stage__tab${isSelected ? " home-sketch-btn--primary is-active" : ""}`}
+              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_STROKE_AFTER_CLASS_NAME} home-sketch-btn home-stage__tab${isSelected ? " home-sketch-btn--primary is-active" : ""}`}
               onClick={() => handleSelectPreset(preset)}
             >
               {preset.label}
@@ -528,20 +532,22 @@ function HomeLivePlaygroundStage({ copy }: { copy: HomeLocaleCopy }): React.Reac
       </div>
 
       <div className={`${FRAME_CLASS_NAME} home-playground`} aria-label={copy.playgroundAriaLabel}>
-        <div className="home-playground__bar">
+        <div className={`${CHROME_BAR_CLASS_NAME} home-playground__bar`}>
           <div className="home-playground__bar-left">
             <span className="home-stage__dots" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
-            <span className="home-playground__file">{activePreset.fileName}</span>
+            <span className={`${RING_BADGE_CLASS_NAME} home-playground__file`}>
+              {activePreset.fileName}
+            </span>
           </div>
           <div className="home-playground__bar-right">
             {isModified ? (
               <button
                 type="button"
-                className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-sketch-btn--sm home-playground__reset`}
+                className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_STROKE_AFTER_CLASS_NAME} home-sketch-btn home-sketch-btn--sm home-playground__reset`}
                 onClick={() => setMarkdownText(activePreset.markdown)}
               >
                 {copy.resetLabel}
@@ -615,7 +621,7 @@ export default function HomePage(): React.ReactElement {
           <h1 className="home-hero__title">
             <span className="home-hero__title-line">{copy.titleLine1}</span>
             <span className="home-hero__title-line">
-              <span className="home-hero__mark">{copy.titleLine2}</span>
+              <span className={`${CRAYON_BAND_CLASS_NAME} home-hero__mark`}>{copy.titleLine2}</span>
             </span>
           </h1>
 
@@ -623,7 +629,7 @@ export default function HomePage(): React.ReactElement {
 
           <div className="home-hero__actions">
             <a
-              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-sketch-btn--primary home-sketch-btn--lg`}
+              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_STROKE_AFTER_CLASS_NAME} home-sketch-btn home-sketch-btn--primary home-sketch-btn--lg`}
               href={CHROME_WEB_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -636,7 +642,7 @@ export default function HomePage(): React.ReactElement {
               <span>{copy.chromeStoreLabel}</span>
             </a>
             <a
-              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-sketch-btn--lg`}
+              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} ${CRAYON_STROKE_AFTER_CLASS_NAME} home-sketch-btn home-sketch-btn--lg`}
               href={VSCODE_MARKETPLACE_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -652,13 +658,15 @@ export default function HomePage(): React.ReactElement {
         </div>
 
         <figure className={`${FRAME_CLASS_NAME} home-hero-demo`}>
-          <div className="home-hero-demo__chrome" aria-hidden="true">
+          <div className={`${CHROME_BAR_CLASS_NAME} home-hero-demo__chrome`} aria-hidden="true">
             <span className="home-stage__dots">
               <i />
               <i />
               <i />
             </span>
-            <span className="home-hero-demo__address">{PROJECT_NAME}</span>
+            <span className={`${RING_BADGE_CLASS_NAME} home-hero-demo__address`}>
+              {PROJECT_NAME}
+            </span>
             <span className="home-hero-demo__spacer" />
           </div>
           <div className="home-hero-demo__viewport">

@@ -7,15 +7,82 @@
 // ─── 手绘边框 / 内容折叠块 ───
 
 /**
- * 手绘卡片边框类名：可复用的「边框」基底，由内容折叠块、目录根等显式 opt-in 引入。
+ * 手绘卡片边框类名：可复用的「边框」基底（默认钢笔圆角九宫格，绘于 ::after），
+ * 由内容块、工具栏与弹窗卡片显式 opt-in 引入。
  */
 export const FRAME_CLASS_NAME = "scribdown-frame";
+
+/**
+ * 铅笔圆角卡片边框修饰类名：配合 {@link FRAME_CLASS_NAME} 将九宫格边框切换为 8px 铅笔圆角
+ * （供目录根、元数据卡片等复用）。
+ */
+export const FRAME_PENCIL_CLASS_NAME = "scribdown-frame--pencil";
 
 /**
  * 紧凑铅笔圆角边框类名：显式 opt-in 复用 frame.css 统一九宫格铅笔圆角边框（绘于 ::before，
  * 把 ::after 留给底色或蜡笔悬停反馈），供宿主按钮、图标框等紧凑控件复用。
  */
 export const FRAME_PENCIL_COMPACT_CLASS_NAME = "scribdown-frame--pencil-compact";
+
+/**
+ * 直角四边出头框基类（绘于 ::after），由 frame-cross.css 统一派生四边随机相位与出头交叉遮罩。
+ */
+export const FRAME_CROSS_CLASS_NAME = "scribdown-frame--cross";
+
+/**
+ * 直角铅笔实线出头框预设类名：配合 {@link FRAME_CROSS_CLASS_NAME} 用于折叠块等辅助容器。
+ */
+export const FRAME_CROSS_PENCIL_CLASS_NAME = "scribdown-frame--cross-pencil";
+
+/**
+ * 直角铅笔虚线出头框预设类名：配合 {@link FRAME_CROSS_CLASS_NAME} 用于失败态、错误态与提示框。
+ */
+export const FRAME_CROSS_DASHED_CLASS_NAME = "scribdown-frame--cross-dashed";
+
+/**
+ * 直角蜡笔色带出头框预设类名：配合 {@link FRAME_CROSS_CLASS_NAME} 用于语义提示块外圈。
+ */
+export const FRAME_CROSS_CRAYON_CLASS_NAME = "scribdown-frame--cross-crayon";
+
+/**
+ * 卡片斜排线顶栏原语类名：统一提供 pencil-hatch 背景（::before）与手绘底部分隔线（::after）。
+ */
+export const CHROME_BAR_CLASS_NAME = "scribdown-chrome-bar";
+
+/**
+ * 铅笔椭圆圈注标签原语类名：统一提供宣纸底与 pencil-ring 描边（::before）。
+ */
+export const RING_BADGE_CLASS_NAME = "scribdown-ring-badge";
+
+/**
+ * 蜡笔点染悬停/激活底原语类名（默认绘于 ::after），供带 ::before 边框或图标的按钮复用。
+ */
+export const CRAYON_DOT_CLASS_NAME = "scribdown-crayon-dot";
+
+/**
+ * 蜡笔点染悬停/激活底原语类名（绘于 ::before），供 ::after 被 tooltip 占用的按钮复用。
+ */
+export const CRAYON_DOT_BEFORE_CLASS_NAME = "scribdown-crayon-dot--before";
+
+/**
+ * 蜡笔涂抹悬停/选中底原语类名（默认绘于 ::before），供菜单项与目录链接复用。
+ */
+export const CRAYON_STROKE_CLASS_NAME = "scribdown-crayon-stroke";
+
+/**
+ * 蜡笔涂抹悬停/激活底原语类名（绘于 ::after），供带 ::before 铅笔边框的按钮复用。
+ */
+export const CRAYON_STROKE_AFTER_CLASS_NAME = "scribdown-crayon-stroke--after";
+
+/**
+ * 横向平铺两端羽化蜡笔色带原语类名（绘于 ::before），供标题高光与滑块轨道复用。
+ */
+export const CRAYON_BAND_CLASS_NAME = "scribdown-crayon-band";
+
+/**
+ * 蜡笔平涂淡底原语类名（绘于 ::before，复用 crayon-fill 双向平铺纹理）。
+ */
+export const CRAYON_WASH_CLASS_NAME = "scribdown-crayon-wash";
 
 // ─── 正文纸张壳层装饰（定位孔与四角构图角线） ───
 

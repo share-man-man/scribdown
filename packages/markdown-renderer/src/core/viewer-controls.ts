@@ -3,6 +3,7 @@
  */
 
 import {
+  CRAYON_DOT_CLASS_NAME,
   UI_ICON_CLASS_NAME,
   UI_ICON_VARIANT_CLASS_NAMES,
   VIEWER_CONTROL_BUTTON_CLASS_NAME,
@@ -67,7 +68,11 @@ function createMarkdownViewerControlButton(
   // 工具按钮节点。
   const buttonElement = ownerDocument.createElement("button");
   buttonElement.type = "button";
-  buttonElement.className = [VIEWER_CONTROL_BUTTON_CLASS_NAME, ...additionalClassNames].join(" ");
+  buttonElement.className = [
+    VIEWER_CONTROL_BUTTON_CLASS_NAME,
+    CRAYON_DOT_CLASS_NAME,
+    ...additionalClassNames
+  ].join(" ");
   buttonElement.innerHTML = content;
   buttonElement.setAttribute("aria-label", ariaLabel);
   buttonElement.setAttribute("title", ariaLabel);

@@ -1,0 +1,12 @@
+/**
+ * ui-handdrawn 轻量原语样式入口：
+ * 仅装配设计 Token、画材资产、圆角/出头手绘边框、蜡笔交互原语与画纸构图角线，
+ * 供浏览器扩展 Popup 等非 Markdown 正文宿主按需引入，避免拖入 KaTeX、代码块、表格、Mermaid 与工具栏样式。
+ */
+
+@import "./base/tokens.css";
+@import "./base/brushes.css";
+@import "./primitives/frame.css";
+@import "./primitives/frame-cross.css";
+@import "./primitives/crayon-effects.css";
+@import "./primitives/sheet-trim.css";

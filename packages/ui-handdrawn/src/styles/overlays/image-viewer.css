@@ -33,47 +33,22 @@
   backdrop-filter: blur(2px);
 }
 
-/* 顶栏对齐 Mermaid 全屏头：紧凑单行高度 + pencil-hatch 斜排线底纹 + pencil-dash-horizontal 铅笔虚线底缘。 */
+/* 顶栏对齐 Mermaid 全屏头：斜排线底纹与铅笔虚线底缘由 primitives/chrome-bar.css 统一提供。 */
 .scribdown-image-viewer__chrome {
-  position: relative;
+  --scribdown-chrome-ink: var(--scribdown-image-viewer-ink);
+  --scribdown-chrome-hatch-fill: color-mix(
+    in srgb,
+    var(--scribdown-image-viewer-ink) 28%,
+    transparent
+  );
+
   z-index: 2;
-  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--scribdown-space-2);
   align-items: center;
   padding: 6px var(--scribdown-space-3);
-  background: var(--scribdown-color-surface);
   box-shadow: none;
-}
-
-.scribdown-image-viewer__chrome::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: color-mix(in srgb, var(--scribdown-image-viewer-ink) 28%, transparent);
-  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
-    repeat;
-  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
-}
-
-/* 顶栏底缘对齐 Mermaid 全屏头，使用 pencil-dash-horizontal 铅笔虚线横向平铺。 */
-.scribdown-image-viewer__chrome::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -4px;
-  left: 0;
-  z-index: 1;
-  height: 8px;
-  pointer-events: none;
-  background-color: var(--scribdown-image-viewer-ink);
-  -webkit-mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
-    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
-  mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
-    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
 }
 
 /* 左侧标题与提示横向单行排布并垫柔和纸底，压低顶栏高度同时确保文字在斜排线上锐利可读。 */
@@ -134,19 +109,6 @@
 .scribdown-image-viewer__controls > .scribdown-frame--pencil-compact {
   --scribdown-frame-edge-color: var(--scribdown-image-viewer-ink);
   background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
-  color: var(--scribdown-image-viewer-ink);
-}
-
-.scribdown-image-viewer__controls .scribdown-viewer-control-button {
-  color: var(--scribdown-image-viewer-ink);
-}
-
-.scribdown-image-viewer__controls .scribdown-viewer-zoom-value {
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 92%,
-    var(--scribdown-image-viewer-ink) 8%
-  );
   color: var(--scribdown-image-viewer-ink);
 }
 

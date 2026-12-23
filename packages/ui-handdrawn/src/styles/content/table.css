@@ -1,4 +1,4 @@
-/* 表格：苔绿语义配色 + 统一钢笔圆角九宫格外框（见 frame.css） + 铅笔内部单元格分隔线 + pencil-hatch 表头 + 蜡笔悬停高亮。 */
+/* 表格：苔绿语义配色 + 统一钢笔圆角九宫格外框（.scribdown-frame）+ 铅笔内部单元格分隔线 + pencil-hatch 表头 + 蜡笔悬停高亮。 */
 .scribdown-markdown :is(.scribdown-table, table) {
   /* 表格主题墨色：苔绿（与代码块暮紫、Mermaid 赭土形成三分语义区分）。 */
   --scribdown-table-ink-token: var(--scribdown-color-accent);

@@ -6,11 +6,9 @@
   max-width: 100%;
   margin: 0 0 var(--scribdown-space-4);
   padding: 8px 16px;
-  /* 关键步骤：目录根引入 .scribdown-frame 的手绘边框后，自身再补上卡片底色。 */
+  /* 关键步骤：目录根通过 .scribdown-frame.scribdown-frame--pencil 引入 8px 铅笔圆角边框，此处补卡片底色。 */
   background: var(--scribdown-color-surface);
 }
-
-/* 目录卡片的 8px 铅笔圆角九宫格边框由 frame.css 统一提供，此处仅保留目录自身排版。 */
 
 .scribdown-toc[open] {
   width: 100%;
@@ -65,8 +63,10 @@
 }
 
 /* 分支折叠按钮：定位在左侧 gutter，重置原生按钮样式，用手绘三角图标表示展开/折叠。
-   与标题链接彻底分离，点击只折叠、不跳转；悬停/焦点复用蜡笔点染底（crayon-dot）。 */
+   与标题链接彻底分离，点击只折叠、不跳转；悬停/焦点复用 .scribdown-crayon-dot（crayon-effects.css）。 */
 .scribdown-toc-toggle {
+  --scribdown-crayon-dot-inset: -2px;
+
   position: absolute;
   isolation: isolate;
   left: 0;
@@ -89,7 +89,7 @@
     color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 单色 SVG 作为 mask 使用；放在 ::before 上，::after 承载手绘蜡笔点染悬停/焦点底。 */
+/* 单色 SVG 作为 mask 使用；放在 ::before 上，::after 由 .scribdown-crayon-dot 承载蜡笔点染底。 */
 .scribdown-toc-toggle::before {
   content: "";
   width: 100%;
@@ -99,22 +99,15 @@
   mask: var(--scribdown-toc-toggle-icon) center / contain no-repeat;
 }
 
-.scribdown-toc-toggle::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  transition: opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 /* 折叠态：三角朝右。 */
 .scribdown-toc-item--collapsed > .scribdown-toc-toggle {
   transform: rotate(-5deg);
+}
+
+/* 关键步骤：目录分支按钮默认 aria-expanded="true"，不要在非悬停态常亮草地蜡笔激活圆点。 */
+.scribdown-toc-toggle[aria-expanded="true"]::after {
+  background-color: var(--scribdown-crayon-dot-color);
+  opacity: 0;
 }
 
 .scribdown-toc-toggle:hover,
@@ -124,7 +117,7 @@
 
 .scribdown-toc-toggle:hover::after,
 .scribdown-toc-toggle:focus-visible::after {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
+  opacity: var(--scribdown-crayon-dot-hover-opacity);
 }
 
 .scribdown-toc-toggle:focus {
@@ -132,13 +125,15 @@
 }
 
 .scribdown-toc-toggle:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
-/* 标题跳转链接：叶子与分支共用同一种元素与样式。
-   悬停、焦点与当前激活态完全对齐右上角工具栏菜单（crayon-stroke 蜡笔涂抹底 + 水色虚线焦点框）。 */
+/* 标题跳转链接：叶子与分支共用同一种元素与样式；
+   蜡笔涂抹悬停/激活底由 .scribdown-crayon-stroke（crayon-effects.css）统一提供。 */
 .scribdown-toc-link {
+  --scribdown-crayon-stroke-inset: 0;
+
   position: relative;
   isolation: isolate;
   display: inline-block;
@@ -153,35 +148,10 @@
   transition: color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 复用右上角菜单同款蜡笔涂抹底（crayon-stroke），默认透明，悬停/焦点淡天空蜡笔、激活草地蜡笔。 */
-.scribdown-toc-link::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  transition:
-    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 .scribdown-toc-link:hover,
 .scribdown-toc-link:focus-visible {
   color: var(--scribdown-color-accent);
   text-decoration: none;
-}
-
-.scribdown-toc-link:hover::before,
-.scribdown-toc-link:focus-visible::before {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.55);
-}
-
-.scribdown-toc-link:active::before {
-  opacity: var(--scribdown-crayon-under-opacity);
 }
 
 .scribdown-toc-link:focus {
@@ -189,7 +159,7 @@
 }
 
 .scribdown-toc-link:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
+  outline: var(--scribdown-focus-outline);
   outline-offset: -1px;
 }
 
@@ -200,7 +170,7 @@
 }
 
 .scribdown-toc-link--active::before {
-  background-color: var(--scribdown-color-crayon-grass);
+  background-color: var(--scribdown-crayon-stroke-active-color);
   opacity: calc(var(--scribdown-crayon-under-opacity) * 0.52);
 }
 

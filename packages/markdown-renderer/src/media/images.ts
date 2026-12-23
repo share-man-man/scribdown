@@ -5,6 +5,8 @@
 
 import {
   FALLBACK_ICON_CLASS_NAME,
+  FRAME_CROSS_CLASS_NAME,
+  FRAME_CROSS_DASHED_CLASS_NAME,
   IMAGE_CAPTION_CLASS_NAME,
   IMAGE_ELEMENT_CLASS_NAME,
   IMAGE_FALLBACK_CLASS_NAME,
@@ -277,6 +279,8 @@ function updateMarkdownImageState(imageElement: HTMLImageElement): void {
   const isLoaded = imageElement.complete && imageElement.naturalWidth > 0;
 
   frameElement.classList.toggle(IMAGE_FRAME_FAILED_CLASS_NAME, isFailed);
+  frameElement.classList.toggle(FRAME_CROSS_CLASS_NAME, isFailed);
+  frameElement.classList.toggle(FRAME_CROSS_DASHED_CLASS_NAME, isFailed);
   frameElement.classList.toggle(IMAGE_FRAME_LOADED_CLASS_NAME, isLoaded);
 }
 

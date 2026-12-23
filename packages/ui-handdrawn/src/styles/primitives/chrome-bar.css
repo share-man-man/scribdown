@@ -1,0 +1,113 @@
+/* ─── 斜排线顶栏与铅笔圈注标签原语（Chrome Bar & Ring Badge）────────────────
+   统一代码块、Mermaid、全屏图片查看器与文档站演示窗框共用的顶栏斜排线（pencil-hatch）、
+   底部分隔线与椭圆铅笔圈注标签（pencil-ring）；规则使用 :where() 保持零特异度。 */
+
+/* 1. 斜排线顶栏（::before 为斜排线底纹，::after 为底部手绘分隔线） */
+:where(.scribdown-chrome-bar) {
+  --scribdown-chrome-ink: var(--scribdown-color-accent);
+  --scribdown-chrome-hatch-fill: color-mix(in srgb, var(--scribdown-chrome-ink) 32%, transparent);
+  --scribdown-chrome-hatch-z-index: -1;
+  --scribdown-chrome-divider-color: var(--scribdown-chrome-ink);
+  --scribdown-chrome-divider-brush: var(--scribdown-brush-pencil-dash-horizontal);
+  --scribdown-chrome-divider-tile: var(--scribdown-brush-pencil-line-tile-horizontal);
+  --scribdown-chrome-divider-offset: 0px;
+  --scribdown-chrome-divider-pos-y: center;
+  --scribdown-chrome-divider-height: 8px;
+  --scribdown-chrome-divider-bottom: -4px;
+  --scribdown-chrome-divider-right: 0;
+  --scribdown-chrome-divider-z-index: 1;
+
+  position: relative;
+  isolation: isolate;
+  background: var(--scribdown-color-surface);
+}
+
+:where(.scribdown-chrome-bar)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--scribdown-chrome-hatch-z-index);
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--scribdown-chrome-hatch-fill);
+  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+    repeat;
+  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
+}
+
+:where(.scribdown-chrome-bar)::after {
+  content: "";
+  position: absolute;
+  right: var(--scribdown-chrome-divider-right);
+  bottom: var(--scribdown-chrome-divider-bottom);
+  left: 0;
+  z-index: var(--scribdown-chrome-divider-z-index);
+  height: var(--scribdown-chrome-divider-height);
+  pointer-events: none;
+  background-color: var(--scribdown-chrome-divider-color);
+  -webkit-mask-image: var(--scribdown-chrome-divider-brush);
+  -webkit-mask-position: var(--scribdown-chrome-divider-offset)
+    var(--scribdown-chrome-divider-pos-y);
+  -webkit-mask-repeat: repeat-x;
+  -webkit-mask-size: var(--scribdown-chrome-divider-tile);
+  mask-image: var(--scribdown-chrome-divider-brush);
+  mask-position: var(--scribdown-chrome-divider-offset) var(--scribdown-chrome-divider-pos-y);
+  mask-repeat: repeat-x;
+  mask-size: var(--scribdown-chrome-divider-tile);
+}
+
+/* 2. 铅笔椭圆圈注标签（::before 为 pencil-ring 描边，::after 为椭圆宣纸托底，文字保持端正） */
+:where(.scribdown-ring-badge) {
+  --scribdown-badge-ink: var(--scribdown-color-accent);
+  --scribdown-badge-ring-color: var(--scribdown-badge-ink);
+  --scribdown-badge-bg: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
+  --scribdown-badge-ring-rotate: 0deg;
+  --scribdown-badge-ring-shift-y: 0px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-height: 24px;
+  padding: 1px 13px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--scribdown-badge-ink);
+  font-family: var(--scribdown-font-hand);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* 椭圆宣纸托底：与外层 pencil-ring 同步旋转，托出文字并压住下方斜排线。 */
+:where(.scribdown-ring-badge)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--scribdown-badge-bg);
+  transform: rotate(var(--scribdown-badge-ring-rotate))
+    translateY(var(--scribdown-badge-ring-shift-y));
+}
+
+:where(.scribdown-ring-badge)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -3px -3px -2px -3px;
+  pointer-events: none;
+  background-color: var(--scribdown-badge-ring-color);
+  -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  transform: rotate(var(--scribdown-badge-ring-rotate))
+    translateY(var(--scribdown-badge-ring-shift-y));
+}

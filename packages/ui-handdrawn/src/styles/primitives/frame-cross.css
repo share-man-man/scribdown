@@ -1,0 +1,123 @@
+/* ─── 统一直角四边出头手绘框（.scribdown-frame--cross，绘于 ::after）─────────
+   横竖两对平铺笔触在四角自然出头交叉，彻底消除 details / callout / image-failed /
+   video-failed / math-error / mermaid-fallback / popup 警示框等 9 处的重复四边遮罩与相位公式。
+
+   预设变体：
+   - .scribdown-frame--cross-pencil：铅笔实线出头框（折叠块等辅助容器）；
+   - .scribdown-frame--cross-dashed：铅笔虚线出头框（图片/视频/图表/公式失败态与提示框）；
+   - .scribdown-frame--cross-crayon：蜡笔色带出头框（语义提示块外圈）。
+
+   所有规则均采用 :where() 零特异度，消费方仅需覆写 --scribdown-cross-* 变量即可定制配色、出头量或相位。 */
+
+:where(.scribdown-frame--cross) {
+  --scribdown-cross-brush-horizontal: var(--scribdown-brush-pencil-line-horizontal);
+  --scribdown-cross-brush-vertical: var(--scribdown-brush-pencil-line-vertical);
+  --scribdown-cross-tile-horizontal: var(--scribdown-brush-pencil-line-tile-horizontal);
+  --scribdown-cross-tile-vertical: var(--scribdown-brush-pencil-line-tile-vertical);
+  --scribdown-cross-color: var(--scribdown-color-border);
+  --scribdown-cross-overshoot: var(--scribdown-brush-pencil-overshoot);
+  --scribdown-cross-half-thickness: 4px;
+  --scribdown-cross-phase-shift: 0px;
+  --scribdown-cross-opacity: 1;
+  --scribdown-cross-z-index: auto;
+  /* 四边平铺相位统一由节点随机因子 --scribdown-rand 派生（带单位常量置左，规避 esbuild 压缩 bug）。 */
+  --scribdown-cross-offset-top: calc(
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.23))) +
+      var(--scribdown-cross-phase-shift)
+  );
+  --scribdown-cross-offset-bottom: calc(
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.23))) +
+      var(--scribdown-cross-phase-shift)
+  );
+  --scribdown-cross-offset-left: calc(
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.23))) +
+      var(--scribdown-cross-phase-shift)
+  );
+  --scribdown-cross-offset-right: calc(
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.23))) +
+      var(--scribdown-cross-phase-shift)
+  );
+
+  position: relative;
+  isolation: isolate;
+}
+
+:where(.scribdown-frame--cross-pencil) {
+  --scribdown-cross-brush-horizontal: var(--scribdown-brush-pencil-line-horizontal);
+  --scribdown-cross-brush-vertical: var(--scribdown-brush-pencil-line-vertical);
+  --scribdown-cross-tile-horizontal: var(--scribdown-brush-pencil-line-tile-horizontal);
+  --scribdown-cross-tile-vertical: var(--scribdown-brush-pencil-line-tile-vertical);
+  --scribdown-cross-color: var(--scribdown-color-border);
+  --scribdown-cross-overshoot: var(--scribdown-brush-pencil-overshoot);
+  --scribdown-cross-half-thickness: 4px;
+}
+
+:where(.scribdown-frame--cross-dashed) {
+  --scribdown-cross-brush-horizontal: var(--scribdown-brush-pencil-dash-horizontal);
+  --scribdown-cross-brush-vertical: var(--scribdown-brush-pencil-dash-vertical);
+  --scribdown-cross-tile-horizontal: var(--scribdown-brush-pencil-line-tile-horizontal);
+  --scribdown-cross-tile-vertical: var(--scribdown-brush-pencil-line-tile-vertical);
+  --scribdown-cross-color: var(--scribdown-color-danger);
+  --scribdown-cross-overshoot: 4px;
+  --scribdown-cross-half-thickness: 4px;
+}
+
+:where(.scribdown-frame--cross-crayon) {
+  --scribdown-cross-brush-horizontal: var(--scribdown-brush-crayon-line-horizontal);
+  --scribdown-cross-brush-vertical: var(--scribdown-brush-crayon-line-vertical);
+  --scribdown-cross-tile-horizontal: var(--scribdown-brush-crayon-line-tile-horizontal);
+  --scribdown-cross-tile-vertical: var(--scribdown-brush-crayon-line-tile-vertical);
+  --scribdown-cross-color: var(--scribdown-color-crayon-sky);
+  --scribdown-cross-overshoot: 5px;
+  --scribdown-cross-half-thickness: 6px;
+}
+
+:where(.scribdown-frame--cross)::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--scribdown-cross-overshoot));
+  z-index: var(--scribdown-cross-z-index);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  pointer-events: none;
+  opacity: var(--scribdown-cross-opacity);
+  transform: none;
+  clip-path: none;
+  background-color: var(--scribdown-cross-color);
+  background-image: none;
+  -webkit-mask-image:
+    var(--scribdown-cross-brush-horizontal), var(--scribdown-cross-brush-horizontal),
+    var(--scribdown-cross-brush-vertical), var(--scribdown-cross-brush-vertical);
+  -webkit-mask-position:
+    var(--scribdown-cross-offset-top)
+      calc(var(--scribdown-cross-overshoot) - var(--scribdown-cross-half-thickness)),
+    var(--scribdown-cross-offset-bottom)
+      calc(100% - var(--scribdown-cross-overshoot) + var(--scribdown-cross-half-thickness)),
+    calc(var(--scribdown-cross-overshoot) - var(--scribdown-cross-half-thickness))
+      var(--scribdown-cross-offset-left),
+    calc(100% - var(--scribdown-cross-overshoot) + var(--scribdown-cross-half-thickness))
+      var(--scribdown-cross-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-cross-tile-horizontal), var(--scribdown-cross-tile-horizontal),
+    var(--scribdown-cross-tile-vertical), var(--scribdown-cross-tile-vertical);
+  -webkit-mask-composite: source-over, source-over, source-over, source-over;
+  mask-image:
+    var(--scribdown-cross-brush-horizontal), var(--scribdown-cross-brush-horizontal),
+    var(--scribdown-cross-brush-vertical), var(--scribdown-cross-brush-vertical);
+  mask-position:
+    var(--scribdown-cross-offset-top)
+      calc(var(--scribdown-cross-overshoot) - var(--scribdown-cross-half-thickness)),
+    var(--scribdown-cross-offset-bottom)
+      calc(100% - var(--scribdown-cross-overshoot) + var(--scribdown-cross-half-thickness)),
+    calc(var(--scribdown-cross-overshoot) - var(--scribdown-cross-half-thickness))
+      var(--scribdown-cross-offset-left),
+    calc(100% - var(--scribdown-cross-overshoot) + var(--scribdown-cross-half-thickness))
+      var(--scribdown-cross-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-cross-tile-horizontal), var(--scribdown-cross-tile-horizontal),
+    var(--scribdown-cross-tile-vertical), var(--scribdown-cross-tile-vertical);
+  mask-composite: add, add, add, add;
+}

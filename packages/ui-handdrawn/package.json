@@ -11,6 +11,9 @@
   },
   "exports": {
     "./styles.css": "./src/styles.css",
+    "./styles/tokens.css": "./src/styles/base/tokens.css",
+    "./styles/brushes.css": "./src/styles/base/brushes.css",
+    "./styles/primitives.css": "./src/styles/primitives.css",
     "./styles/*": "./src/styles/*",
     "./assets/*": "./src/assets/*"
   },

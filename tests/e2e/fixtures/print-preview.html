@@ -16,20 +16,22 @@
         <main class="scribdown-app">
           <article class="scribdown-markdown">
             <h1><span class="scribdown-heading-mark">导出样例</span></h1>
-            <div class="scribdown-callout scribdown-frame scribdown-callout--warning">
+            <div
+              class="scribdown-callout scribdown-frame scribdown-frame--cross scribdown-frame--cross-crayon scribdown-crayon-wash scribdown-callout--warning"
+            >
               <p class="scribdown-callout__title">注意</p>
               <p>在打印预览中检查纸纹与图标。</p>
             </div>
-            <figure class="scribdown-code-block">
-              <div class="scribdown-code-block__chrome">
-                <span class="scribdown-code-block__lang">JavaScript</span>
+            <figure class="scribdown-code-block scribdown-frame">
+              <div class="scribdown-code-block__chrome scribdown-chrome-bar">
+                <span class="scribdown-code-block__lang scribdown-ring-badge">JavaScript</span>
               </div>
               <div class="scribdown-code-block__body">
                 <pre><code>1 + 2</code></pre>
               </div>
             </figure>
-            <div class="scribdown-table">
-              <table aria-label="构建记录">
+            <div class="scribdown-table scribdown-frame">
+              <table class="scribdown-frame" aria-label="构建记录">
                 <thead>
                   <tr>
                     <th>构建编号</th>
@@ -67,9 +69,9 @@
             <div class="scribdown-math scribdown-math--display">
               <div class="scribdown-math__scroll"></div>
             </div>
-            <figure class="scribdown-mermaid scribdown-mermaid--loaded">
-              <div class="scribdown-mermaid__chrome">
-                <span class="scribdown-mermaid__label">流程图</span>
+            <figure class="scribdown-mermaid scribdown-frame scribdown-mermaid--loaded">
+              <div class="scribdown-mermaid__chrome scribdown-chrome-bar">
+                <span class="scribdown-mermaid__label scribdown-ring-badge">流程图</span>
                 <div class="scribdown-mermaid__controls"><button type="button">放大</button></div>
               </div>
               <div class="scribdown-mermaid__body">
@@ -91,7 +93,7 @@
         </main>
       </div>
     </div>
-    <div class="scribdown-toolbar"><button type="button">更多</button></div>
+    <div class="scribdown-toolbar scribdown-frame"><button type="button">更多</button></div>
     <script src="../../../packages/markdown-renderer/node_modules/katex/dist/katex.min.js"></script>
     <script>
       // 用完整二项式展开式产生实际溢出，验证真正承接横向滚动的公式容器。

@@ -3,6 +3,7 @@
  */
 
 import {
+  FRAME_CLASS_NAME,
   TABLE_COPY_BUTTON_CLASS_NAME,
   TABLE_PRINT_GROUPS_CLASS_NAME,
   TABLE_WRAPPER_CLASS_NAME,
@@ -54,7 +55,7 @@ function decorateMarkdownTable(tableElement: HTMLTableElement): void {
   // 表格复制按钮。
   const copyButtonElement = createMarkdownCopyButton(ownerDocument, t("table.copy"));
 
-  wrapperElement.className = TABLE_WRAPPER_CLASS_NAME;
+  wrapperElement.className = `${TABLE_WRAPPER_CLASS_NAME} ${FRAME_CLASS_NAME}`;
   copyButtonElement.classList.add(TABLE_COPY_BUTTON_CLASS_NAME);
   bindMarkdownTableCopyButton(copyButtonElement);
 

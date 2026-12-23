@@ -1,5 +1,5 @@
 /* Frontmatter 元数据卡片：文档头部 YAML 键值对展示。
-   8px 铅笔圆角九宫格边框由 frame.css 统一提供，此处仅保留卡片排版与间距。 */
+   8px 铅笔圆角九宫格边框由 .scribdown-frame.scribdown-frame--pencil（frame.css）统一提供。 */
 .scribdown-markdown .scribdown-frontmatter {
   margin: 0 0 calc(var(--scribdown-space-6) * var(--scribdown-density-spacing, 1));
   padding: var(--scribdown-space-3) var(--scribdown-space-4) var(--scribdown-space-4);

@@ -81,110 +81,6 @@
   margin-bottom: 0;
 }
 
-/* ─── 正文纸张壳层装饰：动画用纸定位孔 + 四角水色铅笔构图角线 ───────── */
-.scribdown-sheet-decor {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* 顶部居中三枚动画用纸定位孔（左圆孔 + 中长槽 + 右圆孔），孔底透出桌面底色并带微内凹阴影。 */
-.scribdown-sheet-pegs {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 36px;
-}
-
-.scribdown-sheet-pegs > i {
-  display: block;
-  background: var(--scribdown-color-bg);
-  box-shadow: var(--scribdown-peg-shadow);
-}
-
-.scribdown-sheet-peg-hole {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-}
-
-.scribdown-sheet-peg-slot {
-  width: 32px;
-  height: 8px;
-  border-radius: 4px;
-}
-
-/* 四角水色铅笔构图角线：复用单枚 pencil-trim-corner.svg，CSS 镜像至四角。 */
-.scribdown-sheet-trim {
-  position: absolute;
-  display: block;
-  width: 22px;
-  height: 22px;
-  background-color: var(--scribdown-color-link);
-  opacity: 0.55;
-  -webkit-mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
-}
-
-.scribdown-sheet-trim--tl {
-  top: 10px;
-  left: 10px;
-}
-
-.scribdown-sheet-trim--tr {
-  top: 10px;
-  right: 10px;
-  transform: scaleX(-1);
-}
-
-.scribdown-sheet-trim--bl {
-  bottom: 10px;
-  left: 10px;
-  transform: scaleY(-1);
-}
-
-.scribdown-sheet-trim--br {
-  bottom: 10px;
-  right: 10px;
-  transform: scale(-1, -1);
-}
-
-@media screen and (max-width: 520px) {
-  .scribdown-sheet-pegs {
-    top: 12px;
-    gap: 24px;
-  }
-
-  .scribdown-sheet-trim {
-    width: 16px;
-    height: 16px;
-  }
-
-  .scribdown-sheet-trim--tl {
-    top: 7px;
-    left: 7px;
-  }
-
-  .scribdown-sheet-trim--tr {
-    top: 7px;
-    right: 7px;
-  }
-
-  .scribdown-sheet-trim--bl {
-    bottom: 7px;
-    left: 7px;
-  }
-
-  .scribdown-sheet-trim--br {
-    bottom: 7px;
-    right: 7px;
-  }
-}
-
 /* HeadingRenderer：字体 heading，Typography 规范字号 / 行高 / 字重 */
 .scribdown-markdown h1,
 .scribdown-markdown h2,
@@ -200,61 +96,27 @@
   letter-spacing: 0;
 }
 
-/* 关键步骤：标题文字不再铺 SVG 高亮，h1 / h2 的蜡笔色带统一由标题伪元素绘制。 */
+/* 关键步骤：标题文字不再铺 SVG 高亮，h1 / h2 的蜡笔色带统一由 crayon-effects.css 绘制。 */
 .scribdown-markdown :is(h1, h2, h3, h4, h5, h6) .scribdown-heading-mark {
   background: none;
   padding: 0;
 }
 
-/* 蜡笔色带：标题宽度收拢到文字长度，色带随文字长度横向平铺（crayon-band-horizontal），
-   两端与透明渐变取交集收锋；颜色、位置与平铺相位由标题变量及统一随机因子 --scribdown-rand 注入。 */
+/* 蜡笔色带参数：标题宽度收拢到文字长度，具体双层遮罩由 primitives/crayon-effects.css 统一提供。 */
 .scribdown-markdown :is(h1, h2) {
-  --scribdown-heading-band-phase: calc(-200px * var(--scribdown-rand, 0.17));
+  --scribdown-crayon-band-left: -0.2em;
+  --scribdown-crayon-band-right: -0.3em;
+  --scribdown-crayon-band-phase: calc(-200px * var(--scribdown-rand, 0.17));
   width: fit-content;
   max-width: 100%;
 }
 
-.scribdown-markdown :is(h1, h2)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -0.2em;
-  right: -0.3em;
-  bottom: var(--scribdown-heading-band-bottom);
-  height: var(--scribdown-heading-band-height);
-  pointer-events: none;
-  background-color: var(--scribdown-heading-band-color);
-  opacity: var(--scribdown-heading-band-opacity, 1);
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  -webkit-mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  -webkit-mask-repeat: no-repeat, repeat-x;
-  -webkit-mask-position:
-    0 0,
-    var(--scribdown-heading-band-phase, 0px) 0;
-  -webkit-mask-composite: source-in, source-over;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  mask-repeat: no-repeat, repeat-x;
-  mask-position:
-    0 0,
-    var(--scribdown-heading-band-phase, 0px) 0;
-  mask-composite: intersect, add;
-}
-
 .scribdown-markdown h1 {
   /* h1：麦穗色带垫在文字下半部。 */
-  --scribdown-heading-band-color: var(--scribdown-color-crayon-sun);
-  --scribdown-heading-band-opacity: var(--scribdown-crayon-under-opacity);
-  --scribdown-heading-band-bottom: 0.06em;
-  --scribdown-heading-band-height: 0.5em;
+  --scribdown-crayon-band-color: var(--scribdown-color-crayon-sun);
+  --scribdown-crayon-band-opacity: var(--scribdown-crayon-under-opacity);
+  --scribdown-crayon-band-bottom: 0.06em;
+  --scribdown-crayon-band-height: 0.5em;
 
   font-size: 34px;
   line-height: 1.2;
@@ -264,9 +126,10 @@
 
 .scribdown-markdown h2 {
   /* h2：草地色带作为下划线，落在文字下方。 */
-  --scribdown-heading-band-color: var(--scribdown-color-crayon-grass);
-  --scribdown-heading-band-bottom: 0px;
-  --scribdown-heading-band-height: 0.38em;
+  --scribdown-crayon-band-color: var(--scribdown-color-crayon-grass);
+  --scribdown-crayon-band-opacity: 1;
+  --scribdown-crayon-band-bottom: 0px;
+  --scribdown-crayon-band-height: 0.38em;
 
   padding-bottom: 0.36em;
   font-size: 26px;
