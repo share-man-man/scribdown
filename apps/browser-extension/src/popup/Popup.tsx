@@ -1,9 +1,17 @@
 import { ChangeEvent, ReactElement, useEffect, useRef, useState } from "react";
-import { PROJECT_NAME, t } from "@scribdown/shared";
+import {
+  FRAME_CLASS_NAME,
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
+  PROJECT_NAME,
+  SHEET_TRIM_CLASS_NAME,
+  SHEET_TRIM_CORNER_CLASS_NAMES,
+  t
+} from "@scribdown/shared";
 import "@scribdown/ui-handdrawn/styles.css";
 import {
   DEFAULT_REFRESH_INTERVAL_SEC,
   EXTENSION_ENABLED_STORAGE_KEY,
+  EXTENSION_THEME_PREFERENCE_STORAGE_KEY,
   MAX_REFRESH_INTERVAL_SEC,
   MIN_REFRESH_INTERVAL_SEC,
   clampRefreshIntervalSec,
@@ -11,6 +19,7 @@ import {
   REFRESH_ENABLED_STORAGE_KEY,
   REFRESH_INTERVAL_STORAGE_KEY
 } from "../config/storage";
+import { applyExtensionTheme } from "../config/theme";
 import { REFRESH_BADGE_MESSAGE } from "../messages/runtime";
 
 /**
@@ -149,6 +158,10 @@ export function Popup(): ReactElement {
         const nextRaw = changes[REFRESH_INTERVAL_STORAGE_KEY].newValue;
         setIntervalSec(parseRefreshIntervalSec(nextRaw));
       }
+      if (EXTENSION_THEME_PREFERENCE_STORAGE_KEY in changes) {
+        // 关键步骤：工具栏切主题后实时同步 popup 根元素主题类，保持日夜手稿配色一致。
+        void applyExtensionTheme();
+      }
     };
 
     chrome.storage.onChanged.addListener(handleChange);
@@ -213,11 +226,22 @@ export function Popup(): ReactElement {
    */
   const showFileAccessBanner = fileAccessAllowed === false;
 
+  /** 纸张四角铅笔构图角线的方位修饰类列表。 */
+  const trimCornerClasses = Object.values(SHEET_TRIM_CORNER_CLASS_NAMES);
+
   return (
     <main className="scribdown-popup">
+      <div className="scribdown-popup__decor" aria-hidden="true">
+        {trimCornerClasses.map((cornerClassName) => (
+          <i key={cornerClassName} className={`${SHEET_TRIM_CLASS_NAME} ${cornerClassName}`} />
+        ))}
+      </div>
+
       <header className="scribdown-popup__header">
-        <span className="scribdown-popup__logo">✏️</span>
-        <h1 className="scribdown-popup__title">{PROJECT_NAME}</h1>
+        <span className="scribdown-popup__logo" aria-hidden="true" />
+        <h1 className="scribdown-popup__title">
+          <span className="scribdown-popup__title-mark">{PROJECT_NAME}</span>
+        </h1>
         <button
           type="button"
           role="switch"
@@ -226,8 +250,8 @@ export function Popup(): ReactElement {
           title={enabled ? t("popup.enabledTitle") : t("popup.disabledTitle")}
           className={
             enabled
-              ? "scribdown-popup__switch scribdown-popup__switch--header scribdown-popup__switch--on"
-              : "scribdown-popup__switch scribdown-popup__switch--header"
+              ? `scribdown-popup__switch scribdown-popup__switch--header scribdown-popup__switch--on ${FRAME_PENCIL_COMPACT_CLASS_NAME}`
+              : `scribdown-popup__switch scribdown-popup__switch--header ${FRAME_PENCIL_COMPACT_CLASS_NAME}`
           }
           onClick={handleToggle}
         >
@@ -251,7 +275,7 @@ export function Popup(): ReactElement {
           </div>
           <button
             type="button"
-            className="scribdown-popup__action"
+            className={`scribdown-popup__action ${FRAME_PENCIL_COMPACT_CLASS_NAME}`}
             onClick={handleOpenFileAccessSettings}
             aria-label={t("popup.fileAccessActionAria")}
           >
@@ -264,7 +288,7 @@ export function Popup(): ReactElement {
         <div
           className={
             refreshEnabled
-              ? "scribdown-popup__group scribdown-popup__group--bounded"
+              ? `scribdown-popup__group scribdown-popup__group--bounded ${FRAME_CLASS_NAME}`
               : "scribdown-popup__group"
           }
           role="group"
@@ -274,7 +298,7 @@ export function Popup(): ReactElement {
             className={
               refreshEnabled
                 ? "scribdown-popup__toggle scribdown-popup__toggle--group-head"
-                : "scribdown-popup__toggle"
+                : `scribdown-popup__toggle ${FRAME_CLASS_NAME}`
             }
           >
             <span className="scribdown-popup__label-with-info" ref={refreshTipAnchorRef}>
@@ -289,7 +313,7 @@ export function Popup(): ReactElement {
                 ?
               </button>
               {openTip === "refresh" && (
-                <span className="scribdown-popup__info-tip" role="tooltip">
+                <span className={`scribdown-popup__info-tip ${FRAME_CLASS_NAME}`} role="tooltip">
                   {refreshEnabled
                     ? t("popup.autoRefreshOnTip", { seconds: intervalSec })
                     : t("popup.autoRefreshOffTip")}
@@ -303,8 +327,8 @@ export function Popup(): ReactElement {
               aria-label={t("popup.autoRefreshLabel")}
               className={
                 refreshEnabled
-                  ? "scribdown-popup__switch scribdown-popup__switch--on"
-                  : "scribdown-popup__switch"
+                  ? `scribdown-popup__switch scribdown-popup__switch--on ${FRAME_PENCIL_COMPACT_CLASS_NAME}`
+                  : `scribdown-popup__switch ${FRAME_PENCIL_COMPACT_CLASS_NAME}`
               }
               onClick={handleRefreshToggle}
             >
@@ -333,7 +357,10 @@ export function Popup(): ReactElement {
                   ?
                 </button>
                 {openTip === "interval" && (
-                  <span className="scribdown-popup__info-tip" role="tooltip">
+                  <span
+                    className={`scribdown-popup__info-tip scribdown-popup__info-tip--up ${FRAME_CLASS_NAME}`}
+                    role="tooltip"
+                  >
                     {t("popup.intervalRangeTip", {
                       min: MIN_REFRESH_INTERVAL_SEC,
                       max: MAX_REFRESH_INTERVAL_SEC
@@ -342,17 +369,19 @@ export function Popup(): ReactElement {
                 )}
               </span>
               <div className="scribdown-popup__field-input">
-                <input
-                  id="scribdown-refresh-interval"
-                  type="number"
-                  inputMode="numeric"
-                  min={MIN_REFRESH_INTERVAL_SEC}
-                  max={MAX_REFRESH_INTERVAL_SEC}
-                  step={1}
-                  value={intervalSec}
-                  onChange={handleIntervalChange}
-                  className="scribdown-popup__field-number"
-                />
+                <span className={`scribdown-popup__number-box ${FRAME_PENCIL_COMPACT_CLASS_NAME}`}>
+                  <input
+                    id="scribdown-refresh-interval"
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_REFRESH_INTERVAL_SEC}
+                    max={MAX_REFRESH_INTERVAL_SEC}
+                    step={1}
+                    value={intervalSec}
+                    onChange={handleIntervalChange}
+                    className="scribdown-popup__field-number"
+                  />
+                </span>
                 <span className="scribdown-popup__field-unit">{t("popup.intervalUnit")}</span>
               </div>
             </div>

@@ -89,7 +89,7 @@ const EN_MESSAGES: Messages = {
   "popup.enabledTitle": "Scribdown enabled",
   "popup.disabledTitle": "Scribdown disabled",
   "popup.disabledEmpty": "Disabled. Markdown pages are no longer taken over.",
-  "popup.fileAccessBannerTitle": "⚠️ “Allow access to file URLs” is off",
+  "popup.fileAccessBannerTitle": "“Allow access to file URLs” is off",
   "popup.fileAccessBannerText":
     "Local .md files can’t be taken over or auto-refreshed by Scribdown. Turn the switch on to enable it.",
   "popup.fileAccessAction": "Turn on",
@@ -226,7 +226,7 @@ const ZH_CN_MESSAGES: Messages = {
   "popup.enabledTitle": "已启用 Scribdown",
   "popup.disabledTitle": "已关闭 Scribdown",
   "popup.disabledEmpty": "已关闭，访问 .md 不再被接管。",
-  "popup.fileAccessBannerTitle": "⚠️ 「允许访问文件网址」未开启",
+  "popup.fileAccessBannerTitle": "「允许访问文件网址」未开启",
   "popup.fileAccessBannerText":
     "本地 .md 文件无法被 Scribdown 接管与自动刷新。打开开关后即可生效。",
   "popup.fileAccessAction": "去开启",
@@ -348,7 +348,7 @@ const ZH_TW_MESSAGES: Messages = {
   "popup.enabledTitle": "已啟用 Scribdown",
   "popup.disabledTitle": "已關閉 Scribdown",
   "popup.disabledEmpty": "已關閉，Markdown 頁面不再由 Scribdown 接管。",
-  "popup.fileAccessBannerTitle": "⚠️「允許存取檔案網址」未開啟",
+  "popup.fileAccessBannerTitle": "「允許存取檔案網址」未開啟",
   "popup.fileAccessBannerText": "Scribdown 無法接管或自動重新整理本機 .md 檔案。開啟開關即可使用。",
   "popup.fileAccessAction": "前往開啟",
   "popup.fileAccessActionAria": "開啟擴充功能詳細資料頁面以允許存取檔案網址",
@@ -462,7 +462,7 @@ const JA_MESSAGES: Messages = {
   "popup.enabledTitle": "Scribdown は有効です",
   "popup.disabledTitle": "Scribdown は無効です",
   "popup.disabledEmpty": "無効です。Markdown ページは Scribdown で表示されなくなります。",
-  "popup.fileAccessBannerTitle": "⚠️「ファイルの URL へのアクセスを許可」がオフです",
+  "popup.fileAccessBannerTitle": "「ファイルの URL へのアクセスを許可」がオフです",
   "popup.fileAccessBannerText":
     "ローカルの .md ファイルを Scribdown で表示または自動更新できません。スイッチをオンにしてください。",
   "popup.fileAccessAction": "有効にする",
@@ -580,7 +580,7 @@ const KO_MESSAGES: Messages = {
   "popup.enabledTitle": "Scribdown 켜짐",
   "popup.disabledTitle": "Scribdown 꺼짐",
   "popup.disabledEmpty": "꺼짐. Markdown 페이지를 Scribdown에서 더 이상 처리하지 않습니다.",
-  "popup.fileAccessBannerTitle": "⚠️ ‘파일 URL에 대한 액세스 허용’이 꺼져 있습니다",
+  "popup.fileAccessBannerTitle": "‘파일 URL에 대한 액세스 허용’이 꺼져 있습니다",
   "popup.fileAccessBannerText":
     "Scribdown이 로컬 .md 파일을 처리하거나 자동으로 새로 고칠 수 없습니다. 사용하려면 스위치를 켜세요.",
   "popup.fileAccessAction": "켜기",
@@ -696,7 +696,7 @@ const ES_MESSAGES: Messages = {
   "popup.enabledTitle": "Scribdown activado",
   "popup.disabledTitle": "Scribdown desactivado",
   "popup.disabledEmpty": "Desactivado. Scribdown ya no procesará las páginas Markdown.",
-  "popup.fileAccessBannerTitle": "⚠️ «Permitir el acceso a URL de archivos» está desactivado",
+  "popup.fileAccessBannerTitle": "«Permitir el acceso a URL de archivos» está desactivado",
   "popup.fileAccessBannerText":
     "Scribdown no puede procesar ni actualizar automáticamente archivos .md locales. Activa el interruptor para habilitarlo.",
   "popup.fileAccessAction": "Activar",
