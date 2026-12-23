@@ -7,13 +7,16 @@ import {
   CONTENT_WIDTH_STORAGE_KEY,
   CONTENT_DENSITY_MIN,
   CONTENT_DENSITY_MAX,
+  CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE,
   CONTENT_DENSITY_STEP,
   DEFAULT_CONTENT_DENSITY,
+  FRAME_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_LAYOUT_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_LAYOUT_TITLE_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_DENSITY_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_DENSITY_SLIDER_CLASS_NAME,
-  SCRIBDOWN_TOOLBAR_DENSITY_LABELS_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MINIMIZED_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_RESTORE_BTN_CLASS_NAME,
   getActiveLocale,
   LOCALE_PREFERENCE_OPTIONS,
   LocalePreference,
@@ -33,7 +36,12 @@ import {
   SCRIBDOWN_TOOLBAR_MENU_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MENU_GROUP_LANGUAGE_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MENU_GROUP_POPOVER_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MENU_GROUP_THEME_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MENU_GROUP_WIDTH_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME,
+  SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_MENU_SELECT_CHEVRON_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_MENU_SELECT_LABEL_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_MENU_SELECT_VALUE_CLASS_NAME,
@@ -44,6 +52,8 @@ import {
   SCRIBDOWN_TOOLBAR_TOC_PANEL_CLOSE_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_TOC_PANEL_EMPTY_CLASS_NAME,
   SCRIBDOWN_TOOLBAR_TOC_PANEL_TITLE_CLASS_NAME,
+  THEME_PREFERENCE_OPTIONS,
+  ThemePreference,
   TOC_LINK_ACTIVE_CLASS_NAME,
   TOC_LINK_CLASS_NAME,
   TOC_WIDTH_CSS_VAR,
@@ -52,15 +62,19 @@ import {
   TOC_WIDTH_MAX_PX,
   TOC_WIDTH_MIN_PX,
   TOC_WIDTH_STORAGE_KEY,
+  UI_ICON_CLASS_NAME,
+  UI_ICON_VARIANT_CLASS_NAMES,
   setActiveLocaleFromPreference,
   t
 } from "@scribdown/shared";
 
+import { rerenderMermaidBlocksForTheme } from "./code/mermaid-renderer";
 import {
   applyContentDensity,
   loadContentDensity,
   saveContentDensity
 } from "./core/content-density";
+import { applyThemePreference, readStoredThemePreference, saveThemePreference } from "./core/theme";
 import type { MarkdownInteractionOptions } from "./index";
 
 import {
@@ -210,84 +224,69 @@ function createPageToolbarBtn(
 }
 
 /**
- * 工具栏目录按钮「收起态」的内嵌 SVG 字符串（列表三横线，点击展开侧栏）。
+ * 生成单个手绘 UI 图标占位 span（形状由 ui-icons.css 通过单色 SVG mask 注入，颜色继承 currentColor）。
+ * @param variantClassName 图标语义修饰类名。
+ * @returns 带无障碍隐藏标记的图标 span HTML 文本。
  */
-const TOOLBAR_TOC_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<line x1="3" y1="5" x2="15" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<line x1="3" y1="9" x2="11" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<line x1="3" y1="13" x2="13" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  "</svg>";
+function buildUiIconMarkup(variantClassName: string): string {
+  return `<span class="${UI_ICON_CLASS_NAME} ${variantClassName}" aria-hidden="true"></span>`;
+}
 
 /**
- * 工具栏目录按钮「展开态」的内嵌 SVG 字符串。
- * 与收起态同为三横线基底，中间线让位给一个左向箭头 —— 目录侧栏在左，箭头方向即「点击后收起的去向」。
+ * 工具栏目录按钮「收起态」的手绘图标（三道手绘横线，点击展开侧栏）。
  */
-const TOOLBAR_TOC_OPEN_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<line x1="3" y1="5" x2="15" y2="5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<line x1="3" y1="9" x2="9" y2="9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<line x1="3" y1="13" x2="13" y2="13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<path d="M15 6.8L12.4 9L15 11.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+const TOOLBAR_TOC_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.toc);
 
 /**
- * 工具栏「更多」按钮的内嵌 SVG 字符串（三个横向点）。
+ * 工具栏目录按钮「展开态」的手绘图标（三道手绘横线 + 左向收起折角箭头）。
  */
-const TOOLBAR_MORE_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<circle cx="4" cy="9" r="1.4" fill="currentColor"/>' +
-  '<circle cx="9" cy="9" r="1.4" fill="currentColor"/>' +
-  '<circle cx="14" cy="9" r="1.4" fill="currentColor"/>' +
-  "</svg>";
+const TOOLBAR_TOC_OPEN_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.tocOpen);
 
 /**
- * 「回到顶部」菜单项的内嵌 SVG 字符串。
+ * 工具栏「更多」按钮的手绘图标（三枚手绘墨点）。
  */
-const TOOLBAR_BACK_TOP_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<path d="M9 14V5M9 5L5 9M9 5l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-  '<line x1="4" y1="3.5" x2="14" y2="3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  "</svg>";
-
-/** 「导出 PDF」菜单项的文档下载图标，与相邻操作共用线宽与画布尺寸。 */
-const TOOLBAR_EXPORT_PDF_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">' +
-  '<path d="M4 2.5h6l4 4v9H4zM10 2.5v4h4M9 8v5m-2-2 2 2 2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+const TOOLBAR_MORE_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.more);
 
 /**
- * 「切换页面宽度」菜单项的内嵌 SVG 字符串。
+ * 「回到顶部」菜单项的手绘图标。
  */
-const TOOLBAR_WIDTH_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<path d="M3 6v6M15 6v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<path d="M5.5 9H3l2.5-2.5M3 9l2.5 2.5M12.5 9H15l-2.5-2.5M15 9l-2.5 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+const TOOLBAR_BACK_TOP_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.backTop);
 
-/** 紧凑程度菜单项图标：不同长度的横线与纵向间距箭头。 */
-const TOOLBAR_DENSITY_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">' +
-  '<path d="M8 4h7M8 9h5M8 14h7M3 4v10M1 6l2-2 2 2M1 12l2 2 2-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+/** 「导出 PDF」菜单项的手绘文档下载图标。 */
+const TOOLBAR_EXPORT_PDF_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.exportPdf);
 
 /**
- * 「语言」菜单项的内嵌 SVG 字符串（文字符号）。
+ * 「切换页面宽度」菜单项的手绘图标。
  */
-const TOOLBAR_LANGUAGE_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<path d="M3 4.5h7M6.5 3v1.5c0 3-1.25 5.5-3.5 7.2M4.2 8.5c1.2 1.25 2.75 2.2 4.55 2.75M11.5 5.5h3M13 3.5v2c0 3.1 1 5.5 2.5 7M10.5 12.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-  "</svg>";
+const TOOLBAR_WIDTH_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.width);
+
+/** 紧凑程度菜单项的手绘间距图标。 */
+const TOOLBAR_DENSITY_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.density);
+
+/** 「主题」菜单项的手绘明暗半圆图标。 */
+const TOOLBAR_THEME_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.theme);
 
 /**
- * 「关于」菜单项的内嵌 SVG 字符串（信息图标）。
+ * 「语言」菜单项的手绘图标（手绘「文 / A」笔触）。
  */
-const TOOLBAR_ABOUT_ICON_SVG =
-  '<svg width="16" height="16" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-  '<circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6"/>' +
-  '<path d="M9 8v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-  '<circle cx="9" cy="5.6" r="0.9" fill="currentColor"/>' +
-  "</svg>";
+const TOOLBAR_LANGUAGE_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.language);
+
+/**
+ * 「关于」菜单项的手绘信息图标。
+ */
+const TOOLBAR_ABOUT_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.about);
+
+/** 目录侧栏右上角关闭按钮的手绘叉图标。 */
+const TOOLBAR_CLOSE_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.close);
+
+/** 「最小化菜单」菜单项的手绘收起图标。 */
+const TOOLBAR_MINIMIZE_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.minimize);
+
+/** 最小化后展开恢复按钮的手绘展开图标。 */
+const TOOLBAR_RESTORE_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.restore);
+
+/** 下拉选项选中态复用既有蜡笔勾图标。 */
+const TOOLBAR_CHECK_ICON_SVG = buildUiIconMarkup(UI_ICON_VARIANT_CLASS_NAMES.check);
 
 /**
  * 每个 container 上当前工具栏实例的清理函数。
@@ -312,12 +311,14 @@ function mountPageToolbar(
   scrollToHeading: (targetElement: HTMLElement) => void,
   options: MarkdownInteractionOptions
 ): void {
-  /** 当前语言配置和宿主提供的操作，语言切换后继续复用。 */
+  /** 当前语言配置、主题配置与宿主提供的操作，语言切换后继续复用。 */
   const {
     onLocaleChange,
     localePreference = LocalePreference.System,
     hostLocale,
-    onExportPdf
+    onExportPdf,
+    themePreference,
+    onThemeChange
   } = options;
   // 关键步骤：重挂载前先执行上一轮实例的清理，断开 document / window 监听，避免重复绑定。
   pageToolbarTeardowns.get(container)?.();
@@ -326,8 +327,15 @@ function mountPageToolbar(
   /** 本轮实例的清理回调集合，挂载过程中注册的全局监听都在此登记，重挂载前统一断开。 */
   const teardownCallbacks: Array<() => void> = [];
 
+  // 关键步骤：记录上一轮工具栏是否处于最小化态，保证实时预览或自动刷新重挂载时不意外弹回展开。
+  /** 重挂载前工具栏是否已最小化。 */
+  const previousToolbar = container.querySelector(`:scope > .${SCRIBDOWN_TOOLBAR_CLASS_NAME}`);
+  /** 是否需要在新工具栏上延续最小化状态。 */
+  const wasMinimized =
+    previousToolbar?.classList.contains(SCRIBDOWN_TOOLBAR_MINIMIZED_CLASS_NAME) ?? false;
+
   // 移除 container 作用域内的旧实例，避免重渲染后重复挂载。
-  container.querySelector(`:scope > .${SCRIBDOWN_TOOLBAR_CLASS_NAME}`)?.remove();
+  previousToolbar?.remove();
   container.querySelector(`:scope > .${SCRIBDOWN_TOOLBAR_TOC_PANEL_CLASS_NAME}`)?.remove();
   container.querySelector(`:scope > .${SCRIBDOWN_TOC_RESIZER_CLASS_NAME}`)?.remove();
 
@@ -408,10 +416,7 @@ function mountPageToolbar(
   tocCloseBtn.type = "button";
   tocCloseBtn.className = SCRIBDOWN_TOOLBAR_TOC_PANEL_CLOSE_CLASS_NAME;
   tocCloseBtn.setAttribute("aria-label", t("toolbar.tocClose"));
-  tocCloseBtn.innerHTML =
-    '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
-    "</svg>";
+  tocCloseBtn.innerHTML = TOOLBAR_CLOSE_ICON_SVG;
   // ── 目录按钮（工具栏第 1 个入口） ──
   // 关键步骤：按钮需在 setTocOpen 之前创建 —— 侧栏开合时要同步刷新按钮的图标 / 高亮 / 无障碍状态。
   /** 目录切换按钮，初始为收起态。 */
@@ -593,9 +598,13 @@ function mountPageToolbar(
     widthIndex = TOOLBAR_WIDTH_PRESETS.findIndex((p) => p.value === TOOLBAR_DEFAULT_WIDTH);
   }
 
-  /** 宽度切换分组容器（包裹触发行与可折叠的档位列表）。 */
+  /** 宽度切换分组容器（包裹触发行与侧向弹出的手绘浮层，与语言子菜单对齐）。 */
   const widthGroup = ownerDocument.createElement("div");
-  widthGroup.className = SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME;
+  widthGroup.className = [
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME,
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_POPOVER_CLASS_NAME,
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_WIDTH_CLASS_NAME
+  ].join(" ");
 
   /** 宽度下拉触发行：左侧 icon + 文字、右侧当前档位值 + chevron。 */
   const widthTrigger = ownerDocument.createElement("button");
@@ -639,9 +648,7 @@ function mountPageToolbar(
     // 关键步骤：左侧勾选位预留固定宽度的占位，未选中时不可见，避免标签左右抖动。
     subItem.innerHTML =
       `<span class="${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_MARK_CLASS_NAME}" aria-hidden="true">` +
-      '<svg width="12" height="12" viewBox="0 0 12 12" fill="none">' +
-      '<path d="M2.5 6.5l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      "</svg>" +
+      TOOLBAR_CHECK_ICON_SVG +
       `</span><span class="${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_LABEL_CLASS_NAME}">${preset.label}</span>`;
     subItem.addEventListener("click", () => {
       widthIndex = idx;
@@ -657,18 +664,17 @@ function mountPageToolbar(
     widthChoices.appendChild(subItem);
     widthSubItems.push(subItem);
   });
-  widthGroup.appendChild(widthChoices);
+  /** 页面宽度手绘浮层外壳：与语言子菜单共用非滚动九宫格钢笔外框与内收底色。 */
+  const widthPopover = ownerDocument.createElement("div");
+  widthPopover.classList.add(SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME, FRAME_CLASS_NAME);
+  widthPopover.appendChild(widthChoices);
+  widthGroup.appendChild(widthPopover);
 
   /** 关闭宽度下拉并同步 aria 状态。 */
   const closeWidthSelect = (): void => {
     widthGroup.classList.remove("is-open");
     widthTrigger.setAttribute("aria-expanded", "false");
   };
-
-  widthTrigger.addEventListener("click", () => {
-    const opened = widthGroup.classList.toggle("is-open");
-    widthTrigger.setAttribute("aria-expanded", String(opened));
-  });
 
   /** 页面宽度与紧凑程度共用的排版分组。 */
   const layoutGroup = ownerDocument.createElement("div");
@@ -704,13 +710,13 @@ function mountPageToolbar(
   const updateDensity = (): void => {
     /** 浏览器已按范围和步进校验的滑块值。 */
     const density = densitySlider.valueAsNumber;
-    /** 标准位置附加说明，便于恢复原始排版。 */
-    const text =
-      density === DEFAULT_CONTENT_DENSITY
-        ? `${density}% · ${t("toolbar.densityStandard")}`
-        : `${density}%`;
+    /** 当前数值是否落在默认标准档（100%），用于驱动滑块圆点换色。 */
+    const isStandard = density === DEFAULT_CONTENT_DENSITY;
+    /** 仅展示百分比数值，标准态通过圆点颜色直观标识。 */
+    const text = `${density}%`;
     densityValue.textContent = text;
     densitySlider.setAttribute("aria-valuetext", text);
+    densitySlider.setAttribute(CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE, String(isStandard));
     applyContentDensity(ownerDocument, density);
   };
   updateDensity();
@@ -722,28 +728,142 @@ function mountPageToolbar(
     // 关键步骤：结束一次调整后保存，避免拖动期间持续写入存储。
     saveContentDensity(ownerDocument, densitySlider.valueAsNumber);
   });
-  /** 滑块两端的方向说明。 */
-  const densityLabels = ownerDocument.createElement("span");
-  densityLabels.className = SCRIBDOWN_TOOLBAR_DENSITY_LABELS_CLASS_NAME;
-  densityLabels.setAttribute("aria-hidden", "true");
-  /** 左端为更紧凑的排版。 */
-  const compactLabel = ownerDocument.createElement("span");
-  compactLabel.textContent = t("toolbar.densityCompact");
-  /** 右端为更宽松的排版。 */
-  const relaxedLabel = ownerDocument.createElement("span");
-  relaxedLabel.textContent = t("toolbar.densityRelaxed");
-  densityLabels.append(compactLabel, relaxedLabel);
   /** 手绘轨道独立于原生 input，避免轨道的 SVG mask 裁切拖动手柄。 */
   const densitySliderFrame = ownerDocument.createElement("span");
   densitySliderFrame.className = SCRIBDOWN_TOOLBAR_DENSITY_SLIDER_CLASS_NAME;
   densitySliderFrame.appendChild(densitySlider);
-  densityGroup.append(densityHeader, densitySliderFrame, densityLabels);
+  densityGroup.append(densityHeader, densitySliderFrame);
   layoutGroup.appendChild(densityGroup);
 
-  // 菜单项：语言切换（下拉选择）。
-  /** 语言下拉分组容器（包裹触发行与可折叠的语言列表）。 */
+  // 菜单项：主题切换（侧向手绘浮层下拉选择：跟随系统 / 浅色 / 深色）。
+  /** 本地存储中显式记录的主题偏好（未设置过时为 undefined，避免覆盖宿主预设主题）。 */
+  const storedThemePreference = readStoredThemePreference(ownerDocument);
+  /** 当前生效的主题偏好。 */
+  let activeThemePreference: ThemePreference =
+    themePreference ?? storedThemePreference ?? ThemePreference.System;
+  // 关键步骤：仅在宿主显式传入偏好或本地存储存在记录时主动写入主题类名，避免抹掉宿主默认主题。
+  if (themePreference !== undefined || storedThemePreference !== undefined) {
+    applyThemePreference(ownerDocument, activeThemePreference);
+  }
+
+  /**
+   * 获取指定主题偏好对应的当前语言显示文案。
+   * @param preference 主题偏好枚举值。
+   * @returns 用于触发行与选项列表的可见文案。
+   */
+  const getThemeOptionLabel = (preference: ThemePreference): string => {
+    /** 命中目标偏好的配置项，兜底为首项（跟随系统）。 */
+    const matched =
+      THEME_PREFERENCE_OPTIONS.find((option) => option.preference === preference) ??
+      THEME_PREFERENCE_OPTIONS[0];
+    return t(matched.labelKey);
+  };
+
+  /** 主题切换分组容器（包裹触发行与侧向弹出的手绘浮层）。 */
+  const themeGroup = ownerDocument.createElement("div");
+  themeGroup.className = [
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME,
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_POPOVER_CLASS_NAME,
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_THEME_CLASS_NAME
+  ].join(" ");
+
+  /** 主题下拉触发行，右侧展示当前主题文案与箭头。 */
+  const themeTrigger = ownerDocument.createElement("button");
+  themeTrigger.type = "button";
+  themeTrigger.className = `${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME}--select`;
+  themeTrigger.setAttribute("role", "menuitem");
+  themeTrigger.setAttribute("aria-haspopup", "listbox");
+  themeTrigger.setAttribute("aria-expanded", "false");
+
+  /** 主题触发行内当前值展示节点。 */
+  const themeValueElement = ownerDocument.createElement("span");
+  themeValueElement.className = SCRIBDOWN_TOOLBAR_MENU_SELECT_VALUE_CLASS_NAME;
+  themeValueElement.textContent = getThemeOptionLabel(activeThemePreference);
+
+  themeTrigger.innerHTML = `${TOOLBAR_THEME_ICON_SVG}<span class="${SCRIBDOWN_TOOLBAR_MENU_SELECT_LABEL_CLASS_NAME}">${t("toolbar.theme")}</span>`;
+  themeTrigger.appendChild(themeValueElement);
+  themeTrigger.insertAdjacentHTML(
+    "beforeend",
+    `<span class="${SCRIBDOWN_TOOLBAR_MENU_SELECT_CHEVRON_CLASS_NAME}" aria-hidden="true"></span>`
+  );
+  themeGroup.appendChild(themeTrigger);
+
+  /** 主题选项列表（垂直 listbox，默认折叠）。 */
+  const themeChoices = ownerDocument.createElement("div");
+  themeChoices.classList.add(
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_CHOICES_CLASS_NAME,
+    SCRIBDOWN_THIN_SCROLLBAR_CLASS_NAME
+  );
+  themeChoices.setAttribute("role", "listbox");
+
+  /** 关闭主题下拉并同步 aria 状态。 */
+  const closeThemeSelect = (): void => {
+    themeGroup.classList.remove("is-open");
+    themeTrigger.setAttribute("aria-expanded", "false");
+  };
+
+  /** 已渲染的主题子项 DOM 列表，切换选项时同步更新 aria-selected。 */
+  const themeSubItems: HTMLButtonElement[] = [];
+  THEME_PREFERENCE_OPTIONS.forEach((option, optionIndex) => {
+    /** 单个主题选项按钮。 */
+    const subItem = ownerDocument.createElement("button");
+    subItem.type = "button";
+    subItem.className = SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_CLASS_NAME;
+    subItem.setAttribute("role", "option");
+    subItem.setAttribute("aria-selected", String(option.preference === activeThemePreference));
+    subItem.innerHTML =
+      `<span class="${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_MARK_CLASS_NAME}" aria-hidden="true">` +
+      TOOLBAR_CHECK_ICON_SVG +
+      `</span><span class="${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_LABEL_CLASS_NAME}">${t(option.labelKey)}</span>`;
+    subItem.addEventListener("click", () => {
+      activeThemePreference = option.preference;
+      applyThemePreference(ownerDocument, option.preference);
+      if (onThemeChange) {
+        onThemeChange(option.preference);
+      } else {
+        saveThemePreference(ownerDocument, option.preference);
+      }
+      // 关键步骤：主题切换后同步按新 CSS token 重绘页面内已渲染的 Mermaid 图表。
+      rerenderMermaidBlocksForTheme(container);
+      themeValueElement.textContent = getThemeOptionLabel(option.preference);
+      themeSubItems.forEach((item, index) => {
+        item.setAttribute("aria-selected", String(index === optionIndex));
+      });
+      closeThemeSelect();
+    });
+    themeChoices.appendChild(subItem);
+    themeSubItems.push(subItem);
+  });
+
+  /** 主题子菜单手绘浮层外壳：与页面宽度/语言子菜单共用九宫格钢笔外框与内收底色。 */
+  const themePopover = ownerDocument.createElement("div");
+  themePopover.classList.add(SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME, FRAME_CLASS_NAME);
+  themePopover.appendChild(themeChoices);
+  themeGroup.appendChild(themePopover);
+
+  /** 系统深色偏好媒体查询对象，跟随系统模式下随 OS 切换重绘 Mermaid。 */
+  const systemDarkMediaQuery = ownerWindow?.matchMedia?.("(prefers-color-scheme: dark)");
+  if (systemDarkMediaQuery && typeof systemDarkMediaQuery.addEventListener === "function") {
+    /** 系统明暗变化回调：仅在跟随系统时刷新 Mermaid 图表配色。 */
+    const handleSystemThemeChange = (): void => {
+      if (activeThemePreference === ThemePreference.System) {
+        rerenderMermaidBlocksForTheme(container);
+      }
+    };
+    systemDarkMediaQuery.addEventListener("change", handleSystemThemeChange);
+    teardownCallbacks.push(() => {
+      systemDarkMediaQuery.removeEventListener("change", handleSystemThemeChange);
+    });
+  }
+
+  // 菜单项：语言切换（侧向手绘浮层下拉选择）。
+  /** 语言下拉分组容器（包裹触发行与侧向弹出的手绘浮层）。 */
   const languageGroup = ownerDocument.createElement("div");
-  languageGroup.className = `${SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME} ${SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME}--language`;
+  languageGroup.className = [
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_CLASS_NAME,
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_POPOVER_CLASS_NAME,
+    SCRIBDOWN_TOOLBAR_MENU_GROUP_LANGUAGE_CLASS_NAME
+  ].join(" ");
 
   /** 语言下拉触发行，右侧展示当前生效语言。 */
   const languageTrigger = ownerDocument.createElement("button");
@@ -788,9 +908,7 @@ function mountPageToolbar(
     subItem.setAttribute("aria-selected", String(option.preference === localePreference));
     subItem.innerHTML =
       `<span class="${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_MARK_CLASS_NAME}" aria-hidden="true">` +
-      '<svg width="12" height="12" viewBox="0 0 12 12" fill="none">' +
-      '<path d="M2.5 6.5l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-      "</svg>" +
+      TOOLBAR_CHECK_ICON_SVG +
       `</span><span class="${SCRIBDOWN_TOOLBAR_MENU_SUB_ITEM_LABEL_CLASS_NAME}">${getLocaleOptionLabel(option)}</span>`;
     subItem.addEventListener("click", () => {
       if (option.preference === localePreference) {
@@ -803,12 +921,17 @@ function mountPageToolbar(
       onLocaleChange?.(option.preference);
       mountPageToolbar(ownerDocument, container, scrollToHeading, {
         ...options,
-        localePreference: option.preference
+        localePreference: option.preference,
+        themePreference: activeThemePreference
       });
     });
     languageChoices.appendChild(subItem);
   });
-  languageGroup.appendChild(languageChoices);
+  /** 语言子菜单手绘浮层外壳：承载非滚动九宫格钢笔外框与内收底色，避免随选项滚动。 */
+  const languagePopover = ownerDocument.createElement("div");
+  languagePopover.classList.add(SCRIBDOWN_TOOLBAR_MENU_POPOVER_CLASS_NAME, FRAME_CLASS_NAME);
+  languagePopover.appendChild(languageChoices);
+  languageGroup.appendChild(languagePopover);
 
   /** 关闭语言下拉并同步 aria 状态。 */
   const closeLanguageSelect = (): void => {
@@ -816,18 +939,71 @@ function mountPageToolbar(
     languageTrigger.setAttribute("aria-expanded", "false");
   };
 
-  languageTrigger.addEventListener("click", () => {
-    const opened = languageGroup.classList.toggle("is-open");
-    languageTrigger.setAttribute("aria-expanded", String(opened));
+  // 关键步骤：页面宽度、主题与语言子菜单共用左侧手绘浮层槽位，打开其一时自动收起其余浮层，避免重叠。
+  widthTrigger.addEventListener("click", () => {
+    /** 切换后页面宽度浮层是否处于展开态。 */
+    const opened = widthGroup.classList.toggle("is-open");
+    widthTrigger.setAttribute("aria-expanded", String(opened));
+    if (opened) {
+      closeThemeSelect();
+      closeLanguageSelect();
+    }
   });
 
-  /** 关闭「更多」菜单并同步 aria 状态，同时重置嵌套的宽度与语言下拉。 */
+  themeTrigger.addEventListener("click", () => {
+    /** 切换后主题浮层是否处于展开态。 */
+    const opened = themeGroup.classList.toggle("is-open");
+    themeTrigger.setAttribute("aria-expanded", String(opened));
+    if (opened) {
+      closeWidthSelect();
+      closeLanguageSelect();
+    }
+  });
+
+  languageTrigger.addEventListener("click", () => {
+    /** 切换后语言浮层是否处于展开态。 */
+    const opened = languageGroup.classList.toggle("is-open");
+    languageTrigger.setAttribute("aria-expanded", String(opened));
+    if (opened) {
+      closeWidthSelect();
+      closeThemeSelect();
+    }
+  });
+
+  /** 关闭「更多」菜单并同步 aria 状态，同时重置嵌套的宽度、主题与语言下拉。 */
   const closeMoreMenu = (): void => {
     menu.classList.remove("is-open");
     moreBtn.setAttribute("aria-expanded", "false");
     closeWidthSelect();
+    closeThemeSelect();
     closeLanguageSelect();
   };
+
+  /** 工具栏最小化后留在右上角的紧凑展开按钮，点击恢复完整工具栏。 */
+  const restoreBtn = createPageToolbarBtn(
+    ownerDocument,
+    t("toolbar.restore"),
+    TOOLBAR_RESTORE_ICON_SVG
+  );
+  restoreBtn.classList.add(SCRIBDOWN_TOOLBAR_RESTORE_BTN_CLASS_NAME);
+
+  /**
+   * 切换右上角浮动工具栏的最小化状态；最小化前先关闭「更多」下拉与嵌套浮层。
+   * @param minimized 是否收起为最小化态。
+   */
+  const setToolbarMinimized = (minimized: boolean): void => {
+    if (minimized) {
+      closeMoreMenu();
+    }
+    toolbar.classList.toggle(SCRIBDOWN_TOOLBAR_MINIMIZED_CLASS_NAME, minimized);
+  };
+
+  restoreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setToolbarMinimized(false);
+    // 关键步骤：展开后将焦点交还「更多」按钮，保证键盘操作连贯。
+    moreBtn.focus({ preventScroll: true });
+  });
 
   // 菜单项：回到顶部（声明顺序晚于 closeMoreMenu，便于在点击回调里关闭整个菜单）。
   /** 「回到顶部」菜单项。 */
@@ -842,6 +1018,19 @@ function mountPageToolbar(
     contentScroll?.scrollTo({ top: 0, behavior: "smooth" });
     ownerWindow?.scrollTo({ top: 0, behavior: "smooth" });
     closeMoreMenu();
+  });
+
+  // 菜单项：最小化菜单（将右上角工具栏收起为紧凑的角落展开入口）。
+  /** 「最小化菜单」菜单项。 */
+  const minimizeItem = ownerDocument.createElement("button");
+  minimizeItem.type = "button";
+  minimizeItem.className = SCRIBDOWN_TOOLBAR_MENU_ITEM_CLASS_NAME;
+  minimizeItem.setAttribute("role", "menuitem");
+  minimizeItem.innerHTML = `${TOOLBAR_MINIMIZE_ICON_SVG}<span>${t("toolbar.minimize")}</span>`;
+  minimizeItem.addEventListener("click", () => {
+    setToolbarMinimized(true);
+    // 关键步骤：最小化后将焦点移至角落展开按钮，避免焦点落空。
+    restoreBtn.focus({ preventScroll: true });
   });
 
   // 菜单项：关于（点击在新标签页打开项目 GitHub Pages 主页）。
@@ -861,8 +1050,9 @@ function mountPageToolbar(
     closeMoreMenu();
   });
 
-  // 文档操作放在排版与语言设置之前，导出入口由宿主能力决定。
+  // 文档与工具栏操作放在排版与偏好设置之前：最小化菜单位于导出 PDF 之前。
   menu.appendChild(backTopItem);
+  menu.appendChild(minimizeItem);
   if (onExportPdf) {
     /** 常驻于菜单外的状态区，使菜单关闭后等待反馈仍可见，也可由读屏工具播报。 */
     const exportStatus = ownerDocument.createElement("span");
@@ -893,6 +1083,7 @@ function mountPageToolbar(
     menu.appendChild(exportPdfItem);
   }
   menu.appendChild(layoutGroup);
+  menu.appendChild(themeGroup);
   menu.appendChild(languageGroup);
   menu.appendChild(aboutItem);
 
@@ -1099,8 +1290,12 @@ function mountPageToolbar(
 
   toolbar.appendChild(tocBtn);
   toolbar.appendChild(moreBtn);
+  toolbar.appendChild(restoreBtn);
   // 关键步骤：菜单挂在工具栏内部，便于以工具栏为锚点做绝对定位。
   toolbar.appendChild(menu);
+  if (wasMinimized) {
+    setToolbarMinimized(true);
+  }
 
   // 关键步骤：toolbar 仍为 fixed 浮动元素，append 到 container 末尾；
   // tocPanel 是 flex item，必须插在 contentArea 之前才能视觉上位于正文左侧。

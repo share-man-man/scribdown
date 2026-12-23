@@ -9,9 +9,10 @@
   padding: 0;
   background: var(--scribdown-color-surface);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--scribdown-frame-radius);
   box-shadow: none;
-  transform: rotate(-0.18deg);
+  /* 微倾角由统一随机因子 --scribdown-rand 派生，幅度克制在 ±0.22° 以内。 */
+  transform: rotate(calc(0.22deg * sin(17.9rad * var(--scribdown-rand, 0.19))));
   width: min(100%, 720px);
   box-sizing: border-box;
   overflow: hidden;
@@ -27,23 +28,32 @@
   z-index: 1;
 }
 
-/* 顶部 chrome：仅放置 Mermaid 类型标签，对齐代码块视觉语言。 */
+/* 顶部 chrome：与代码块、表格头共用 pencil-hatch 斜排线背景。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__chrome {
   position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--scribdown-space-2);
   padding: 6px var(--scribdown-space-3);
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 90%,
-    var(--scribdown-color-diagram-ink) 10%
-  );
+  background: var(--scribdown-color-surface);
 }
 
-/* 复用手绘虚线 SVG，固定笔触尺寸横向平铺；mask 让描边跟随图表墨色。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__chrome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--scribdown-color-diagram-ink) 32%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+    repeat;
+  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
+}
+
+/* 复用铅笔虚线资产（pencil-dash-horizontal），按标准平铺周期横向 repeat，mask 跟随图表墨色。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__chrome::after {
   content: "";
   position: absolute;
@@ -54,17 +64,62 @@
   height: 8px;
   pointer-events: none;
   background-color: var(--scribdown-color-diagram-ink);
-  -webkit-mask: url("../assets/rough-line-dash-horizontal.svg") left center / 64px 8px repeat-x;
-  mask: url("../assets/rough-line-dash-horizontal.svg") left center / 64px 8px repeat-x;
+  -webkit-mask: var(--scribdown-brush-pencil-dash-horizontal) var(--scribdown-frame-offset-top, 0px)
+    center / var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+  mask: var(--scribdown-brush-pencil-dash-horizontal) var(--scribdown-frame-offset-top, 0px)
+    center / var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
 }
 
+/* 左侧 Mermaid 标签：与代码块语言标签对齐，文字保持端正，铅笔圈注与宣纸托底随 --scribdown-rand 微旋。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label {
-  font-family: var(--scribdown-font-heading);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  --scribdown-lang-ring-rotate: calc(5.5deg * sin(33.1rad * var(--scribdown-rand, 0.19)));
+  --scribdown-lang-ring-shift-y: calc(0.7px * cos(47.3rad * var(--scribdown-rand, 0.19)));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-height: 24px;
+  padding: 1px 13px;
+  border-radius: 50%;
+  background: transparent;
   color: var(--scribdown-color-diagram-ink);
-  text-transform: uppercase;
+  font-family: var(--scribdown-font-hand);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
+  transform: rotate(var(--scribdown-lang-ring-rotate))
+    translateY(var(--scribdown-lang-ring-shift-y));
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -3px -3px -2px -3px;
+  pointer-events: none;
+  background-color: var(--scribdown-color-diagram-ink);
+  -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  transform: rotate(var(--scribdown-lang-ring-rotate))
+    translateY(var(--scribdown-lang-ring-shift-y));
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__controls {
@@ -77,73 +132,106 @@
   scrollbar-width: none;
 }
 
-/* Rough.js 静态圆角轮廓：独立按钮交替笔触，缩放组共用横向轮廓。 */
-:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__controls {
-  --scribdown-control-outline: url("../assets/rough-button-rounded-a.svg");
-  --scribdown-control-outline-alternate: url("../assets/rough-button-rounded-b.svg");
-  --scribdown-control-outline-wide: url("../assets/rough-button-rounded-wide.svg");
-}
-
+/* Mermaid 操作按钮组：九宫格铅笔圆角边框由 frame.css 统一绘于 ::before，
+   缩放连体组随宽度无缝平铺直边；背景内收 2px 杜绝溢边。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
-  :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group) {
+  > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group) {
   position: relative;
-  border: 0;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 9px;
   box-shadow: none;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  background-clip: padding-box;
+  color: var(--scribdown-color-diagram-ink);
+  overflow: visible;
+}
+
+/* 缩放组内部按钮取消独立边框与外扩，圆角与外层内缘贴齐。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  .scribdown-viewer-zoom-group
+  .scribdown-viewer-control-button {
+  height: calc(var(--scribdown-viewer-control-size, 28px) - 4px);
+  width: calc(var(--scribdown-viewer-control-size, 28px) - 4px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--scribdown-color-diagram-ink);
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
-  > .scribdown-viewer-control-button:nth-child(even) {
-  --scribdown-control-outline: var(--scribdown-control-outline-alternate);
+  .scribdown-viewer-zoom-group
+  .scribdown-viewer-control-button:first-child {
+  border-radius: 7px 0 0 7px;
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
-  .scribdown-viewer-zoom-group {
-  --scribdown-control-outline: var(--scribdown-control-outline-wide);
+  .scribdown-viewer-zoom-group
+  .scribdown-viewer-control-button:last-child {
+  border-radius: 0 7px 7px 0;
 }
 
-/* mask 仅控制轮廓形状，颜色继承图表 token；装饰层不拦截按钮点击。 */
+/* 缩放比例中栏：左右竖分隔线改用铅笔竖线，与外圈铅笔圆角边框笔触一致。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
-  > :is(.scribdown-viewer-control-button, .scribdown-viewer-zoom-group)::before {
+  .scribdown-viewer-zoom-value {
+  position: relative;
+  height: calc(var(--scribdown-viewer-control-size, 28px) - 4px);
+  border-left: 0;
+  border-right: 0;
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 92%,
+    var(--scribdown-color-diagram-ink) 8%
+  );
+  color: var(--scribdown-color-diagram-ink);
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  .scribdown-viewer-zoom-value::before,
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  .scribdown-viewer-zoom-value::after {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: 1;
+  top: 2px;
+  bottom: 2px;
+  width: 6px;
   pointer-events: none;
-  background: currentColor;
-  -webkit-mask: var(--scribdown-control-outline) center / 100% 100% no-repeat;
-  mask: var(--scribdown-control-outline) center / 100% 100% no-repeat;
+  background-color: color-mix(in srgb, var(--scribdown-color-diagram-ink) 72%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-line-vertical) 0 0 / 6px 200px repeat-y;
+  mask: var(--scribdown-brush-pencil-line-vertical) 0 0 / 6px 200px repeat-y;
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
-  .scribdown-viewer-control-button:is(:hover:not(:disabled), [aria-pressed="true"]) {
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-diagram-ink) 16%,
-    var(--scribdown-color-surface)
-  );
+  .scribdown-viewer-zoom-value::before {
+  left: -3px;
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
-  .scribdown-viewer-control-button:active:not(:disabled) {
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-diagram-ink) 26%,
-    var(--scribdown-color-surface)
-  );
+  .scribdown-viewer-zoom-value::after {
+  right: -3px;
 }
 
-/* 滚动容器会裁切外扩轮廓；将焦点边框内收，确保首尾按钮也能完整显示。 */
+/* 相邻按钮通过 --scribdown-rand 错开 frame.css 平铺相位，呈现自然手绘差异。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  > .scribdown-viewer-control-button:nth-child(even) {
+  --scribdown-rand: 0.63;
+}
+
+/* 悬停 / 按下 / 激活态统一复用 viewer-controls.css 的蜡笔点染 ::after，不再覆盖为实色底。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid__controls
   .scribdown-viewer-control-button:focus-visible {
-  outline-color: var(--scribdown-color-diagram-ink);
+  outline: 1.5px dashed var(--scribdown-color-link);
   outline-offset: -2px;
 }
 
@@ -159,12 +247,11 @@
   position: relative;
   padding: var(--scribdown-space-5);
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
-    color-mix(in srgb, var(--scribdown-color-surface) 94%, var(--scribdown-color-border) 6%);
-  background-size:
-    32px 29px,
-    auto;
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 94%,
+    var(--scribdown-color-border) 6%
+  );
   display: flex;
   align-items: safe center;
   justify-content: safe center;
@@ -182,11 +269,15 @@
 
 /* 全屏按钮沿用工具按钮尺寸，图标跟随 currentColor。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fullscreen {
-  opacity: 0.82;
+  opacity: 0.88;
 }
 
-:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fullscreen svg {
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fullscreen svg,
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__fullscreen
+  .scribdown-ui-icon {
   display: block;
+  --scribdown-ui-icon-size: 15px;
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__canvas {
@@ -229,30 +320,27 @@
   pointer-events: none;
 }
 
-/* Loading 态：画布尚未填充 SVG 时的占位脉冲。 */
+/* Loading 态：复用铅笔斜排线资产（pencil-hatch）作为手绘骨架屏占位脉冲。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer)
   .scribdown-mermaid--loading
   .scribdown-mermaid__canvas {
   width: 100%;
   min-height: 180px;
   border-radius: 6px;
-  background: repeating-linear-gradient(
-    45deg,
-    color-mix(in srgb, var(--scribdown-color-border) 22%, transparent),
-    color-mix(in srgb, var(--scribdown-color-border) 22%, transparent) 8px,
-    transparent 8px,
-    transparent 16px
-  );
-  opacity: 0.6;
-  animation: scribdown-mermaid-loading 1.6s linear infinite;
+  background-color: color-mix(in srgb, var(--scribdown-color-diagram-ink) 32%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+    repeat;
+  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
+  animation: scribdown-mermaid-loading 1.8s ease-in-out infinite;
 }
 
 @keyframes scribdown-mermaid-loading {
-  from {
-    background-position: 0 0;
+  0%,
+  100% {
+    opacity: 0.42;
   }
-  to {
-    background-position: 32px 0;
+  50% {
+    opacity: 0.78;
   }
 }
 
@@ -262,17 +350,18 @@
   .scribdown-mermaid__body {
   height: auto;
   min-height: 160px;
-  background:
-    radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
-    color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
 }
 
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fallback {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--scribdown-space-2);
+  gap: var(--scribdown-space-3);
+  box-sizing: border-box;
+  width: 100%;
   max-width: 100%;
+  padding: 0 4px 4px;
   color: var(--scribdown-color-text-primary);
   text-align: center;
 }
@@ -288,19 +377,45 @@
   line-height: 1.3;
 }
 
+/* 失败态错误说明与源码块：统一使用直角铅笔虚线出头框 + 淡淡蜡笔平涂背景（复用 pencil-dash-* 与 crayon-fill）。 */
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) pre.scribdown-mermaid__fallback-source,
 :is(.scribdown-markdown, .scribdown-mermaid-viewer) p.scribdown-mermaid__fallback-source {
+  /* 虚线四边交点出头量与手绘相位偏移（继承外层 .scribdown-mermaid 的 --scribdown-rand）。 */
+  --scribdown-mermaid-fallback-overshoot: 4px;
+  --scribdown-mermaid-fallback-phase-shift: 0px;
+  --scribdown-mermaid-fallback-border-color: var(--scribdown-color-danger);
+  --scribdown-mermaid-fallback-wash-color: var(--scribdown-color-crayon-blush);
+  --scribdown-mermaid-fallback-offset-top: calc(
+    200px * (0.5 + 0.5 * sin(19.1rad * var(--scribdown-rand, 0.31))) +
+      var(--scribdown-mermaid-fallback-phase-shift)
+  );
+  --scribdown-mermaid-fallback-offset-bottom: calc(
+    200px * (0.5 + 0.5 * cos(31.3rad * var(--scribdown-rand, 0.31))) +
+      var(--scribdown-mermaid-fallback-phase-shift)
+  );
+  --scribdown-mermaid-fallback-offset-left: calc(
+    200px * (0.5 + 0.5 * sin(47.9rad * var(--scribdown-rand, 0.31))) +
+      var(--scribdown-mermaid-fallback-phase-shift)
+  );
+  --scribdown-mermaid-fallback-offset-right: calc(
+    200px * (0.5 + 0.5 * cos(73.7rad * var(--scribdown-rand, 0.31))) +
+      var(--scribdown-mermaid-fallback-phase-shift)
+  );
+  --scribdown-mermaid-fallback-fill-phase: calc(
+    -160px * var(--scribdown-rand, 0.31) + var(--scribdown-mermaid-fallback-phase-shift)
+  );
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 8px 12px;
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 86%,
-    var(--scribdown-color-border) 14%
-  );
-  border-radius: 6px;
-  color: var(--scribdown-color-text-secondary);
+  padding: 9px 13px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--scribdown-color-text-primary);
   font-family: var(--scribdown-font-code);
   font-size: 13px;
   line-height: 1.5;
@@ -309,13 +424,87 @@
   overflow-wrap: anywhere;
 }
 
-/* MermaidViewer：mermaid 全屏查看器，与图片查看器并列，整体风格保持一致。 */
+/* 原始源码块改用赭土铅笔虚线 + 陶土蜡笔淡底并错开相位，与上方朱色错误说明拉开层级。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) pre.scribdown-mermaid__fallback-source {
+  --scribdown-mermaid-fallback-phase-shift: 63px;
+  --scribdown-mermaid-fallback-border-color: var(--scribdown-color-diagram-ink);
+  --scribdown-mermaid-fallback-wash-color: var(--scribdown-color-crayon-clay);
+  color: color-mix(
+    in srgb,
+    var(--scribdown-color-text-primary) 82%,
+    var(--scribdown-color-text-secondary)
+  );
+}
+
+/* 蜡笔平涂淡底（crayon-fill 双向平铺，低不透明度保持等宽文字清晰可读）。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  :is(pre, p).scribdown-mermaid__fallback-source::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  pointer-events: none;
+  background-color: var(--scribdown-mermaid-fallback-wash-color);
+  opacity: var(--scribdown-crayon-wash-opacity);
+  -webkit-mask: var(--scribdown-brush-crayon-fill) var(--scribdown-mermaid-fallback-fill-phase)
+    var(--scribdown-mermaid-fallback-fill-phase) / var(--scribdown-brush-crayon-fill-tile) repeat;
+  mask: var(--scribdown-brush-crayon-fill) var(--scribdown-mermaid-fallback-fill-phase)
+    var(--scribdown-mermaid-fallback-fill-phase) / var(--scribdown-brush-crayon-fill-tile) repeat;
+}
+
+/* 直角铅笔虚线出头框：四条铅笔虚线（pencil-dash-*）在四角自然出头交叉。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  :is(pre, p).scribdown-mermaid__fallback-source::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--scribdown-mermaid-fallback-overshoot));
+  pointer-events: none;
+  background-color: var(--scribdown-mermaid-fallback-border-color);
+  -webkit-mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  -webkit-mask-position:
+    var(--scribdown-mermaid-fallback-offset-top)
+      calc(var(--scribdown-mermaid-fallback-overshoot) - 4px),
+    var(--scribdown-mermaid-fallback-offset-bottom)
+      calc(100% - var(--scribdown-mermaid-fallback-overshoot) + 4px),
+    calc(var(--scribdown-mermaid-fallback-overshoot) - 4px)
+      var(--scribdown-mermaid-fallback-offset-left),
+    calc(100% - var(--scribdown-mermaid-fallback-overshoot) + 4px)
+      var(--scribdown-mermaid-fallback-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  mask-position:
+    var(--scribdown-mermaid-fallback-offset-top)
+      calc(var(--scribdown-mermaid-fallback-overshoot) - 4px),
+    var(--scribdown-mermaid-fallback-offset-bottom)
+      calc(100% - var(--scribdown-mermaid-fallback-overshoot) + 4px),
+    calc(var(--scribdown-mermaid-fallback-overshoot) - 4px)
+      var(--scribdown-mermaid-fallback-offset-left),
+    calc(100% - var(--scribdown-mermaid-fallback-overshoot) + 4px)
+      var(--scribdown-mermaid-fallback-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+}
+
+/* MermaidViewer：mermaid 全屏查看器，与图片全屏查看器共享紧凑顶栏高度与极窄视口留白。 */
 .scribdown-mermaid-viewer {
-  /* 与行内 Mermaid 共用控件样式，仅通过变量放大全屏触控尺寸。 */
-  --scribdown-viewer-control-size: 36px;
-  --scribdown-viewer-control-font-size: 16px;
-  --scribdown-viewer-zoom-value-min-width: 56px;
-  --scribdown-viewer-zoom-value-font-size: 14px;
+  /* 全屏复用紧凑控件尺寸（与图片全屏头保持同高），释放更多图表画布空间。 */
+  --scribdown-viewer-control-size: 28px;
+  --scribdown-viewer-control-font-size: 14px;
+  --scribdown-viewer-zoom-value-min-width: 46px;
+  --scribdown-viewer-zoom-value-font-size: 12px;
 
   width: 100vw;
   max-width: none;
@@ -325,13 +514,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  background:
-    radial-gradient(
-      circle at 16% 18%,
-      color-mix(in srgb, var(--scribdown-color-bg) 10%, transparent) 0 1px,
-      transparent 1.7px
-    ),
-    color-mix(in srgb, var(--scribdown-color-text-primary) 84%, transparent);
+  background: var(--scribdown-viewer-backdrop);
   color: var(--scribdown-color-text-primary);
 }
 
@@ -344,7 +527,7 @@
 }
 
 .scribdown-mermaid-viewer::backdrop {
-  background: color-mix(in srgb, var(--scribdown-color-text-primary) 78%, transparent);
+  background: var(--scribdown-viewer-backdrop);
   backdrop-filter: blur(2px);
 }
 
@@ -356,33 +539,39 @@
   margin: 0;
   border: 0;
   border-radius: 0;
+  --scribdown-frame-corner-cut: -4px;
+  --scribdown-frame-corner-size: 0px;
   box-shadow: none;
   transform: none;
   background: transparent;
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__chrome {
-  padding: var(--scribdown-space-3) var(--scribdown-space-4);
+  padding: 6px var(--scribdown-space-3);
   background: var(--scribdown-color-surface);
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__label {
-  font-size: 22px;
+  min-height: 24px;
+  padding: 1px 13px;
+  font-size: 14px;
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__body {
   height: auto;
   min-height: 0;
   max-height: none;
-  padding: var(--scribdown-space-5);
+  /* 全屏收窄留白至 8px 且取消双侧固定滚动条槽，让纯矢量图表可宽/高贴满视口。 */
+  padding: var(--scribdown-space-2);
   background: transparent;
   overscroll-behavior: contain;
+  scrollbar-gutter: auto;
 }
 
 .scribdown-mermaid-viewer .scribdown-mermaid__canvas {
   background: var(--scribdown-color-surface);
-  border-radius: 0;
-  box-shadow: none;
+  border-radius: 4px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
 }
 
 .scribdown-mermaid-viewer__button--close {
@@ -395,20 +584,10 @@
 
 @media (max-width: 640px) {
   .scribdown-mermaid-viewer .scribdown-mermaid__chrome {
-    flex-wrap: wrap;
-    padding: var(--scribdown-space-3);
-  }
-
-  .scribdown-mermaid-viewer .scribdown-mermaid__controls {
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .scribdown-mermaid-viewer {
-    --scribdown-viewer-control-size: 34px;
+    padding: 5px 10px;
   }
 
   .scribdown-mermaid-viewer .scribdown-mermaid__body {
-    padding: var(--scribdown-space-3);
+    padding: var(--scribdown-space-1);
   }
 }

@@ -7,7 +7,8 @@
 import {
   MARKDOWN_URL_ATTRIBUTES,
   type LocalePreference,
-  type MarkdownUrlAttribute
+  type MarkdownUrlAttribute,
+  type ThemePreference
 } from "@scribdown/shared";
 import type { Root } from "hast";
 import rehypeRaw from "rehype-raw";
@@ -31,7 +32,7 @@ import { hydrateMarkdownVideos, rehypeVideoFigures } from "./media/videos";
 import { createScribdownSanitizeSchema, sanitizeHtmlWithDomPurify } from "./sanitize";
 import { remarkCallouts } from "./syntax/callouts";
 import { remarkDefinitionLists } from "./syntax/definition-lists";
-import { rehypeFrameClass } from "./syntax/frame";
+import { hydrateFrameBorders, hydrateSheetDecor, rehypeFrameClass } from "./syntax/frame";
 import { remarkFrontmatterMetadata } from "./syntax/frontmatter";
 import { remarkHighlightMark } from "./syntax/highlight-mark";
 import { hydrateMathBlocks, remarkMathBoundaries, typesetMarkdownMath } from "./syntax/math";
@@ -41,6 +42,12 @@ import { applyContentWidth, loadContentWidth, mountPageToolbar } from "./toolbar
 
 export { applyContentDensity, normalizeContentDensity } from "./core/content-density";
 export { resolveMarkdownPreviewThemeClass, withPreparedMarkdownForPrint } from "./core/print";
+export {
+  applyThemePreference,
+  loadThemePreference,
+  readStoredThemePreference,
+  saveThemePreference
+} from "./core/theme";
 /**
  * 将 Markdown 文本渲染为安全 HTML。
  * 渲染链路固定开启代码高亮与 HTML sanitize（rehype 结构清洗 + DOMPurify），
@@ -135,6 +142,16 @@ export interface MarkdownInteractionOptions {
    * 宿主原始系统语言标签。选择「跟随系统」时用它即时刷新工具栏文案。
    */
   hostLocale?: string | null;
+  /**
+   * 宿主当前保存的主题偏好。缺省时按本地存储或默认跟随系统处理。
+   */
+  themePreference?: ThemePreference;
+  /**
+   * 用户从工具栏切换主题偏好后的通知回调。
+   * 宿主可据此持久化到全局配置或同步外壳主题类；未提供时自动持久化到 localStorage。
+   * @param preference 用户选中的主题偏好。
+   */
+  onThemeChange?: (preference: ThemePreference) => void;
 }
 
 /**
@@ -165,6 +182,10 @@ export function hydrateMarkdown(
   hydrateMathBlocks(rootElement);
   // 关键步骤：为行内 [TOC] 绑定折叠与标题跳转；滚动实现由宿主注入，缺省原生平滑。
   hydrateToc(rootElement, options.scrollToHeading ?? defaultScrollToHeading);
+  // 关键步骤：所有带手绘边框的块级容器落定后，按内容稳定哈希分配四边平铺相位偏差，
+  // 并为最外层正文纸张挂载顶部动画用纸定位孔与四角构图角线。
+  hydrateFrameBorders(rootElement);
+  hydrateSheetDecor(rootElement);
 }
 
 /**

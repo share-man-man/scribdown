@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { applyExtensionLocale } from "../config/locale";
+import { applyExtensionTheme } from "../config/theme";
 import { Popup } from "../popup/Popup";
 import "../popup/popup.css";
 
@@ -10,8 +11,8 @@ import "../popup/popup.css";
  * @returns 启动完成后的 Promise。
  */
 async function bootstrapPopup(rootElementId: string): Promise<void> {
-  // 关键步骤：渲染前先读取扩展全局语言偏好，避免 popup 首帧使用默认语言闪烁。
-  await applyExtensionLocale();
+  // 关键步骤：渲染前先同步扩展全局语言与主题偏好，避免 popup 首帧闪屏或配色错位。
+  await Promise.all([applyExtensionLocale(), applyExtensionTheme()]);
   /** popup 根节点元素。 */
   const rootElement = document.getElementById(rootElementId);
 

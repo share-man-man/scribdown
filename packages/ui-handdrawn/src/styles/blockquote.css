@@ -1,27 +1,65 @@
-/* 普通引用与提示块共用尺寸、留白和侧边笔触，外框统一由 frame.css 绘制。 */
-.scribdown-markdown :is(blockquote, .scribdown-callout) {
+/* 引用块：左侧暮紫蜡笔竖条 + 自左向右淡出的蜡笔淡底；正文始终落在可读的纸面上。
+   形状来自画材（brushes.css），颜色由蜡笔 token 注入。 */
+.scribdown-markdown blockquote {
   position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   width: 100%;
+  /* 关键步骤：显式清空宿主（如 VS Code Webview 默认层）注入的 blockquote 背景与边框，
+     确保淡蜡笔渐变底（::after）直接透出当前主题纸面而非宿主深浅色底色。 */
+  border: 0;
+  background: transparent;
   color: var(--scribdown-color-blockquote-text);
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
-  padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 16px
-    calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 24px;
-  background: var(--scribdown-color-blockquote-bg);
+  padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 18px
+    calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 26px;
 }
 
-.scribdown-markdown :is(blockquote, .scribdown-callout)::before {
+/* 左侧蜡笔竖条：可纵向拉伸，两端收窄。 */
+.scribdown-markdown blockquote::before {
   content: "";
   position: absolute;
-  top: -2px;
-  bottom: -2px;
+  top: 0;
+  bottom: 0;
   left: 0;
-  width: 20px;
+  width: 12px;
   pointer-events: none;
-  /* 共用透明笔触资产，颜色由主题 Token 决定；留白透出容器自身背景。 */
-  background-color: var(--scribdown-color-accent);
-  -webkit-mask: var(--scribdown-blockquote-bar) center top / 100% 72px repeat-y;
-  mask: var(--scribdown-blockquote-bar) center top / 100% 72px repeat-y;
+  background-color: var(--scribdown-color-crayon-lilac);
+  -webkit-mask: var(--scribdown-brush-crayon-bar-vertical) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-bar-vertical) center / 100% 100% no-repeat;
+}
+
+/* 蜡笔淡底：双向平铺的蜡质纹理与自左向右的渐变取交集，贴着竖条最浓、向右淡出；相位由 --scribdown-rand 派生。 */
+.scribdown-markdown blockquote::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px 0 2px 5px;
+  pointer-events: none;
+  background-color: var(--scribdown-color-crayon-lilac);
+  opacity: var(--scribdown-crayon-wash-opacity);
+  -webkit-mask-image:
+    linear-gradient(90deg, #000, rgba(0, 0, 0, 0.6) 45%, transparent 96%),
+    var(--scribdown-brush-crayon-fill);
+  -webkit-mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-fill-tile);
+  -webkit-mask-position:
+    0 0,
+    calc(-160px * var(--scribdown-rand, 0.19)) calc(-160px * var(--scribdown-rand, 0.19));
+  -webkit-mask-repeat: no-repeat, repeat;
+  -webkit-mask-composite: source-in, source-over;
+  mask-image:
+    linear-gradient(90deg, #000, rgba(0, 0, 0, 0.6) 45%, transparent 96%),
+    var(--scribdown-brush-crayon-fill);
+  mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-fill-tile);
+  mask-position:
+    0 0,
+    calc(-160px * var(--scribdown-rand, 0.19)) calc(-160px * var(--scribdown-rand, 0.19));
+  mask-repeat: no-repeat, repeat;
+  mask-composite: intersect, add;
 }
 
 .scribdown-markdown :is(blockquote, .scribdown-callout) p {
@@ -32,10 +70,10 @@
   margin-bottom: 0;
 }
 
-.scribdown-markdown :is(blockquote, .scribdown-callout) a {
+.scribdown-markdown blockquote a {
   color: var(--scribdown-color-blockquote-link);
 }
 
-.scribdown-markdown :is(blockquote, .scribdown-callout) a:visited {
+.scribdown-markdown blockquote a:visited {
   color: var(--scribdown-color-blockquote-link-visited);
 }

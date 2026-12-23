@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="8" viewBox="0 0 64 8" preserveAspectRatio="none">
+  <!-- 钢笔横虚线（64×8 平铺）：单色 mask 资产，颜色由 CSS 场景变量注入。 -->
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+    <path d="M2 4.2 C6 3.8 10 4.5 14 4.1" />
+    <path d="M22 4.0 C26 3.6 30 4.4 34 4.0" />
+    <path d="M42 4.2 C46 3.7 50 4.5 54 4.1" />
+    <path d="M58 4.0 C60 3.8 62 4.2 64 4.0" />
+  </g>
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.8" opacity="0.48">
+    <path d="M2 5.5 C6 5.0 10 5.8 14 5.4" />
+    <path d="M22 5.3 C26 4.9 30 5.6 34 5.2" />
+    <path d="M42 5.5 C46 5.1 50 5.8 54 5.4" />
+  </g>
+</svg>

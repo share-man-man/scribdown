@@ -6,7 +6,7 @@ import {
   MERMAID_CANVAS_CLASS_NAME,
   t
 } from "@scribdown/shared";
-import { VIEWER_CLOSE_TEXT } from "../core/viewer-shared";
+import { VIEWER_CLOSE_ICON_SVG } from "../core/viewer-controls";
 import { createMarkdownMermaidRenderer, type MarkdownMermaidRenderer } from "./mermaid-renderer";
 
 /** 全屏宿主只保留自己的图表实例，不与正文同步状态。 */
@@ -39,7 +39,7 @@ function openMarkdownMermaidViewer(
     markdownSource,
     {
       actionLabel: t("mermaid.close"),
-      actionIcon: VIEWER_CLOSE_TEXT,
+      actionIcon: VIEWER_CLOSE_ICON_SVG,
       actionClassNames: [MERMAID_VIEWER_CLOSE_BUTTON_CLASS_NAME],
       actionAvailableWhileLoading: true,
       onAction: () => closeViewerHost(host)

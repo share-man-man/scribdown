@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- 铅笔复选框：四笔微出头方框 + 石墨颗粒（任务列表 checkbox）。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="40" height="40" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="413" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.45" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.46 6.92 C11.1 5.39, 18.5 7.4, 37.62 6.77" stroke-width="2.35" />
+    <path d="M34.06 4.7 C34.22 10.66, 33.98 16.06, 33.06 37.75" stroke-width="2.35" />
+    <path d="M36.66 35.08 C29.93 32.73, 24.82 34.71, 3.01 33.62" stroke-width="2.35" />
+    <path d="M6.66 35.16 C5.97 30.24, 5.98 22.21, 5.15 3.6" stroke-width="2.35" />
+    <path d="M5.43 4.61 C12.18 6.97, 17.37 6.24, 32.59 7.64" stroke-width="1.25" opacity="0.48" />
+    <path d="M32.76 5.71 C32.48 11.46, 33.17 16.4, 32.76 33.66" stroke-width="1.25" opacity="0.48" />
+    <path d="M35.69 34.62 C29.39 32.6, 22.11 35.85, 7.23 35.27" stroke-width="1.25" opacity="0.48" />
+    <path d="M6.42 34.72 C5.35 29.53, 5.25 23.5, 8.6 6.09" stroke-width="1.25" opacity="0.48" />
+  </g>
+</svg>

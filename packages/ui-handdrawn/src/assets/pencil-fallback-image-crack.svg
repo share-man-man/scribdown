@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="56" viewBox="0 0 70 56">
+  <!-- 铅笔图片加载失败图标（裂痕层）：image fallback crack。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="70" height="56" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="1120" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.4" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44.34 2.94 C43.52 5.13, 41.06 8.38, 36.12 15.84 M44.22 3.02 C42.04 7.16, 40.21 11.18, 36.99 15.92 M36.71 15.35 C38.68 17.38, 39.44 20.16, 42.3 25.35 M37.32 16.01 C38.7 18.23, 41 21.01, 43.06 25 M43.18 25.2 C38.03 28.71, 35.3 31.9, 30.23 36.17 M43.4 25.34 C37.98 29.08, 34.1 33.56, 32.04 37.37 M31.59 36.72 C33.32 38.09, 33.62 41.72, 35.23 43.49 M31.65 36.04 C33.17 39.6, 34.37 42.1, 35.53 43.31 M34.4 43.74 C35.1 46.46, 35.41 48.37, 31.41 52.36 M36 43.79 C34.81 46.84, 33.88 50.46, 32.58 53.57" stroke-width="2.25" />
+    <path d="M42.95 24.31 C44.07 23.53, 46.22 23.52, 49.35 20.86 M42.71 24.46 C45.32 23.46, 47.59 22.68, 49.44 21.38" stroke-width="1.45" />
+    <path d="M31.04 35.95 C30.49 36.41, 28.48 37.94, 25.28 39.41 M31.34 36.2 C28.86 37.5, 26.23 38.61, 25.08 38.99" stroke-width="1.45" />
+  </g>
+</svg>

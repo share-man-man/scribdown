@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="32" viewBox="0 0 56 32" preserveAspectRatio="none">
+  <!-- 铅笔圈：语言标签、圈注。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="tooth" x="0" y="0" width="56" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="9" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.62" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#tooth)" fill="none" stroke="#000" stroke-width="1.4" stroke-linecap="round">
+    <path d="M31.08 5.46 C35.51 5.74, 41.15 6.62, 44.43 8.26 C47.7 9.89, 50.36 12.82, 50.73 15.25 C51.11 17.68, 49.5 21.02, 46.69 22.83 C43.87 24.64, 38.73 25.54, 33.83 26.11 C28.94 26.67, 21.89 27.02, 17.31 26.21 C12.73 25.41, 8.26 23.68, 6.35 21.29 C4.43 18.91, 4.39 14.34, 5.82 11.91 C7.25 9.47, 9.54 7.73, 14.93 6.68 C20.33 5.63, 33.73 5.48, 38.21 5.6 C42.68 5.73, 42.12 7.28, 41.77 7.43 M20.23 5.56 C24.39 4.48, 29.23 2.86, 33.47 3.88 C37.72 4.91, 42.93 9.43, 45.7 11.7 C48.47 13.97, 50.25 15.67, 50.08 17.5 C49.9 19.32, 48.17 20.86, 44.65 22.66 C41.13 24.46, 33.98 28.11, 28.96 28.3 C23.93 28.49, 18.2 25.27, 14.49 23.79 C10.77 22.3, 8 21.49, 6.68 19.37 C5.36 17.25, 4.46 13.63, 6.57 11.07 C8.68 8.51, 17.23 4.96, 19.34 4.03 C21.44 3.1, 19.25 5.05, 19.19 5.51" />
+  </g>
+</svg>

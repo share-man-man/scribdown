@@ -1,4 +1,5 @@
 import { applyExtensionLocale } from "../config/locale";
+import { applyExtensionTheme } from "../config/theme";
 import { MARKDOWN_PLAINTEXT_MIME_TYPES } from "../config/markdown-mime-types";
 import { EXTENSION_ENABLED_STORAGE_KEY } from "../config/storage";
 
@@ -13,8 +14,8 @@ import { EXTENSION_ENABLED_STORAGE_KEY } from "../config/storage";
  * @returns 是否应当由扩展接管当前页面。
  */
 export async function shouldTakeOverPage(): Promise<boolean> {
-  // 关键步骤：接管渲染前按宿主语言确定界面文案语言。
-  await applyExtensionLocale();
+  // 关键步骤：接管渲染前按全局配置确定界面语言与主题偏好。
+  await Promise.all([applyExtensionLocale(), applyExtensionTheme()]);
 
   // 关键步骤：尊重 popup 总开关，关闭时让浏览器原样展示，不做任何渲染或重定向。
   /** 从 chrome.storage.local 读到的当前启用状态（未设置视为启用）。 */

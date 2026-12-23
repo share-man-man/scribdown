@@ -34,12 +34,24 @@ export interface Messages {
   "toolbar.densityRelaxed": string;
   /** 「更多」菜单内「回到顶部」项。 */
   "toolbar.backTop": string;
+  /** 「更多」菜单内「最小化菜单」项。 */
+  "toolbar.minimize": string;
+  /** 工具栏最小化后展开恢复按钮的 aria-label。 */
+  "toolbar.restore": string;
   /** 将当前 Markdown 文档导出为 PDF 的菜单项。 */
   "toolbar.exportPdf": string;
   /** 宿主等待文档资源并准备导出时显示的工具栏状态。 */
   "toolbar.exportPdfPreparing": string;
   /** 资源尚未全部就绪时，确认是否按当前内容导出。 */
   "toolbar.exportPdfIncomplete": string;
+  /** 「更多」菜单内「主题」切换触发行。 */
+  "toolbar.theme": string;
+  /** 主题切换列表中的跟随系统选项。 */
+  "toolbar.themeSystem": string;
+  /** 主题切换列表中的浅色选项。 */
+  "toolbar.themeLight": string;
+  /** 主题切换列表中的深色选项。 */
+  "toolbar.themeDark": string;
   /** 「更多」菜单内「语言」切换触发行。 */
   "toolbar.language": string;
   /** 语言切换列表中的跟随系统选项。 */

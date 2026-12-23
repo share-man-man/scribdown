@@ -11,6 +11,7 @@ import { useLang } from "@rspress/core/runtime";
 import {
   CHROME_WEB_STORE_URL,
   FRAME_CLASS_NAME,
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   LocaleType,
   PROJECT_NAME,
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
@@ -46,8 +47,8 @@ interface HighlightItem {
   description: string;
   /** 对应手绘边框与图标的语义墨色 CSS 变量。 */
   inkToken: string;
-  /** 20x20 线条图标路径。 */
-  iconPaths: readonly string[];
+  /** 对应 ui-handdrawn 手绘图标画材 CSS 变量名。 */
+  iconToken: string;
 }
 
 /** 单个语言下的首页全部文案、链接与预置试玩内容。 */
@@ -66,7 +67,7 @@ interface HomeLocaleCopy {
   chromeStoreLabel: string;
   /** VS Code 商店安装按钮文案。 */
   vscodeStoreLabel: string;
-  /** 首屏动图替代文本。 */
+  /** 首屏演示动图替代文本。 */
   demoAlt: string;
   /** 试玩区标题。 */
   stageTitle: string;
@@ -96,37 +97,31 @@ interface HomeLocaleCopy {
 
 /** 首屏右侧展示的完整交互演示动图地址（GitHub user-attachments 托管）。 */
 const HERO_DEMO_GIF_URL =
-  "https://github.com/user-attachments/assets/60ee09ac-24d7-4e89-8854-400656c713ec";
+  "https://github.com/user-attachments/assets/f37b2c48-38c3-438d-9aaf-960721abe7cb";
 
 /** 实时试玩区的编辑防抖时长（毫秒）。 */
 const PLAYGROUND_RENDER_DEBOUNCE_MS = 160;
 
-/** 4 张亮点卡片共用的图标路径与语义墨色配置（避免中英文重复定义视觉元数据）。 */
+/** 4 张亮点卡片共用的手绘图标画材变量与语义墨色配置（避免中英文重复定义视觉元数据）。 */
 const HIGHLIGHT_VISUALS: Record<
   "themes" | "visuals" | "reading" | "everywhere",
-  { inkToken: string; iconPaths: readonly string[] }
+  { inkToken: string; iconToken: string }
 > = {
   themes: {
     inkToken: "var(--scribdown-color-accent)",
-    iconPaths: ["M12 3a6.5 6.5 0 1 0 9 9 7.5 7.5 0 1 1-9-9Z", "M17.5 4.5v3M16 6h3"]
+    iconToken: "var(--scribdown-brush-pen-icon-highlight-themes)"
   },
   visuals: {
     inkToken: "var(--scribdown-color-diagram-ink)",
-    iconPaths: [
-      "M3 5h6v5H3z",
-      "M15 4h6v5h-6z",
-      "M15 15h6v5h-6z",
-      "M9 7.5h3.5V6.5H15",
-      "M12.5 7.5v10H15"
-    ]
+    iconToken: "var(--scribdown-brush-pen-icon-highlight-visuals)"
   },
   reading: {
     inkToken: "var(--scribdown-color-code-ink)",
-    iconPaths: ["M4 6h16", "M4 12h11", "M4 18h14", "M18 11v6"]
+    iconToken: "var(--scribdown-brush-pen-icon-highlight-reading)"
   },
   everywhere: {
     inkToken: "var(--scribdown-color-link)",
-    iconPaths: ["M4 5h16v11H4z", "M9 19h6", "M12 16v3"]
+    iconToken: "var(--scribdown-brush-pen-icon-highlight-everywhere)"
   }
 };
 
@@ -140,7 +135,7 @@ const HOME_COPY: Record<HomeLangKey, HomeLocaleCopy> = {
     lead: "暖纸质感搭配手绘排版，让每一次阅读与记录都更专注。",
     chromeStoreLabel: "Chrome 商店安装",
     vscodeStoreLabel: "VS Code 商店安装",
-    demoAlt: "Scribdown 完整交互演示动图",
+    demoAlt: "Scribdown 手稿画风完整交互演示动图",
     stageTitle: "写下即所见，亲手试试手绘排版",
     tabsAriaLabel: "选择实时预览样例",
     playgroundAriaLabel: "Scribdown 实时渲染试玩",
@@ -272,7 +267,7 @@ const HOME_COPY: Record<HomeLangKey, HomeLocaleCopy> = {
     lead: "Warm paper texture and hand-drawn typography for calm, focused reading.",
     chromeStoreLabel: "Install for Chrome",
     vscodeStoreLabel: "Install for VS Code",
-    demoAlt: "Scribdown interactive walkthrough animation",
+    demoAlt: "Scribdown Manuscript style interactive walkthrough animation",
     stageTitle: "Try Hand-Drawn Markdown Live",
     tabsAriaLabel: "Choose a live preview sample",
     playgroundAriaLabel: "Scribdown live Markdown playground",
@@ -398,52 +393,36 @@ const HOME_COPY: Record<HomeLangKey, HomeLocaleCopy> = {
   }
 };
 
-/** Chrome 应用商店按钮使用的极简线条图标路径（24x24）。 */
-const CHROME_ICON_PATHS: readonly string[] = [
-  "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z",
-  "M12 8a4 4 0 1 0 4 4 4 4 0 0 0-4-4Z",
-  "M12 8h8.6",
-  "M8.5 14 4.2 6.6",
-  "M15.5 14 11.2 21.4"
-];
+/** Chrome 应用商店按钮使用的手绘钢笔图标画材变量。 */
+const CHROME_ICON_TOKEN = "var(--scribdown-brush-pen-icon-chrome)";
 
-/** VS Code 商店按钮使用的极简线条图标路径（24x24）。 */
-const VSCODE_ICON_PATHS: readonly string[] = [
-  "M16.5 3.5 21 5.8v12.4l-4.5 2.3-8.6-6.7L4.4 16.5 3 15.3l3.3-3.3L3 8.7l1.4-1.2 3.5 2.7 8.6-6.7Z",
-  "M16.5 8.3v7.4L11.8 12l4.7-3.7Z"
-];
+/** VS Code 商店按钮使用的手绘钢笔图标画材变量。 */
+const VSCODE_ICON_TOKEN = "var(--scribdown-brush-pen-icon-vscode)";
 
 /**
- * 渲染首页按钮与亮点卡片使用的轻量线条 SVG 图标。
- * @param props 图标属性（SVG path 列表、可选尺寸与类名）。
- * @returns 装饰性线条 SVG 图标。
+ * 渲染首页按钮与亮点卡片使用的单色手绘钢笔图标（复用 ui-handdrawn 资产，颜色继承 currentColor）。
+ * @param props 图标属性（画材 CSS 变量引用、可选尺寸与类名）。
+ * @returns 装饰性手绘图标元素。
  */
 function SketchIcon({
-  paths,
-  size = 20,
+  iconToken,
+  size = 22,
   className = "home-highlight-card__svg"
 }: {
-  paths: readonly string[];
+  iconToken: string;
   size?: number;
   className?: string;
 }): React.ReactElement {
   return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <span
+      className={`home-sketch-icon ${className}`}
+      style={{
+        width: size,
+        height: size,
+        ["--home-sketch-icon-asset" as string]: iconToken
+      }}
       aria-hidden="true"
-    >
-      {paths.map((pathData, index) => (
-        <path key={index} d={pathData} />
-      ))}
-    </svg>
+    />
   );
 }
 
@@ -539,7 +518,7 @@ function HomeLivePlaygroundStage({ copy }: { copy: HomeLocaleCopy }): React.Reac
               type="button"
               role="tab"
               aria-selected={isSelected}
-              className={`home-sketch-btn home-stage__tab${isSelected ? " home-sketch-btn--primary is-active" : ""}`}
+              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-stage__tab${isSelected ? " home-sketch-btn--primary is-active" : ""}`}
               onClick={() => handleSelectPreset(preset)}
             >
               {preset.label}
@@ -562,7 +541,7 @@ function HomeLivePlaygroundStage({ copy }: { copy: HomeLocaleCopy }): React.Reac
             {isModified ? (
               <button
                 type="button"
-                className="home-sketch-btn home-sketch-btn--sm home-playground__reset"
+                className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-sketch-btn--sm home-playground__reset`}
                 onClick={() => setMarkdownText(activePreset.markdown)}
               >
                 {copy.resetLabel}
@@ -644,21 +623,29 @@ export default function HomePage(): React.ReactElement {
 
           <div className="home-hero__actions">
             <a
-              className="home-sketch-btn home-sketch-btn--primary home-sketch-btn--lg"
+              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-sketch-btn--primary home-sketch-btn--lg`}
               href={CHROME_WEB_STORE_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <SketchIcon paths={CHROME_ICON_PATHS} size={17} className="home-sketch-btn__icon" />
+              <SketchIcon
+                iconToken={CHROME_ICON_TOKEN}
+                size={18}
+                className="home-sketch-btn__icon"
+              />
               <span>{copy.chromeStoreLabel}</span>
             </a>
             <a
-              className="home-sketch-btn home-sketch-btn--lg"
+              className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-sketch-btn home-sketch-btn--lg`}
               href={VSCODE_MARKETPLACE_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <SketchIcon paths={VSCODE_ICON_PATHS} size={17} className="home-sketch-btn__icon" />
+              <SketchIcon
+                iconToken={VSCODE_ICON_TOKEN}
+                size={18}
+                className="home-sketch-btn__icon"
+              />
               <span>{copy.vscodeStoreLabel}</span>
             </a>
           </div>
@@ -697,8 +684,8 @@ export default function HomePage(): React.ReactElement {
               className={`${FRAME_CLASS_NAME} home-highlight-card`}
               style={{ ["--home-card-ink" as string]: item.inkToken }}
             >
-              <div className="home-highlight-card__icon">
-                <SketchIcon paths={item.iconPaths} />
+              <div className={`${FRAME_PENCIL_COMPACT_CLASS_NAME} home-highlight-card__icon`}>
+                <SketchIcon iconToken={item.iconToken} />
               </div>
               <h3 className="home-highlight-card__title">{item.title}</h3>
               <p className="home-highlight-card__desc">{item.description}</p>

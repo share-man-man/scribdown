@@ -12,6 +12,12 @@ export const EXTENSION_ENABLED_STORAGE_KEY = "scribdown:enabled";
 export const EXTENSION_LOCALE_PREFERENCE_STORAGE_KEY = "scribdown:localePreference";
 
 /**
+ * 浏览器扩展全局主题偏好在 chrome.storage.local 中的键名。
+ * 由 content script 与扩展 viewer 共享，确保所有 Markdown 标签页保持一致的明暗偏好。
+ */
+export const EXTENSION_THEME_PREFERENCE_STORAGE_KEY = "scribdown:themePreference";
+
+/**
  * 「自动刷新开关」状态在 chrome.storage.local 中的键名。
  * 仅作用于 file:// 场景，控制是否周期性回拉本地文件并静默重渲染。
  * 未设置视为启用（默认开）。

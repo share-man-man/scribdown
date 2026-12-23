@@ -10,6 +10,9 @@ export enum ContentDensity {
 /** 阅读紧凑程度的本地存储键，与页面宽度使用相同的宿主存储范围。 */
 export const CONTENT_DENSITY_STORAGE_KEY = "scribdown-content-density";
 
+/** 紧凑程度滑块当前是否处于标准值（100%）的 data 属性名，供样式切换手柄圆点颜色。 */
+export const CONTENT_DENSITY_STANDARD_DATA_ATTRIBUTE = "data-scribdown-density-standard";
+
 /** 正文纵向间距的缩放变量，不影响工具栏和侧栏。 */
 export const CONTENT_DENSITY_SPACING_CSS_VAR = "--scribdown-density-spacing";
 

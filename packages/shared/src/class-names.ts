@@ -12,6 +12,49 @@
 export const FRAME_CLASS_NAME = "scribdown-frame";
 
 /**
+ * 紧凑铅笔圆角边框类名：显式 opt-in 复用 frame.css 统一九宫格铅笔圆角边框（绘于 ::before，
+ * 把 ::after 留给底色或蜡笔悬停反馈），供宿主按钮、图标框等紧凑控件复用。
+ */
+export const FRAME_PENCIL_COMPACT_CLASS_NAME = "scribdown-frame--pencil-compact";
+
+// ─── 正文纸张壳层装饰（定位孔与四角构图角线） ───
+
+/**
+ * 正文纸张壳层装饰容器类名（aria-hidden，承载顶部动画用纸定位孔与四角水色铅笔构图角线）。
+ */
+export const SHEET_DECOR_CLASS_NAME = "scribdown-sheet-decor";
+
+/**
+ * 顶部居中动画用纸定位孔组类名。
+ */
+export const SHEET_PEGS_CLASS_NAME = "scribdown-sheet-pegs";
+
+/**
+ * 动画用纸圆形定位孔类名（左右各一枚）。
+ */
+export const SHEET_PEG_HOLE_CLASS_NAME = "scribdown-sheet-peg-hole";
+
+/**
+ * 动画用纸中央长条定位孔类名。
+ */
+export const SHEET_PEG_SLOT_CLASS_NAME = "scribdown-sheet-peg-slot";
+
+/**
+ * 正文纸张四角铅笔构图角线基础类名（复用单枚 pencil-trim-corner.svg 镜像渲染四角）。
+ */
+export const SHEET_TRIM_CLASS_NAME = "scribdown-sheet-trim";
+
+/**
+ * 正文纸张四角构图角线方位修饰类名映射。
+ */
+export const SHEET_TRIM_CORNER_CLASS_NAMES = {
+  tl: "scribdown-sheet-trim--tl",
+  tr: "scribdown-sheet-trim--tr",
+  bl: "scribdown-sheet-trim--bl",
+  br: "scribdown-sheet-trim--br"
+} as const;
+
+/**
  * 内容折叠块类名：用户手写的原生 <details>（区别于目录用 <details>）在渲染时打上此标。
  */
 export const DETAILS_CLASS_NAME = "scribdown-details";
@@ -230,6 +273,35 @@ export const VIEWER_ZOOM_GROUP_CLASS_NAME = "scribdown-viewer-zoom-group";
  * 图片 / Mermaid 查看器共用缩放比例类名。
  */
 export const VIEWER_ZOOM_VALUE_CLASS_NAME = "scribdown-viewer-zoom-value";
+
+/**
+ * 通用手绘 UI 图标基础类名（由 ui-icons.css 通过 mask 注入单色手绘 SVG 资产）。
+ */
+export const UI_ICON_CLASS_NAME = "scribdown-ui-icon";
+
+/**
+ * 通用手绘 UI 图标语义修饰类名映射，供工具栏、查看器与 Mermaid 控件统一引用。
+ */
+export const UI_ICON_VARIANT_CLASS_NAMES = {
+  toc: "scribdown-ui-icon--toc",
+  tocOpen: "scribdown-ui-icon--toc-open",
+  more: "scribdown-ui-icon--more",
+  backTop: "scribdown-ui-icon--back-top",
+  exportPdf: "scribdown-ui-icon--export-pdf",
+  width: "scribdown-ui-icon--width",
+  density: "scribdown-ui-icon--density",
+  theme: "scribdown-ui-icon--theme",
+  language: "scribdown-ui-icon--language",
+  about: "scribdown-ui-icon--about",
+  close: "scribdown-ui-icon--close",
+  minimize: "scribdown-ui-icon--minimize",
+  restore: "scribdown-ui-icon--restore",
+  check: "scribdown-ui-icon--check",
+  selectMode: "scribdown-ui-icon--select-mode",
+  dragMode: "scribdown-ui-icon--drag-mode",
+  resetZoom: "scribdown-ui-icon--reset-zoom",
+  fullscreen: "scribdown-ui-icon--fullscreen"
+} as const;
 
 // ─── 图片全图查看器 ───
 

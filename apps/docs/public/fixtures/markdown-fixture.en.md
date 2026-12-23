@@ -61,10 +61,13 @@ Unordered lists support `-`, `+`, and `*` markers:
 
 - Supports core CommonMark syntax
 - Supports blockquotes, code blocks, images, links, and horizontal rules
-  - Second-level nested item
+  - Second-level nested item (hollow circle)
   - Another second-level item
-    - Third-level nested item
-      - Fourth-level nested item (bullet cycles back to level one)
+    - Third-level nested item (filled diamond)
+      - Fourth-level nested item (hollow diamond)
+        - Fifth-level nested item (filled square)
+          - Sixth-level nested item (hollow square)
+            - Seventh-level nested item (bullet cycles back to filled circle)
 
 + Plus marker item
 + Another plus marker item

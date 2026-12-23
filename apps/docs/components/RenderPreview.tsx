@@ -10,10 +10,33 @@
  */
 
 import { useLang, withBase } from "@rspress/core/runtime";
-import { LocaleType } from "@scribdown/shared";
+import { LocaleType, ThemePreference } from "@scribdown/shared";
 import { useEffect, useRef, useState } from "react";
 
 import "@scribdown/markdown-renderer/styles.css";
+
+/** Rspress 暗色模式挂在文档根元素上的类名，与 ThemeSync 保持一致。 */
+const RSPRESS_DARK_CLASS_NAME = "rp-dark";
+
+/**
+ * 将工具栏选择的主题偏好同步到 Rspress 根元素类名，避免与全局 ThemeSync 冲突。
+ * @param preference 目标主题偏好。
+ */
+function syncDocsThemePreference(preference: ThemePreference): void {
+  /** 文档根元素节点。 */
+  const rootElement = document.documentElement;
+  if (preference === ThemePreference.Dark) {
+    rootElement.classList.add(RSPRESS_DARK_CLASS_NAME);
+    return;
+  }
+  if (preference === ThemePreference.Light) {
+    rootElement.classList.remove(RSPRESS_DARK_CLASS_NAME);
+    return;
+  }
+  /** 系统当前是否处于深色偏好。 */
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  rootElement.classList.toggle(RSPRESS_DARK_CLASS_NAME, prefersDark);
+}
 
 /** 预览页在单一语言下的静态资源路径与提示文案。 */
 interface RenderPreviewLocaleConfig {
@@ -114,6 +137,12 @@ export default function RenderPreview(): React.ReactElement {
         // 关键步骤：按当前文档页语言同步渲染器与工具栏文案，保持站内语言一致。
         setActiveLocaleFromHost(localeConfig.rendererLocale);
 
+        /** 本地存储中显式保存的主题偏好；未设置时延续文档站当前明暗状态。 */
+        const storedThemePreference = renderer.readStoredThemePreference(document);
+        if (storedThemePreference !== undefined) {
+          syncDocsThemePreference(storedThemePreference);
+        }
+
         outputElement.innerHTML = await renderer.renderMarkdown(markdownSource);
         if (!isActive) {
           return;
@@ -121,6 +150,11 @@ export default function RenderPreview(): React.ReactElement {
         renderer.hydrateMarkdown(outputElement);
         renderer.mountMarkdownToolbar(shellElement, {
           hostLocale: localeConfig.rendererLocale,
+          themePreference: storedThemePreference,
+          onThemeChange: (preference) => {
+            renderer.saveThemePreference(document, preference);
+            syncDocsThemePreference(preference);
+          },
           onExportPdf: () => renderer.withPreparedMarkdownForPrint(outputElement)
         });
         setStatus("ready");

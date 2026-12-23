@@ -2,43 +2,51 @@
    浅色与暗色两套色值在此各定义一次，下方的「语义 Token」只做 var() 映射。
    宿主切换主题时不会出现色值副本，改一处即两套主题同步生效。
 
-   浅色主题：参考素描本米白纸张与水彩颜料色相。
-   长时间阅读偏好：暖色偏移降低蓝光眩光、文字采用深沉柏木色而非纯黑、
-   重点色保持低饱和的"褪色颜料"质感、纸面与卡面亮度差拉开以便内容浮起。
+   「手稿 Manuscript」画风（见 apps/docs/ui-design/manuscript.md）：钢笔定结构、铅笔打辅助、蜡笔上情绪。
 
-   暗色主题："夜读台灯下的旧纸册"：
-   纸面为接近黑的暖褐底，墨色反相为米白；颜料色以"粉笔/水彩"的提亮版本出现，
-   保持与浅色主题一致的色相与语义。
+   浅色主题「夏日午后 · 柔和宣纸」：
+   纸面亮度 L*≈93（不接近纯白，减少眩光），正文对比 ≈10:1；
+   色铅笔（文字级）对比 ≥ 4.5:1，蜡笔（装饰级）取低饱和的画材颜料色。
+
+   暗色主题「月夜森林」：
+   深蓝绿纸面，月光色的墨；蜡笔压暗，作为外圈与侧条依然清晰。
 
    注：blockquote 系列是从其他 Token 派生的 color-mix 结果，两套主题的配比不同，
    故同样分别定义；它们在被引用的那个映射块里求值，取到的必然是同主题的基准色。 */
 :root {
-  /* 暖米纸：略冷于旧版的牛皮黄，减轻长时间阅读的"陈旧报纸"感。 */
-  --scribdown-palette-light-bg: #ebe1c8;
-  /* 内容纸面：进一步提亮但保持暖调，与底色形成清晰层次。 */
-  --scribdown-palette-light-surface: #f8f0db;
-  /* 主文字：深胡桃色沉淀墨，对比 surface ≈12:1，足够锐利又不刺眼。 */
-  --scribdown-palette-light-text-primary: #2f2620;
-  /* 次文字：泛黄旧墨色。 */
-  --scribdown-palette-light-text-secondary: #786758;
-  /* 主题色：松林青苔——明度居中、与文字蓝相区分。 */
-  --scribdown-palette-light-accent: #436b5b;
-  /* 链接色：靛青水墨蓝，去掉过往略带紫感的偏色。 */
-  --scribdown-palette-light-link: #355a7d;
-  /* 已访问链接：晾干后的紫罗兰，色相比未访问偏暖。 */
-  --scribdown-palette-light-link-visited: #6a527b;
-  /* 高亮笔色：姜黄荧光，保留涂抹的颜料质地。 */
-  --scribdown-palette-light-mark: #d7ab48;
-  /* 边线：铅笔石墨与纸张混合后的暖灰。 */
-  --scribdown-palette-light-border: #c5ad8a;
-  /* 危险色：陶土红，去除生硬的猩红，落在书法朱砂。 */
-  --scribdown-palette-light-danger: #a8504a;
-  /* 警告色：烧赭石。 */
-  --scribdown-palette-light-warning: #8d6432;
-  /* 代码块墨色：板岩紫，与正文棕色明显区分但不抢眼。 */
-  --scribdown-palette-light-code-ink: #5e5483;
-  /* 图表墨色：低饱和赭橙，与代码紫、表格绿和工具栏灰区分。 */
-  --scribdown-palette-light-diagram-ink: #a45f35;
+  /* 桌面：比纸面暗一档的暖米灰，亮度差缩小，纸张不“发光”。 */
+  --scribdown-palette-light-bg: #e4ddcc;
+  /* 画纸：柔和宣纸色，纸面亮度 L*≈93。 */
+  --scribdown-palette-light-surface: #f1ecdf;
+  /* 墨：温和的深褐墨，对比 surface ≈10:1。 */
+  --scribdown-palette-light-text-primary: #3a352e;
+  /* 石墨：次要文字。 */
+  --scribdown-palette-light-text-secondary: #6b6458;
+  /* 苔绿：主题色。 */
+  --scribdown-palette-light-accent: #4a6e55;
+  /* 水色铅笔：链接与焦点。 */
+  --scribdown-palette-light-link: #3f6788;
+  /* 暮紫：已访问链接。 */
+  --scribdown-palette-light-link-visited: #6a5d8e;
+  /* 麦穗蜡笔：高亮。 */
+  --scribdown-palette-light-mark: #d8c592;
+  /* 铅笔线：边线。 */
+  --scribdown-palette-light-border: #9a907e;
+  /* 朱色铅笔：危险 / 删改。 */
+  --scribdown-palette-light-danger: #a54b3f;
+  /* 赭石：警告。 */
+  --scribdown-palette-light-warning: #8c5d38;
+  /* 代码块墨色：暮紫。 */
+  --scribdown-palette-light-code-ink: #6a5d8e;
+  /* 图表墨色：赭土。 */
+  --scribdown-palette-light-diagram-ink: #94603f;
+  /* 蜡笔（装饰级，只做外圈 / 侧条 / 短涂抹 / 淡底）：灰青、橄榄灰绿、土黄、赭粉、灰藤紫、赭土。 */
+  --scribdown-palette-light-crayon-sky: #a9b9c2;
+  --scribdown-palette-light-crayon-grass: #b0b99a;
+  --scribdown-palette-light-crayon-sun: #d8c592;
+  --scribdown-palette-light-crayon-blush: #d4b1a2;
+  --scribdown-palette-light-crayon-lilac: #bab3c6;
+  --scribdown-palette-light-crayon-clay: #ccb092;
   --scribdown-palette-light-blockquote-bg: color-mix(
     in srgb,
     var(--scribdown-color-border) 18%,
@@ -59,40 +67,54 @@
     var(--scribdown-color-link-visited) 86%,
     var(--scribdown-color-text-primary)
   );
-  /* 纸面颗粒：低饱和的褐色噪点，呼应"米黄毛边纸"。 */
-  --scribdown-palette-light-paper-grain: rgba(132, 96, 44, 0.10);
-  /* 纸面纤维：浅青苔色丝纹，与 accent 同源。 */
-  --scribdown-palette-light-paper-fiber: rgba(67, 107, 91, 0.06);
+  /* 纸面纤维纸纹着色（配合 paper-grain.svg 单色平铺资产，日间暖褐微颗粒，对齐柔和宣纸原型）。 */
+  --scribdown-palette-light-paper-grain: rgba(138, 106, 58, 0.34);
+  /* 纸张裁切外缘细边色。 */
+  --scribdown-palette-light-paper-edge: rgba(154, 144, 126, 0.42);
+  /* 干净纸片贴桌外阴影（不含内侧漫反射或暗角晕染）。 */
+  --scribdown-palette-light-paper-shadow:
+    0 1px 2px rgba(58, 53, 46, 0.05), 0 14px 30px -18px rgba(58, 53, 46, 0.22);
+  /* 动画用纸定位孔内凹阴影。 */
+  --scribdown-palette-light-peg-shadow: inset 0 1px 2px rgba(58, 53, 46, 0.24);
+  /* 图片与图表全屏查看器遮罩底色（始终保持柔和暗幕衬托内容，避免夜读反白）。 */
+  --scribdown-palette-light-viewer-backdrop: rgba(44, 39, 34, 0.84);
   /* 偏移阴影：保留手绘的"墨晕"感，避免过黑。 */
   --scribdown-palette-light-shadow-sm: 2px 3px 0 rgba(47, 38, 32, 0.13);
   --scribdown-palette-light-shadow-md: 4px 6px 0 rgba(47, 38, 32, 0.18);
 
-  /* 夜间纸面底：暖褐近黑，避免冷调灰带来的"屏幕感"。 */
-  --scribdown-palette-dark-bg: #1e1915;
-  /* 卡面：底色之上 +6% 明度，让代码块/引用清晰浮起。 */
-  --scribdown-palette-dark-surface: #2a241f;
-  /* 主文字：温润米白粉笔。 */
-  --scribdown-palette-dark-text-primary: #ebdfcc;
-  /* 次文字：旧字迹褪色。 */
-  --scribdown-palette-dark-text-secondary: #ae9b85;
-  /* 主题色：粉笔薄荷青，亮度提到暗底易读区间。 */
-  --scribdown-palette-dark-accent: #7ebbab;
-  /* 链接色：粉笔水蓝。 */
-  --scribdown-palette-dark-link: #94b8de;
-  /* 已访问链接：粉笔薰衣草。 */
-  --scribdown-palette-dark-link-visited: #b39bcd;
-  /* 高亮色：暖琥珀粉笔。 */
-  --scribdown-palette-dark-mark: #d3aa57;
-  /* 边线：暗青铜，与底色同色相一脉。 */
-  --scribdown-palette-dark-border: #5a4a39;
-  /* 危险色：暗红粉笔。 */
-  --scribdown-palette-dark-danger: #db847a;
-  /* 警告色：黄铜粉笔。 */
-  --scribdown-palette-dark-warning: #d3a45f;
-  /* 代码块墨色：紫罗兰粉笔。 */
-  --scribdown-palette-dark-code-ink: #beacdc;
-  /* 图表墨色：提亮的赭橙粉笔，在暗色纸面上保留暖调。 */
-  --scribdown-palette-dark-diagram-ink: #d99a6b;
+  /* 月夜森林桌面：深蓝绿近黑。 */
+  --scribdown-palette-dark-bg: #0f1517;
+  /* 画纸：深蓝绿纸面，比桌面提亮一档。 */
+  --scribdown-palette-dark-surface: #172024;
+  /* 月光墨：对比 surface ≈12:1，不过度刺眼。 */
+  --scribdown-palette-dark-text-primary: #d7ded6;
+  /* 次文字：雾灰绿。 */
+  --scribdown-palette-dark-text-secondary: #93a49f;
+  /* 苔绿：暗底易读区间。 */
+  --scribdown-palette-dark-accent: #8fc2a3;
+  /* 水色铅笔。 */
+  --scribdown-palette-dark-link: #8db7d4;
+  /* 已访问链接：暮紫。 */
+  --scribdown-palette-dark-link-visited: #ada9d8;
+  /* 高亮：压暗的麦穗蜡笔。 */
+  --scribdown-palette-dark-mark: #807145;
+  /* 铅笔线：蓝绿灰。 */
+  --scribdown-palette-dark-border: #5d7072;
+  /* 朱色铅笔。 */
+  --scribdown-palette-dark-danger: #dc9a90;
+  /* 赭石。 */
+  --scribdown-palette-dark-warning: #d6b07c;
+  /* 代码块墨色：暮紫。 */
+  --scribdown-palette-dark-code-ink: #ada9d8;
+  /* 图表墨色：提亮的赭土。 */
+  --scribdown-palette-dark-diagram-ink: #d6a47c;
+  /* 蜡笔：夜色里的颜料，压暗、降饱和。 */
+  --scribdown-palette-dark-crayon-sky: #435f6f;
+  --scribdown-palette-dark-crayon-grass: #486250;
+  --scribdown-palette-dark-crayon-sun: #807145;
+  --scribdown-palette-dark-crayon-blush: #765452;
+  --scribdown-palette-dark-crayon-lilac: #575474;
+  --scribdown-palette-dark-crayon-clay: #6f5a46;
   --scribdown-palette-dark-blockquote-bg: color-mix(
     in srgb,
     var(--scribdown-color-border) 28%,
@@ -113,10 +135,17 @@
     var(--scribdown-color-link-visited) 88%,
     var(--scribdown-color-text-primary)
   );
-  /* 夜间纸面颗粒：暖琥珀微噪。 */
-  --scribdown-palette-dark-paper-grain: rgba(211, 170, 87, 0.10);
-  /* 夜间纸面纤维：薄荷青丝纹。 */
-  --scribdown-palette-dark-paper-fiber: rgba(126, 187, 171, 0.07);
+  /* 夜间纸面纤维纸纹着色（配合 paper-grain.svg 单色平铺资产，月光浅蓝绿微噪）。 */
+  --scribdown-palette-dark-paper-grain: rgba(207, 230, 223, 0.12);
+  /* 夜间纸张裁切外缘细边色。 */
+  --scribdown-palette-dark-paper-edge: rgba(93, 112, 114, 0.45);
+  /* 夜间干净纸片贴桌外阴影。 */
+  --scribdown-palette-dark-paper-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.42), 0 10px 28px -8px rgba(0, 0, 0, 0.46);
+  /* 夜间动画用纸定位孔内凹阴影。 */
+  --scribdown-palette-dark-peg-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.58);
+  /* 夜间全屏查看器深林夜幕遮罩底色。 */
+  --scribdown-palette-dark-viewer-backdrop: rgba(8, 12, 14, 0.88);
   /* 阴影更深以拉开层次。 */
   --scribdown-palette-dark-shadow-sm: 2px 3px 0 rgba(0, 0, 0, 0.36);
   --scribdown-palette-dark-shadow-md: 4px 6px 0 rgba(0, 0, 0, 0.48);
@@ -132,15 +161,15 @@
      此处取通用性优先，如需重新消除该抖动，应改为指定单一覆盖双文种的字体。 */
   /* 正文：衬线一档。西文取 modern-font-stacks 的 Transitional 组，中文接宋体系。 */
   --scribdown-font-body:
-    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman",
-    "Songti SC", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", "Songti SC",
+    "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
   /* 标题：楷体一档。Kaiti SC(macOS) / KaiTi(Windows) 均为系统自带；
      Linux 少有楷体，回退到宋体系与正文一致。西文段与正文保持同族，避免标题正文西文风格打架。 */
   --scribdown-font-heading:
-    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman",
-    "Kaiti SC", STKaiti, KaiTi, "AR PL UKai CN", "Songti SC", "SimSun", serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", "Kaiti SC",
+    STKaiti, KaiTi, "AR PL UKai CN", "Songti SC", "SimSun", serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
   /* 代码：GitHub Primer 同款。ui-monospace 仅 Safari 实现，Chrome/Edge/Firefox 会跳过，
      真正生效的是其后的系统等宽字体，故不可省略 Menlo / Consolas / Liberation Mono。 */
   --scribdown-font-code:
@@ -163,19 +192,30 @@
   --scribdown-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* 关键步骤：目录折叠箭头 SVG 由 inline TOC、toolbar 抽屉与内容折叠块共用，
-     放在 :root 上避免抽屉脱离 .scribdown-markdown 作用域后变量失效。 */
-  --scribdown-toc-toggle-icon: url("../assets/toc-branch-toggle.svg");
+     指向 brushes.css 统一登记的钢笔资产。 */
+  --scribdown-toc-toggle-icon: var(--scribdown-brush-pen-toc-toggle);
 
-  /* 列表 / 任务复选框手绘图标（Rough.js 离线生成的单色 SVG），以 mask 引用，颜色跟随主题 token。 */
-  --scribdown-list-bullet-icon-1: url("../assets/rough-list-bullet-1.svg");
-  --scribdown-list-bullet-icon-2: url("../assets/rough-list-bullet-2.svg");
-  --scribdown-list-bullet-icon-3: url("../assets/rough-list-bullet-3.svg");
-  --scribdown-checkbox-box-icon: url("../assets/rough-checkbox-box.svg");
-  --scribdown-checkbox-check-icon: url("../assets/rough-checkbox-check.svg");
+  /* 列表 / 任务复选框手绘图标（统一映射到 brushes.css 登记资产），以 mask 引用，颜色跟随主题 token。
+     无序列表按六级循环：实心圆 → 空心圆 → 实心棱形 → 空心棱形 → 实心方块 → 空心方块。 */
+  --scribdown-list-bullet-icon-1: var(--scribdown-brush-pen-list-bullet-1);
+  --scribdown-list-bullet-icon-2: var(--scribdown-brush-pen-list-bullet-2);
+  --scribdown-list-bullet-icon-3: var(--scribdown-brush-pen-list-bullet-3);
+  --scribdown-list-bullet-icon-4: var(--scribdown-brush-pen-list-bullet-4);
+  --scribdown-list-bullet-icon-5: var(--scribdown-brush-pen-list-bullet-5);
+  --scribdown-list-bullet-icon-6: var(--scribdown-brush-pen-list-bullet-6);
+  --scribdown-checkbox-box-icon: var(--scribdown-brush-pencil-checkbox);
+  --scribdown-checkbox-check-icon: var(--scribdown-brush-crayon-check);
 
-  /* 渲染失败统一图标：外框与裂痕两层，分别着色。 */
-  --scribdown-fallback-frame-icon: url("../assets/rough-fallback-frame.svg");
-  --scribdown-fallback-crack-icon: url("../assets/rough-fallback-crack.svg");
+  /* 渲染失败默认铅笔图标（图片 / 视频 / 图表在 fallback-icon.css 中各自覆写专属双层资产）。 */
+  --scribdown-fallback-frame-icon: var(--scribdown-brush-pencil-fallback-image-frame);
+  --scribdown-fallback-crack-icon: var(--scribdown-brush-pencil-fallback-image-crack);
+
+  /* 钢笔线色：墨色略退一档，用于代码块 / 表格等结构外框；夜读时避免米白线框过亮。 */
+  --scribdown-color-pen: color-mix(
+    in srgb,
+    var(--scribdown-color-text-primary) 78%,
+    var(--scribdown-color-surface)
+  );
 }
 
 /* ─── 语义 Token ← 浅色 ────────────────────────────────────────────
@@ -196,14 +236,47 @@
   --scribdown-color-warning: var(--scribdown-palette-light-warning);
   --scribdown-color-code-ink: var(--scribdown-palette-light-code-ink);
   --scribdown-color-diagram-ink: var(--scribdown-palette-light-diagram-ink);
+  --scribdown-color-crayon-sky: var(--scribdown-palette-light-crayon-sky);
+  --scribdown-color-crayon-grass: var(--scribdown-palette-light-crayon-grass);
+  --scribdown-color-crayon-sun: var(--scribdown-palette-light-crayon-sun);
+  --scribdown-color-crayon-blush: var(--scribdown-palette-light-crayon-blush);
+  --scribdown-color-crayon-lilac: var(--scribdown-palette-light-crayon-lilac);
+  --scribdown-color-crayon-clay: var(--scribdown-palette-light-crayon-clay);
+  /* 蜡笔垫在文字下方时的不透明度（h1 色带、按钮激活）。 */
+  --scribdown-crayon-under-opacity: 0.85;
+  /* mark 纯 CSS 蜡笔色带底色（日间温和麦穗黄，夜读适度降透保字形清晰）。 */
+  --scribdown-mark-fill: color-mix(in srgb, var(--scribdown-color-mark) 82%, transparent);
+  /* 引用块蜡笔淡底的不透明度。 */
+  --scribdown-crayon-wash-opacity: 0.34;
+  /* 提示块蜡笔淡底的不透明度：比引用更轻，确保多层内容清晰可读。 */
+  --scribdown-callout-wash-opacity: 0.22;
+  /* 行内代码标准轻纸底色（日间轻暮紫纸底，夜读微提明度保持柔和对比）。 */
+  --scribdown-inline-code-bg: color-mix(
+    in srgb,
+    var(--scribdown-color-code-ink) 9%,
+    var(--scribdown-color-surface)
+  );
+  /* 图片贴纸胶带不透明度与相纸阴影。 */
+  --scribdown-tape-opacity: 0.74;
+  --scribdown-photo-shadow:
+    0 1px 2px rgba(58, 53, 46, 0.08), 0 6px 14px -8px rgba(58, 53, 46, 0.28);
   --scribdown-color-blockquote-bg: var(--scribdown-palette-light-blockquote-bg);
   --scribdown-color-blockquote-text: var(--scribdown-palette-light-blockquote-text);
   --scribdown-color-blockquote-link: var(--scribdown-palette-light-blockquote-link);
   --scribdown-color-blockquote-link-visited: var(--scribdown-palette-light-blockquote-link-visited);
   --scribdown-paper-grain: var(--scribdown-palette-light-paper-grain);
-  --scribdown-paper-fiber: var(--scribdown-palette-light-paper-fiber);
+  --scribdown-paper-edge: var(--scribdown-palette-light-paper-edge);
+  --scribdown-paper-shadow: var(--scribdown-palette-light-paper-shadow);
+  --scribdown-peg-shadow: var(--scribdown-palette-light-peg-shadow);
+  --scribdown-viewer-backdrop: var(--scribdown-palette-light-viewer-backdrop);
   --scribdown-shadow-sm: var(--scribdown-palette-light-shadow-sm);
   --scribdown-shadow-md: var(--scribdown-palette-light-shadow-md);
+  /* 滚动阴影基色调节：日间保留主题墨色，半透柔和；夜读压暗成深夜阴影，避免浅墨色在暗纸上发亮。 */
+  --scribdown-scroll-shadow-darken: 0%;
+  --scribdown-scroll-shadow-base-opacity: 52%;
+  /* 滚动条蜡笔滑块：按日/夜主题自动切换到对应主题强调色资产（#4a6e55 / #8fc2a3）。 */
+  --scribdown-scrollbar-thumb-horizontal: var(--scribdown-brush-crayon-scrollbar-horizontal-light);
+  --scribdown-scrollbar-thumb-vertical: var(--scribdown-brush-crayon-scrollbar-vertical-light);
 }
 
 /* ─── 语义 Token ← 暗色（跟随系统偏好）───────────────────────────── */
@@ -222,14 +295,40 @@
     --scribdown-color-warning: var(--scribdown-palette-dark-warning);
     --scribdown-color-code-ink: var(--scribdown-palette-dark-code-ink);
     --scribdown-color-diagram-ink: var(--scribdown-palette-dark-diagram-ink);
+    --scribdown-color-crayon-sky: var(--scribdown-palette-dark-crayon-sky);
+    --scribdown-color-crayon-grass: var(--scribdown-palette-dark-crayon-grass);
+    --scribdown-color-crayon-sun: var(--scribdown-palette-dark-crayon-sun);
+    --scribdown-color-crayon-blush: var(--scribdown-palette-dark-crayon-blush);
+    --scribdown-color-crayon-lilac: var(--scribdown-palette-dark-crayon-lilac);
+    --scribdown-color-crayon-clay: var(--scribdown-palette-dark-crayon-clay);
+    --scribdown-crayon-under-opacity: 0.5;
+    --scribdown-mark-fill: color-mix(in srgb, var(--scribdown-color-mark) 56%, transparent);
+    --scribdown-crayon-wash-opacity: 0.42;
+    --scribdown-callout-wash-opacity: 0.26;
+    --scribdown-inline-code-bg: color-mix(
+      in srgb,
+      var(--scribdown-color-code-ink) 16%,
+      var(--scribdown-color-surface)
+    );
+    --scribdown-tape-opacity: 0.56;
+    --scribdown-photo-shadow: 0 1px 3px rgba(0, 0, 0, 0.42), 0 8px 18px -8px rgba(0, 0, 0, 0.52);
     --scribdown-color-blockquote-bg: var(--scribdown-palette-dark-blockquote-bg);
     --scribdown-color-blockquote-text: var(--scribdown-palette-dark-blockquote-text);
     --scribdown-color-blockquote-link: var(--scribdown-palette-dark-blockquote-link);
-    --scribdown-color-blockquote-link-visited: var(--scribdown-palette-dark-blockquote-link-visited);
+    --scribdown-color-blockquote-link-visited: var(
+      --scribdown-palette-dark-blockquote-link-visited
+    );
     --scribdown-paper-grain: var(--scribdown-palette-dark-paper-grain);
-    --scribdown-paper-fiber: var(--scribdown-palette-dark-paper-fiber);
+    --scribdown-paper-edge: var(--scribdown-palette-dark-paper-edge);
+    --scribdown-paper-shadow: var(--scribdown-palette-dark-paper-shadow);
+    --scribdown-peg-shadow: var(--scribdown-palette-dark-peg-shadow);
+    --scribdown-viewer-backdrop: var(--scribdown-palette-dark-viewer-backdrop);
     --scribdown-shadow-sm: var(--scribdown-palette-dark-shadow-sm);
     --scribdown-shadow-md: var(--scribdown-palette-dark-shadow-md);
+    --scribdown-scroll-shadow-darken: 88%;
+    --scribdown-scroll-shadow-base-opacity: 100%;
+    --scribdown-scrollbar-thumb-horizontal: var(--scribdown-brush-crayon-scrollbar-horizontal-dark);
+    --scribdown-scrollbar-thumb-vertical: var(--scribdown-brush-crayon-scrollbar-vertical-dark);
   }
 }
 
@@ -251,12 +350,36 @@
   --scribdown-color-warning: var(--scribdown-palette-dark-warning);
   --scribdown-color-code-ink: var(--scribdown-palette-dark-code-ink);
   --scribdown-color-diagram-ink: var(--scribdown-palette-dark-diagram-ink);
+  --scribdown-color-crayon-sky: var(--scribdown-palette-dark-crayon-sky);
+  --scribdown-color-crayon-grass: var(--scribdown-palette-dark-crayon-grass);
+  --scribdown-color-crayon-sun: var(--scribdown-palette-dark-crayon-sun);
+  --scribdown-color-crayon-blush: var(--scribdown-palette-dark-crayon-blush);
+  --scribdown-color-crayon-lilac: var(--scribdown-palette-dark-crayon-lilac);
+  --scribdown-color-crayon-clay: var(--scribdown-palette-dark-crayon-clay);
+  --scribdown-crayon-under-opacity: 0.5;
+  --scribdown-mark-fill: color-mix(in srgb, var(--scribdown-color-mark) 56%, transparent);
+  --scribdown-crayon-wash-opacity: 0.42;
+  --scribdown-callout-wash-opacity: 0.26;
+  --scribdown-inline-code-bg: color-mix(
+    in srgb,
+    var(--scribdown-color-code-ink) 16%,
+    var(--scribdown-color-surface)
+  );
+  --scribdown-tape-opacity: 0.56;
+  --scribdown-photo-shadow: 0 1px 3px rgba(0, 0, 0, 0.42), 0 8px 18px -8px rgba(0, 0, 0, 0.52);
   --scribdown-color-blockquote-bg: var(--scribdown-palette-dark-blockquote-bg);
   --scribdown-color-blockquote-text: var(--scribdown-palette-dark-blockquote-text);
   --scribdown-color-blockquote-link: var(--scribdown-palette-dark-blockquote-link);
   --scribdown-color-blockquote-link-visited: var(--scribdown-palette-dark-blockquote-link-visited);
   --scribdown-paper-grain: var(--scribdown-palette-dark-paper-grain);
-  --scribdown-paper-fiber: var(--scribdown-palette-dark-paper-fiber);
+  --scribdown-paper-edge: var(--scribdown-palette-dark-paper-edge);
+  --scribdown-paper-shadow: var(--scribdown-palette-dark-paper-shadow);
+  --scribdown-peg-shadow: var(--scribdown-palette-dark-peg-shadow);
+  --scribdown-viewer-backdrop: var(--scribdown-palette-dark-viewer-backdrop);
   --scribdown-shadow-sm: var(--scribdown-palette-dark-shadow-sm);
   --scribdown-shadow-md: var(--scribdown-palette-dark-shadow-md);
+  --scribdown-scroll-shadow-darken: 88%;
+  --scribdown-scroll-shadow-base-opacity: 100%;
+  --scribdown-scrollbar-thumb-horizontal: var(--scribdown-brush-crayon-scrollbar-horizontal-dark);
+  --scribdown-scrollbar-thumb-vertical: var(--scribdown-brush-crayon-scrollbar-vertical-dark);
 }

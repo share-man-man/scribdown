@@ -1,40 +1,84 @@
-/* Markdown 通用复制按钮：Mermaid 与表格复用同一图标和成功反馈。 */
+/* Markdown 通用复制按钮：代码块、表格、公式与 Mermaid 共用同一套按钮尺寸、双态手绘图标与蜡笔悬停反馈；
+   九宫格铅笔圆角边框由 frame.css 统一绘于 ::before，底色通过透明 2px 边框 + background-clip: padding-box 内收。 */
 .scribdown-copy-button {
+  --scribdown-rand: 0.37;
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 8px 9px 7px 10px;
-  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  background-clip: padding-box;
+  box-shadow: none;
   color: var(--scribdown-color-text-primary);
   cursor: pointer;
   pointer-events: auto;
   transition:
+    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
     background var(--scribdown-duration-fast) var(--scribdown-easing-standard),
     transform var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-.scribdown-copy-button:hover {
-  background: color-mix(in srgb, currentColor 14%, transparent);
+/* 按钮悬停 / 激活 / 已复制态蜡笔涂抹底（对齐原型状态规则：悬停淡天空蜡笔、激活实天空蜡笔、成功苔绿蜡笔）。 */
+.scribdown-copy-button::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--scribdown-color-crayon-sky);
+  opacity: 0;
+  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
+  transition:
+    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
+    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+.scribdown-copy-button:hover::after {
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
 }
 
 .scribdown-copy-button:active {
   transform: translateY(1px);
 }
 
+.scribdown-copy-button:active::after {
+  opacity: var(--scribdown-crayon-under-opacity);
+}
+
+.scribdown-copy-button[data-scribdown-copied="true"]::after {
+  background-color: var(--scribdown-color-crayon-grass);
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.65);
+}
+
 .scribdown-copy-button:focus-visible {
-  outline: 2px solid var(--scribdown-color-accent);
+  outline: 1.5px dashed var(--scribdown-color-link);
   outline-offset: 2px;
 }
 
+/* 默认态使用钢笔复制图标，成功态使用苔绿蜡笔勾；颜色通过 mask + background-color 注入。 */
 .scribdown-copy-button__icon {
-  width: 18px;
-  height: 18px;
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  width: 17px;
+  height: 17px;
   flex: none;
+  background-color: currentColor;
+}
+
+.scribdown-copy-button__icon--copy {
+  -webkit-mask: var(--scribdown-brush-pen-icon-copy) center / contain no-repeat;
+  mask: var(--scribdown-brush-pen-icon-copy) center / contain no-repeat;
 }
 
 .scribdown-copy-button[data-scribdown-copied="true"] .scribdown-copy-button__icon--copy {
@@ -43,9 +87,11 @@
 
 .scribdown-copy-button__icon--check {
   display: none;
+  background-color: var(--scribdown-color-accent);
+  -webkit-mask: var(--scribdown-brush-crayon-check) center / contain no-repeat;
+  mask: var(--scribdown-brush-crayon-check) center / contain no-repeat;
 }
 
 .scribdown-copy-button[data-scribdown-copied="true"] .scribdown-copy-button__icon--check {
   display: inline-block;
-  color: var(--scribdown-color-accent);
 }

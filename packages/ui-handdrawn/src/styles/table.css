@@ -1,44 +1,44 @@
-/* 交互外框与未增强的静态表格共用墨色。 */
+/* 表格：苔绿语义配色 + 统一钢笔圆角九宫格外框（见 frame.css） + 铅笔内部单元格分隔线 + pencil-hatch 表头 + 蜡笔悬停高亮。 */
 .scribdown-markdown :is(.scribdown-table, table) {
+  /* 表格主题墨色：苔绿（与代码块暮紫、Mermaid 赭土形成三分语义区分）。 */
   --scribdown-table-ink-token: var(--scribdown-color-accent);
-  /* 表格外框最终填充色，配合 code-block 边条 mask 使用。 */
-  --scribdown-table-border-fill: color-mix(
-    in srgb,
-    var(--scribdown-table-ink-token) 88%,
-    transparent
-  );
+  /* 复用 frame.css 统一圆角钢笔外框，仅注入苔绿墨色与默认层级。 */
+  --scribdown-frame-edge-color: var(--scribdown-table-ink-token);
+  --scribdown-frame-z-index: 2;
+  --scribdown-table-radius: var(--scribdown-frame-radius, 13px 13.5px 12.5px 13.5px);
 }
 
 .scribdown-markdown table {
-  /* 单元格边线默认横向 SVG。 */
-  --scribdown-table-cell-border-horizontal-svg: var(--scribdown-frame-edge-horizontal);
-  /* 单元格边线默认纵向 SVG。 */
-  --scribdown-table-cell-border-vertical-svg: var(--scribdown-frame-edge-vertical);
-  /* 单元格边线填充色（比外框更轻，避免视觉抢占）。 */
+  /* 内部单元格分隔线：铅笔平铺线（横向 / 纵向），融入表格苔绿基调。 */
+  --scribdown-table-cell-border-horizontal-svg: var(--scribdown-brush-pencil-line-horizontal);
+  --scribdown-table-cell-border-vertical-svg: var(--scribdown-brush-pencil-line-vertical);
+  --scribdown-table-cell-border-tile-horizontal: var(--scribdown-brush-pencil-line-tile-horizontal);
+  --scribdown-table-cell-border-tile-vertical: var(--scribdown-brush-pencil-line-tile-vertical);
   --scribdown-table-cell-border-fill: color-mix(
     in srgb,
-    var(--scribdown-table-ink-token) 40%,
-    transparent
+    var(--scribdown-table-ink-token) 46%,
+    var(--scribdown-color-border)
   );
-  /* thead 阴影层填充色（与边框同 token）。 */
+  /* thead 铅笔斜排线填充色与资产（与代码块、Mermaid 顶部统一，着色跟随表格苔绿）。 */
   --scribdown-table-head-shadow-fill: color-mix(
     in srgb,
-    var(--scribdown-table-ink-token) 22%,
+    var(--scribdown-table-ink-token) 34%,
     transparent
   );
-  /* thead 阴影纹理：复用代码块 chrome 的 rect-shadow 资产。 */
-  --scribdown-table-head-shadow-svg: var(--scribdown-code-block-rect-shadow);
-  /* 间隔行（zebra）填充色：accent 极淡 tint，提升长表格可读性又不抢视觉。 */
+  --scribdown-table-head-shadow-svg: var(--scribdown-brush-pencil-hatch);
+  /* 表头底色：保持纸面底色以保证首列 sticky 遮挡下方内容，斜排线由 ::before 绘制。 */
+  --scribdown-table-head-fill: var(--scribdown-color-surface);
+  /* 间隔行（zebra）填充色：苔绿极淡 tint。 */
   --scribdown-table-row-stripe-fill: color-mix(
     in srgb,
-    var(--scribdown-table-ink-token) 8%,
+    var(--scribdown-table-ink-token) 6%,
     var(--scribdown-color-surface)
   );
-  /* 行 hover 填充色：与 zebra（8%）拉开明显差距，单一阅读光带清晰可见。 */
-  --scribdown-table-row-hover-fill: color-mix(
+  /* 行 hover 蜡笔高亮色（草地蜡笔叠苔绿；不再铺平直矩形 background-color，保留真实蜡笔毛边）。 */
+  --scribdown-table-row-hover-crayon-fill: color-mix(
     in srgb,
-    var(--scribdown-table-ink-token) 32%,
-    var(--scribdown-color-surface)
+    var(--scribdown-color-crayon-grass) 76%,
+    var(--scribdown-table-ink-token)
   );
 
   position: relative;
@@ -47,6 +47,7 @@
   max-width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  border-radius: var(--scribdown-table-radius);
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
   box-shadow: none;
 }
@@ -54,14 +55,22 @@
 /* 表格交互壳层：复制按钮固定在右上角，不随表格横向滚动。 */
 .scribdown-markdown .scribdown-table {
   position: relative;
+  border-radius: var(--scribdown-table-radius);
   margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
 }
 
 .scribdown-markdown .scribdown-table > table {
   margin: 0;
+  /* 与外层 13px 圆角及 4px 内边距保持同心（13px - 4px = 9px），避免表头与悬停底色溢角。 */
+  border-radius: 9px;
 }
 
-/* 原生表格随正文流使用自身外框。 */
+/* 打印 / 非屏幕态由各 <table> 自身承载圆角钢笔外框，外层交互壳层不重复绘制边框。 */
+.scribdown-markdown .scribdown-table::after {
+  content: none;
+}
+
+/* 原生表格（打印 / 未包裹态）随正文流使用自身圆角钢笔外框。 */
 .scribdown-markdown table::after {
   content: "";
 }
@@ -79,7 +88,11 @@
 
   .scribdown-content-scroll .scribdown-app {
     --scribdown-table-available-width: calc(
-      100cqi - 2 * (var(--scribdown-space-5) + var(--scribdown-space-3))
+      100cqi - 2 *
+        (
+          var(--scribdown-app-padding-inline, var(--scribdown-space-5)) +
+            var(--scribdown-paper-padding-inline, var(--scribdown-space-3)) + 1px
+        )
     );
   }
 
@@ -100,26 +113,93 @@
     min-width: var(--scribdown-table-cell-min-width, 4rem);
   }
 
-  /* 外框位于不滚动的壳层，为四边笔触和框内的横向滚动条留出空间。 */
+  /* 外框位于不滚动的壳层；4px 内边距与钢笔九宫格边线中线对齐，并裁切内部滚动内容。
+     关键步骤：通过 timeline-scope 把子级 table 的横向滚动时间线提升到壳层，
+     让非滚动的 ::before 滚动阴影层浮在 th/td 不透明单元格底色之上。 */
   .scribdown-markdown .scribdown-table {
     --scribdown-table-copy-reserve: 52px;
+    /* 表格横向滚动阴影基色：日间柔和苔绿，夜读压暗成深夜阴影。 */
+    --scribdown-table-scroll-shadow: color-mix(
+      in srgb,
+      color-mix(
+          in srgb,
+          #04080a var(--scribdown-scroll-shadow-darken, 0%),
+          var(--scribdown-table-ink-token)
+        )
+        var(--scribdown-scroll-shadow-base-opacity, 52%),
+      transparent
+    );
     padding: 4px;
     overflow: clip;
     isolation: isolate;
+    timeline-scope: --scribdown-table-scroll-x;
+  }
+
+  .scribdown-markdown .scribdown-table > table {
+    scroll-timeline: --scribdown-table-scroll-x inline;
+  }
+
+  /* 表格横向滚动阴影层：位于单元格之上、钢笔外框与复制按钮之下，不可滚时自动保持 0%。 */
+  .scribdown-markdown .scribdown-table::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 4px;
+    border-radius: 9px;
+    pointer-events: none;
+    box-shadow:
+      inset 18px 0 16px -10px
+        color-mix(
+          in srgb,
+          var(--scribdown-table-scroll-shadow) var(--scribdown-scroll-shadow-left),
+          transparent
+        ),
+      inset -18px 0 16px -10px
+        color-mix(
+          in srgb,
+          var(--scribdown-table-scroll-shadow) var(--scribdown-scroll-shadow-right),
+          transparent
+        );
+    animation-name: scribdown-scroll-shadow-left-in, scribdown-scroll-shadow-right-out;
+    animation-timing-function: linear, linear;
+    animation-fill-mode: both, both;
+    animation-timeline: --scribdown-table-scroll-x, --scribdown-table-scroll-x;
+    animation-range:
+      0 64px,
+      calc(100% - 64px) 100%;
+  }
+
+  /* 8 列及以上冻结首列的宽表：左侧滚动阴影改由冻结首列右缘投影承担，::before 仅保留右侧阴影。 */
+  .scribdown-markdown
+    .scribdown-table:has(> table > thead > tr > th:nth-child(8)):not(
+      :has([rowspan], [colspan])
+    )::before {
+    box-shadow: inset -18px 0 16px -10px
+      color-mix(
+        in srgb,
+        var(--scribdown-table-scroll-shadow) var(--scribdown-scroll-shadow-right),
+        transparent
+      );
+    animation-name: scribdown-scroll-shadow-right-out;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --scribdown-table-scroll-x;
+    animation-range: calc(100% - 64px) 100%;
   }
 
   .scribdown-markdown .scribdown-table::after {
     content: "";
+    z-index: 3;
   }
 
-  /* 横向滚动时由固定壳层承载笔触。 */
+  /* 横向滚动时由固定壳层承载圆角钢笔外框。 */
   .scribdown-markdown table::after {
     content: none;
   }
 
   /* 仅使用 renderMarkdown 时没有交互壳层，原生边框固定于滚动视口。 */
   .scribdown-markdown table:not(.scribdown-table > table) {
-    border: 1px solid var(--scribdown-table-border-fill);
+    border: 1px solid var(--scribdown-table-ink-token);
   }
 
   /* 为右上角复制按钮预留首行末列空间，避免遮住表头内容。 */
@@ -144,6 +224,16 @@
       z-index: 1;
       min-width: min(8rem, 35vw);
       max-width: min(12rem, 35vw);
+      /* 冻结首列右缘投影：随横向滚动渐显，与代码块 sticky 行号列保持一致交互语言。 */
+      box-shadow: 8px 0 12px -6px
+        color-mix(
+          in srgb,
+          var(--scribdown-table-scroll-shadow) var(--scribdown-scroll-shadow-left),
+          transparent
+        );
+      animation: scribdown-scroll-shadow-left-in linear both;
+      animation-timeline: scroll(nearest inline);
+      animation-range: 0 64px;
     }
 
     & > thead > tr:first-child > :last-child {
@@ -152,30 +242,15 @@
   }
 }
 
+/* 右上角复制按钮：复用通用 .scribdown-copy-button 的手绘轮廓与图标，此处仅负责定位、显隐与苔绿配色。 */
 .scribdown-markdown .scribdown-table__copy {
   position: absolute;
   z-index: 4;
   top: 7px;
   right: 8px;
   opacity: 0;
-  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
-  box-shadow: none;
   color: var(--scribdown-table-ink-token);
   pointer-events: none;
-  transition:
-    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    background var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
-/* 复用 Rough.js 圆角轮廓，描边随表格墨色变化，装饰层不拦截复制点击。 */
-.scribdown-markdown .scribdown-table__copy::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: currentColor;
-  -webkit-mask: url("../assets/rough-button-rounded-a.svg") center / 100% 100% no-repeat;
-  mask: url("../assets/rough-button-rounded-a.svg") center / 100% 100% no-repeat;
 }
 
 /* 鼠标进入表格或键盘焦点进入壳层时展示；复制反馈期间保持可见。 */
@@ -186,14 +261,6 @@
   pointer-events: auto;
 }
 
-.scribdown-markdown .scribdown-table__copy:hover {
-  background: color-mix(
-    in srgb,
-    var(--scribdown-color-surface) 72%,
-    var(--scribdown-table-ink-token) 16%
-  );
-}
-
 /* 无 hover 能力的触屏设备始终展示入口，避免复制能力不可发现。 */
 @media (hover: none) {
   .scribdown-markdown .scribdown-table__copy {
@@ -202,29 +269,13 @@
   }
 }
 
-/* 屏幕静止的外框和纸面上展开的表格复用同一组笔触。 */
-.scribdown-markdown :is(.scribdown-table, table)::after {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background-image:
-    var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
-    var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
-  background-position:
-    left 2px top -4px,
-    left 0px bottom -1px,
-    left -4px top 0px,
-    right -1px top 0px;
-  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  background-size:
-    var(--scribdown-table-border-tile-horizontal), var(--scribdown-table-border-tile-horizontal),
-    var(--scribdown-table-border-tile-vertical), var(--scribdown-table-border-tile-vertical);
-}
+/* 原生表格与屏幕壳层的圆角钢笔九宫格外框均由 frame.css 统一提供，此处仅负责单元格排版与格线。 */
 
 .scribdown-markdown th,
 .scribdown-markdown td {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   border: 0;
   padding: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1))
     var(--scribdown-space-3);
@@ -243,8 +294,8 @@
     right top;
   background-repeat: repeat-x, repeat-y;
   background-size:
-    96px 4px,
-    4px 72px;
+    var(--scribdown-table-cell-border-tile-horizontal),
+    var(--scribdown-table-cell-border-tile-vertical);
 }
 
 /* 关键步骤：最后一列不再绘制纵向单元格边线，避免与外框重叠。 */
@@ -261,7 +312,12 @@
 .scribdown-markdown th {
   font-family: var(--scribdown-font-heading);
   font-weight: 700;
-  background-color: var(--scribdown-color-surface);
+  color: color-mix(
+    in srgb,
+    var(--scribdown-table-ink-token) 34%,
+    var(--scribdown-color-text-primary)
+  );
+  background-color: var(--scribdown-table-head-fill);
 }
 
 /* 关键步骤：tbody 偶数行加 zebra 填充；因 td 自带 background-color，
@@ -270,38 +326,148 @@
   background-color: var(--scribdown-table-row-stripe-fill);
 }
 
-/* 关键步骤：tbody 行 hover 高亮；选择器特异度需高于 zebra，确保覆盖奇偶行。
-   仅设色不加 transition，与手绘风格的瞬时反馈更搭。 */
-.scribdown-markdown table > tbody > tr:hover > td,
-.scribdown-markdown table > tbody > tr:nth-child(even):hover > td {
-  background-color: var(--scribdown-table-row-hover-fill);
+/* 四角单元格同心圆角，确保表头斜排线与尾行蜡笔悬停底色在屏幕与打印态下都不探出圆角钢笔外框。 */
+.scribdown-markdown table > thead > tr:first-child > :first-child {
+  border-top-left-radius: 9px;
 }
 
-/* 关键步骤：thead 使用独立纹理层，确保文本与边线不受遮挡。 */
-.scribdown-markdown thead th {
-  position: relative;
-  z-index: 0;
-  isolation: isolate;
+.scribdown-markdown table > thead > tr:first-child > :last-child {
+  border-top-right-radius: 9px;
 }
 
+.scribdown-markdown table > tbody > tr:last-child > :first-child {
+  border-bottom-left-radius: 9px;
+}
+
+.scribdown-markdown table > tbody > tr:last-child > :last-child {
+  border-bottom-right-radius: 9px;
+}
+
+/* 关键步骤：tbody 行 hover 高亮采用标准纯 CSS 多层 mask-composite（不覆盖矩形 background-color）：
+   上下缘用不拉伸的 crayon-line-horizontal 构成真实起伏毛边，中段用 vertical 渐变裁剪 crayon-fill
+   无缝蜡质平涂（适配任意单行 / 多行行高），首尾列左右端以线性渐变自然收锋。 */
+.scribdown-markdown table > tbody > tr:hover > td::before {
+  /* 中间列水平无缝延续；首列/末列在下方规则覆写为柔和收锋渐变。 */
+  --scribdown-table-hover-edge-mask: linear-gradient(90deg, #000, #000);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px 0 4px 0;
+  border-radius: 0;
+  pointer-events: none;
+  background-color: var(--scribdown-table-row-hover-crayon-fill);
+  opacity: calc(var(--scribdown-crayon-wash-opacity) * 1.15);
+  -webkit-mask-image:
+    var(--scribdown-table-hover-edge-mask), var(--scribdown-brush-crayon-line-horizontal),
+    var(--scribdown-brush-crayon-line-horizontal),
+    linear-gradient(
+      180deg,
+      transparent 5px,
+      #000 7px,
+      #000 calc(100% - 7px),
+      transparent calc(100% - 5px)
+    ),
+    var(--scribdown-brush-crayon-fill);
+  -webkit-mask-position:
+    0 0,
+    0 0,
+    73px 100%,
+    0 0,
+    0 0;
+  -webkit-mask-repeat: no-repeat, repeat-x, repeat-x, no-repeat, repeat;
+  -webkit-mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    100% 100%,
+    var(--scribdown-brush-crayon-fill-tile);
+  -webkit-mask-composite: source-in, source-over, source-over, source-in, source-over;
+  mask-image:
+    var(--scribdown-table-hover-edge-mask), var(--scribdown-brush-crayon-line-horizontal),
+    var(--scribdown-brush-crayon-line-horizontal),
+    linear-gradient(
+      180deg,
+      transparent 5px,
+      #000 7px,
+      #000 calc(100% - 7px),
+      transparent calc(100% - 5px)
+    ),
+    var(--scribdown-brush-crayon-fill);
+  mask-position:
+    0 0,
+    0 0,
+    73px 100%,
+    0 0,
+    0 0;
+  mask-repeat: no-repeat, repeat-x, repeat-x, no-repeat, repeat;
+  mask-size:
+    100% 100%,
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    var(--scribdown-brush-crayon-line-tile-horizontal),
+    100% 100%,
+    var(--scribdown-brush-crayon-fill-tile);
+  mask-composite: intersect, add, add, intersect, add;
+}
+
+.scribdown-markdown table > tbody > tr:hover > td:first-child::before {
+  --scribdown-table-hover-edge-mask: linear-gradient(90deg, transparent 2px, #000 12px);
+}
+
+.scribdown-markdown table > tbody > tr:hover > td:last-child::before {
+  --scribdown-table-hover-edge-mask: linear-gradient(270deg, transparent 2px, #000 12px);
+}
+
+.scribdown-markdown table > tbody > tr:hover > td:only-child::before {
+  --scribdown-table-hover-edge-mask: linear-gradient(
+    90deg,
+    transparent 2px,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent calc(100% - 2px)
+  );
+}
+
+/* 关键步骤：单元格纵向铅笔分隔线居中在右侧内收 4px 处；
+   把相邻单元格蜡笔高亮的接缝收齐到铅笔竖线正下方，消除竖线右侧 4px 处的纹理复位断层。 */
+.scribdown-markdown table > tbody > tr:hover > td:not(:last-child)::before {
+  right: 4px;
+}
+
+.scribdown-markdown table > tbody > tr:hover > td:not(:first-child)::before {
+  left: -4px;
+}
+
+/* 8 列及以上冻结首列的宽表首列位于独立高 z-index 层，保留右缘铺满至分隔线边界。 */
+.scribdown-table
+  > table:has(> thead > tr > th:nth-child(8)):not(:has([rowspan], [colspan]))
+  > tbody
+  > tr:hover
+  > td:first-child::before {
+  right: 0;
+}
+
+.scribdown-markdown table > tbody > tr:last-child:hover > td::before {
+  inset-block: 1px 2px;
+}
+
+/* 关键步骤：thead 使用独立纹理层，底部内收 3px 贴齐铅笔底线中线，不越界探出表头。 */
 .scribdown-markdown thead th::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: 0 0 3px 0;
+  border-radius: inherit;
   pointer-events: none;
-  background-image: var(--scribdown-table-head-shadow-svg);
-  background-position: center;
-  background-repeat: repeat-x;
-  background-size: auto 100%;
+  background-color: var(--scribdown-table-head-shadow-fill);
+  -webkit-mask: var(--scribdown-table-head-shadow-svg) 0 0 /
+    var(--scribdown-brush-pencil-hatch-tile) repeat;
+  mask: var(--scribdown-table-head-shadow-svg) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
 }
 
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
   .scribdown-markdown th,
   .scribdown-markdown td {
     /* 关键步骤：单元格边线改为 mask 着色，保留纯线条层。 */
-    position: relative;
-    isolation: isolate;
     background-image: none;
   }
 
@@ -320,8 +486,8 @@
       right top;
     -webkit-mask-repeat: repeat-x, repeat-y;
     -webkit-mask-size:
-      96px 4px,
-      4px 72px;
+      var(--scribdown-table-cell-border-tile-horizontal),
+      var(--scribdown-table-cell-border-tile-vertical);
     -webkit-mask-mode: alpha;
     mask-image:
       var(--scribdown-table-cell-border-horizontal-svg),
@@ -331,8 +497,8 @@
       right top;
     mask-repeat: repeat-x, repeat-y;
     mask-size:
-      96px 4px,
-      4px 72px;
+      var(--scribdown-table-cell-border-tile-horizontal),
+      var(--scribdown-table-cell-border-tile-vertical);
     mask-mode: alpha;
   }
 
@@ -340,53 +506,5 @@
   .scribdown-markdown table > tbody > tr:last-child > *:last-child::after,
   .scribdown-markdown table > tr:last-child > *:last-child::after {
     content: none;
-  }
-
-  .scribdown-markdown thead th::before {
-    /* 关键步骤：shadow 纹理改为 mask，颜色统一由表格主 token 控制。 */
-    background-color: var(--scribdown-table-head-shadow-fill);
-    background-image: none;
-    -webkit-mask-image: var(--scribdown-table-head-shadow-svg);
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: repeat-x;
-    -webkit-mask-size: auto 100%;
-    -webkit-mask-mode: alpha;
-    mask-image: var(--scribdown-table-head-shadow-svg);
-    mask-position: center;
-    mask-repeat: repeat-x;
-    mask-size: auto 100%;
-    mask-mode: alpha;
-  }
-
-  .scribdown-markdown :is(.scribdown-table, table)::after {
-    /* 关键步骤：保持代码块边条形状，改用绿色 token 着色。 */
-    background-color: var(--scribdown-table-border-fill);
-    background-image: none;
-    -webkit-mask-image:
-      var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
-      var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
-    -webkit-mask-position:
-      left top,
-      left bottom,
-      left top,
-      right top;
-    -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-    -webkit-mask-size:
-      var(--scribdown-table-border-tile-horizontal), var(--scribdown-table-border-tile-horizontal),
-      var(--scribdown-table-border-tile-vertical), var(--scribdown-table-border-tile-vertical);
-    -webkit-mask-mode: alpha, alpha, alpha, alpha;
-    mask-image:
-      var(--scribdown-rough-line-shadow-horizontal), var(--scribdown-rough-line-shadow-horizontal),
-      var(--scribdown-rough-line-shadow-vertical), var(--scribdown-rough-line-shadow-vertical);
-    mask-position:
-      left 2px top -4px,
-      left 0px bottom -1px,
-      left -4px top 0px,
-      right -1px top 0px;
-    mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-    mask-size:
-      var(--scribdown-table-border-tile-horizontal), var(--scribdown-table-border-tile-horizontal),
-      var(--scribdown-table-border-tile-vertical), var(--scribdown-table-border-tile-vertical);
-    mask-mode: alpha, alpha, alpha, alpha;
   }
 }

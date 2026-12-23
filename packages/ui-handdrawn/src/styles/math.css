@@ -29,14 +29,19 @@
   margin: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 0;
 }
 
+/* 复制按钮：复用通用 .scribdown-copy-button 的手绘轮廓与图标，与表格/代码块对齐。 */
 .scribdown-markdown .scribdown-math__copy {
   position: absolute;
-  top: 2px;
-  right: 0;
+  z-index: 4;
+  top: 6px;
+  right: 6px;
   opacity: 0;
   color: var(--scribdown-color-accent);
   pointer-events: none;
-  transition: opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+.scribdown-markdown .scribdown-math--error > .scribdown-math__copy {
+  color: var(--scribdown-color-danger);
 }
 
 /* 鼠标进入公式或键盘焦点进入时展示；复制反馈期间保持可见。 */
@@ -54,27 +59,110 @@
   }
 }
 
-/* 解析失败：保留可读原文，用危险色虚线提示局部错误，不打断全文阅读。 */
+/* 行内解析失败：纯 CSS 朱色铅笔虚线带（pencil-dash-horizontal 叠加朱色虚线渐变）+ box-decoration-break: clone，
+   跨行折行自然贴合每行底缘，零伪元素、零 JS。 */
 .scribdown-markdown .scribdown-math--error.scribdown-math--inline {
+  --scribdown-math-inline-phase: calc(-200px * var(--scribdown-rand, 0.23));
+
+  padding: 0 0.14em 0.16em;
   font-family: var(--scribdown-font-code);
   color: var(--scribdown-color-danger);
-  text-decoration: underline dashed;
-  text-underline-offset: 3px;
+  text-decoration: none;
   cursor: help;
+  background-image:
+    var(--scribdown-brush-pencil-dash-horizontal),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--scribdown-color-danger) 82%, transparent) 0 7px,
+      transparent 7px 12px
+    );
+  background-blend-mode: soft-light, normal;
+  background-repeat: repeat-x, repeat-x;
+  background-position:
+    var(--scribdown-math-inline-phase) calc(100% - 0.5px),
+    var(--scribdown-math-inline-phase) calc(100% - 1px);
+  background-size:
+    200px 4px,
+    12px 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .scribdown-markdown .scribdown-math--error.scribdown-math--display {
+  --scribdown-math-error-overshoot: 4px;
+  /* 四边平铺相位由统一随机因子 --scribdown-rand 派生。 */
+  --scribdown-math-offset-top: calc(
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.23)))
+  );
+  --scribdown-math-offset-bottom: calc(
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.23)))
+  );
+  --scribdown-math-offset-left: calc(
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.23)))
+  );
+  --scribdown-math-offset-right: calc(
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.23)))
+  );
+
+  position: relative;
   padding: var(--scribdown-space-2) var(--scribdown-space-3);
-  border: 1.5px dashed color-mix(in srgb, var(--scribdown-color-danger) 70%, transparent);
-  border-radius: var(--scribdown-radius-sm);
-  background: color-mix(in srgb, var(--scribdown-color-danger) 6%, var(--scribdown-color-surface));
+  margin: var(--scribdown-math-error-overshoot) 0
+    calc(
+      var(--scribdown-space-3) * var(--scribdown-density-spacing, 1) +
+        var(--scribdown-math-error-overshoot)
+    );
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.scribdown-markdown .scribdown-math--error.scribdown-math--display::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--scribdown-math-error-overshoot));
+  pointer-events: none;
+  /* 朱色铅笔虚线框：四条铅笔虚线在直角处自然出头交叉。 */
+  background-color: var(--scribdown-color-danger);
+  -webkit-mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  -webkit-mask-position:
+    var(--scribdown-math-offset-top) calc(var(--scribdown-math-error-overshoot) - 4px),
+    var(--scribdown-math-offset-bottom) calc(100% - var(--scribdown-math-error-overshoot) + 4px),
+    calc(var(--scribdown-math-error-overshoot) - 4px) var(--scribdown-math-offset-left),
+    calc(100% - var(--scribdown-math-error-overshoot) + 4px) var(--scribdown-math-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  mask-position:
+    var(--scribdown-math-offset-top) calc(var(--scribdown-math-error-overshoot) - 4px),
+    var(--scribdown-math-offset-bottom) calc(100% - var(--scribdown-math-error-overshoot) + 4px),
+    calc(var(--scribdown-math-error-overshoot) - 4px) var(--scribdown-math-offset-left),
+    calc(100% - var(--scribdown-math-error-overshoot) + 4px) var(--scribdown-math-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
 }
 
 .scribdown-markdown .scribdown-math--error .scribdown-math__source {
   display: block;
   width: max-content;
   padding: 0;
+  border: 0;
+  border-radius: 0;
   background: none;
+  background-image: none;
+  box-shadow: none;
+  color: var(--scribdown-color-text-primary);
   white-space: pre;
 }
 

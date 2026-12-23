@@ -44,6 +44,24 @@ interface MarkdownViewerViewportSize {
 }
 
 /**
+ * 内容适配视口缩放比例的计算参数。
+ */
+interface MarkdownViewerFitScaleOptions {
+  /** 内容固有宽度。 */
+  naturalWidth: number;
+  /** 内容固有高度。 */
+  naturalHeight: number;
+  /** 扣除内边距后的可用视口宽度。 */
+  viewportWidth: number;
+  /** 扣除内边距后的可用视口高度。 */
+  viewportHeight: number;
+  /** 相对可用视口的缩放占满比例（正文内联预留 0.92，全屏态取 1.0）。 */
+  fitRatio: number;
+  /** 可选最大适配放大倍率（未传时不封顶，供纯矢量全屏无损撑满视口）。 */
+  maxScale?: number;
+}
+
+/**
  * 判断滚轮是否应触发缩放所需的事件信息。
  */
 interface MarkdownViewerWheelIntent {
@@ -74,8 +92,14 @@ const VIEWER_WHEEL_ZOOM_FACTOR = 0.01;
 // 单次滚轮事件允许的最大缩放变化比例，防止鼠标滚轮一格 deltaY=100 时跳得过远。
 const VIEWER_WHEEL_ZOOM_MAX_RATIO = 0.1;
 
-// 查看器适配视口时预留的安全比例。
+// 正文内联查看器适配视口时预留的安全比例。
 const VIEWER_FIT_RATIO = 0.92;
+
+// 全屏查看器适配视口时的占满比例（按 1.0 贴满扣除极窄 padding 后的可用视口）。
+const VIEWER_FULLSCREEN_FIT_RATIO = 1;
+
+// 图片全屏查看器对小尺寸位图的默认最大自动放大倍率，避免极小图标过度放大糊成马赛克。
+const IMAGE_VIEWER_MAX_FIT_UPSCALE = 2;
 
 // 查看器关闭按钮文本。
 const VIEWER_CLOSE_TEXT = "x";
@@ -199,7 +223,57 @@ function readMarkdownViewerViewportSize(viewportElement: HTMLElement): MarkdownV
   };
 }
 
+/**
+ * 读取扣除 CSS padding 后的查看器可用内容区尺寸（供全屏 1.0 贴边撑满计算）。
+ * @param viewportElement 图片或 Mermaid 的滚动视口。
+ * @returns 扣除左右/上下内边距后的可用宽高。
+ */
+function readMarkdownViewerContentSize(viewportElement: HTMLElement): MarkdownViewerViewportSize {
+  /** 不受滚动条占位影响的布局外框尺寸。 */
+  const viewportSize = readMarkdownViewerViewportSize(viewportElement);
+  /** 当前视口的计算样式，用于扣除 CSS 声明的内边距。 */
+  const computedStyle = viewportElement.ownerDocument.defaultView?.getComputedStyle(viewportElement);
+  /** 水平内边距总和。 */
+  const paddingX =
+    (parseFloat(computedStyle?.paddingLeft ?? "") || 0) +
+    (parseFloat(computedStyle?.paddingRight ?? "") || 0);
+  /** 垂直内边距总和。 */
+  const paddingY =
+    (parseFloat(computedStyle?.paddingTop ?? "") || 0) +
+    (parseFloat(computedStyle?.paddingBottom ?? "") || 0);
+
+  return {
+    width: Math.max(viewportSize.width - paddingX, 1),
+    height: Math.max(viewportSize.height - paddingY, 1)
+  };
+}
+
+/**
+ * 计算内容等比适配可用视口所需的缩放比例。
+ * @param options 固有尺寸、可用视口尺寸、占满比例与可选放大上限。
+ * @returns 等比适配缩放比例。
+ */
+function getMarkdownViewerFitScale(options: MarkdownViewerFitScaleOptions): number {
+  /** 乘以占满比例后的目标可用宽度。 */
+  const targetWidth = Math.max(options.viewportWidth * options.fitRatio, 1);
+  /** 乘以占满比例后的目标可用高度。 */
+  const targetHeight = Math.max(options.viewportHeight * options.fitRatio, 1);
+  /** 固有宽度的安全正值。 */
+  const naturalWidth = Math.max(options.naturalWidth, 1);
+  /** 固有高度的安全正值。 */
+  const naturalHeight = Math.max(options.naturalHeight, 1);
+  /** 按宽/高较紧轴等比贴满视口的原始缩放比例。 */
+  const rawFitScale = Math.min(targetWidth / naturalWidth, targetHeight / naturalHeight);
+
+  if (options.maxScale !== undefined) {
+    return Math.min(options.maxScale, rawFitScale);
+  }
+
+  return rawFitScale;
+}
+
 export type {
+  MarkdownViewerFitScaleOptions,
   MarkdownViewerFocalPoint,
   MarkdownViewerZoomAnchor,
   MarkdownViewerButtonOptions,
@@ -207,18 +281,22 @@ export type {
   MarkdownViewerWheelIntent
 };
 export {
+  IMAGE_VIEWER_MAX_FIT_UPSCALE,
   VIEWER_DEFAULT_ZOOM,
   VIEWER_MIN_ZOOM,
   VIEWER_MAX_ZOOM,
   VIEWER_FIT_RATIO,
+  VIEWER_FULLSCREEN_FIT_RATIO,
   VIEWER_CLOSE_TEXT,
   VIEWER_ZOOM_IN_TEXT,
   VIEWER_ZOOM_OUT_TEXT,
   VIEWER_RESET_TEXT,
   clampMarkdownViewerZoom,
   getMarkdownViewerAnchoredScrollOffset,
+  getMarkdownViewerFitScale,
   getMarkdownViewerWheelZoom,
   getMarkdownViewerZoomStep,
+  readMarkdownViewerContentSize,
   readMarkdownViewerViewportSize,
   shouldZoomMarkdownViewerWheel,
   shouldSkipMarkdownViewerAnchoredZoom

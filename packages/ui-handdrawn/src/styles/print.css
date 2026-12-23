@@ -2,6 +2,7 @@
   /* 关闭「背景图形」时，Chromium 会把手绘遮罩印成遮住正文的白块。
      只保留装饰层的原色，纸张、正文和有序列表编号仍跟随打印设置。 */
   .scribdown-markdown::before,
+  .scribdown-markdown::after,
   .scribdown-markdown :not(ol > li)::before,
   .scribdown-markdown ::after {
     print-color-adjust: exact;
@@ -14,7 +15,8 @@
     .scribdown-image-viewer,
     .scribdown-mermaid-viewer,
     .scribdown-source-line-active,
-    .scribdown-source-line-offscreen-hint
+    .scribdown-source-line-offscreen-hint,
+    .scribdown-sheet-decor
   ),
   :root:has(.scribdown-page) body > .mermaidTooltip,
   .scribdown-markdown
@@ -154,11 +156,24 @@
   .scribdown-markdown .scribdown-image-figure {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
+    margin-block: 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
   }
 
   .scribdown-markdown .scribdown-image-frame,
   .scribdown-markdown .scribdown-image-frame > img {
     max-height: 100%;
+  }
+
+  /* 打印纸面取消屏幕旋转、投影与胶带外扩，保证图片和图题边界精确落在分页高度内。 */
+  .scribdown-markdown .scribdown-image-frame {
+    padding: 6px;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .scribdown-markdown .scribdown-image-frame::before,
+  .scribdown-markdown .scribdown-image-frame::after {
+    content: none;
   }
 
   .scribdown-markdown > .scribdown-image-figure:last-child {

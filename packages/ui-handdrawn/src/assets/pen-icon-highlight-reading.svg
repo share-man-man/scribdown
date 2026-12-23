@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- 手绘首页亮点图标（目录导览与 PDF）：三道目录横线与书签竖笔。 由 scripts/generate-handdrawn-ui-icons.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.85 10.55 C12.04 9.46, 18.5 9.48, 34.17 9.92 M7.26 11.22 C14.1 10.26, 19.68 11.29, 32.54 9.8" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M6.99 19.27 C11.51 21.49, 13 19.34, 23.57 21.21 M7.52 20.17 C11.93 19.32, 17 19.92, 24.35 20.61" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M6.13 31 C10.82 30.12, 16.19 28.8, 29.48 29.51 M6.28 29.12 C13.35 28.77, 19.99 28.94, 29.67 29.92" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M31.62 19.13 C30.88 20.91, 31.28 22.8, 31.27 28.44 M30.1 19 C30.01 22.57, 31.15 25.79, 30.92 29.71" stroke="#000" stroke-width="3" fill="none" />
+  </g>
+</svg>

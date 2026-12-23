@@ -4,12 +4,12 @@ Scribdown is a Markdown renderer designed around a **hand-drawn aesthetic**, ava
 
 ## Positioning
 
-| Dimension | Description |
-| --- | --- |
-| Reading Experience | Clear, dependable Markdown rendering balancing legibility with tactile warmth |
-| Cross-Host Consistency | The browser extension and VS Code extension share the same rendering core so body typography stays identical |
-| Hand-Drawn Aesthetic | Paper grain, organic ink strokes, low-saturation palettes, and restrained motion that elevate long-form reading |
-| Safe by Default | Raw HTML passes through dual-layer sanitization, with graceful degradation for untrusted or broken resources |
+| Dimension              | Description                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Reading Experience     | Clear, dependable Markdown rendering balancing legibility with tactile warmth                                   |
+| Cross-Host Consistency | The browser extension and VS Code extension share the same rendering core so body typography stays identical    |
+| Hand-Drawn Aesthetic   | Paper grain, organic ink strokes, low-saturation palettes, and restrained motion that elevate long-form reading |
+| Safe by Default        | Raw HTML passes through dual-layer sanitization, with graceful degradation for untrusted or broken resources    |
 
 ## Use Cases
 
@@ -30,10 +30,28 @@ Scribdown is a Markdown renderer designed around a **hand-drawn aesthetic**, ava
 
 ## Core Capabilities
 
-- Full Markdown rendering (CommonMark, GFM, callouts, math, Mermaid, frontmatter)
-- Expressive hand-drawn components with interactive feedback
-- Theme, reading width, typography density, and language preferences
-- Safe HTML sanitization and clear fallback states
+- Full Manuscript Markdown rendering (CommonMark, GFM, frontmatter, callouts, math equations, hand-drawn Mermaid diagrams)
+- Unified deterministic random factor driving subtle organic variation across borders, list/task icons, language rings, corner photo tapes, and failure icons
+- Floating toolbar with collapsible outline drawer, page width, reading density, one-click theme switcher (System / Soft Rice Paper / Moonlit Forest), and minimize/restore mode
+- Slim fullscreen viewers for images and Mermaid diagrams (1.0 viewport fit, lossless vector upscaling) plus dual-layer HTML sanitization
+
+## Preview
+
+### Editorial Layout & Outline Drawer
+
+![Editorial layout and outline drawer](https://github.com/user-attachments/assets/074902ed-b74d-4ad0-9166-5fc9eafa1112)
+
+### Syntax Highlighting & One-Click Copy
+
+![Syntax highlighting and one-click copy](https://github.com/user-attachments/assets/c5fd1bec-9df2-44e4-bd00-dbe9fddd9ef7)
+
+### Hand-Drawn Mermaid Diagrams
+
+![Hand-drawn Mermaid diagrams](https://github.com/user-attachments/assets/b577ecd3-bc98-4c7d-ad2d-d5551eacc047)
+
+### Browser Extension Manuscript Popup
+
+![Browser extension Manuscript popup](https://github.com/user-attachments/assets/92e94a40-ae73-4987-9329-e46d2c360014)
 
 ## Export to PDF
 

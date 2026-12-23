@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- 蜡笔勾：任务完成、复制成功。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="wax" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.15 0.4" numOctaves="3" seed="600" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -0.7" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#wax)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 17 C6.08 17.58 7.83 19.17 9 20.5 C10.17 21.83 10.83 25.83 12.5 25 C14.17 24.17 16.5 18.83 19 15.5 C21.5 12.17 26.08 6.75 27.5 5" stroke-width="4" />
+    <path d="M7 18.5 C7.83 19.33 10.08 24.25 12 23.5 C13.92 22.75 16.17 16.83 18.5 14 C20.83 11.17 24.75 7.75 26 6.5" stroke-width="2.2" opacity="0.6" />
+  </g>
+</svg>

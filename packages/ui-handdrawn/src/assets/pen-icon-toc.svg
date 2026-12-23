@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- 手绘目录图标（收起态）：三道不等长手绘横线。 由 scripts/generate-handdrawn-ui-icons.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.54 11.55 C12.56 10.76, 17.26 12.58, 33.01 11.8 M7.02 10.6 C14.96 11.2, 24.56 11.26, 33.5 11.29" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M5.68 19.77 C12.15 18.87, 15 18.53, 25.92 19.59 M7.28 20.54 C13.82 20.15, 19.44 19.78, 24.32 20.1" stroke="#000" stroke-width="3" fill="none" />
+    <path d="M7.82 28 C11.25 30.39, 14.75 27.88, 27.82 30.39 M7.54 28.99 C15.26 28.72, 22.47 29.43, 28.63 28.92" stroke="#000" stroke-width="3" fill="none" />
+  </g>
+</svg>

@@ -4,13 +4,14 @@ This page serves as the entry point to Scribdown's visual direction, reading ord
 
 ## Where to Start
 
-| Goal | Document |
-| --- | --- |
-| Confirm visual direction | [Visual Baseline](#visual-baseline) |
-| Look up colors, fonts, spacing, and motion | [Design Tokens](./tokens.md) |
-| Review component roles and interaction rules | [Component Spec](./components.md) |
-| Produce design artboards in Pencil | [Pencil Guide](./pencil-guide.md) |
-| Inspect the live standard fixture | [Live Render Preview](./render-preview) |
+| Goal                                              | Document                                |
+| ------------------------------------------------- | --------------------------------------- |
+| Confirm visual direction                          | [Visual Baseline](#visual-baseline)     |
+| Explore the new Manuscript style and brush assets | [Manuscript Style](./manuscript.md)     |
+| Look up colors, fonts, spacing, and motion        | [Design Tokens](./tokens.md)            |
+| Review component roles and interaction rules      | [Component Spec](./components.md)       |
+| Produce design artboards in Pencil                | [Pencil Guide](./pencil-guide.md)       |
+| Inspect the live standard fixture                 | [Live Render Preview](./render-preview) |
 
 ## One-Sentence Principle
 
@@ -26,22 +27,22 @@ Scribdown's UI goal is simple: **elevate Markdown reading with restrained hand-d
 
 ## Visual Baseline
 
-Below is the reference Image 2.0 preview generated from the standard Markdown fixture (see [Live Render Preview](./render-preview)). Use it as directional guidance for the light theme; extract its principles rather than copying individual pixels.
+Below is the live **Manuscript** render of the standard Markdown fixture (see [Live Render Preview](./render-preview)). Legacy static mockups are retired; the [Manuscript Style](./manuscript.md) spec, shared brush assets, and live render preview now form the single visual baseline.
 
-![Image 2.0 reference render](/ui-design.png)
+![Manuscript style visual baseline](https://github.com/user-attachments/assets/074902ed-b74d-4ad0-9166-5fc9eafa1112)
 
-### What to Learn from This Reference
+### What to Learn from This Baseline
 
-- Light shell chrome paired with a steady, grounded reading column
-- Clear visual hierarchy across headings, paragraphs, quotes, code blocks, and media
-- Graceful integration of error states (broken images, Mermaid errors, filtered HTML)
-- Long-document stability across wide tables, code blocks, and embedded media
+- Light shell chrome paired with a grounded paper sheet (animation-paper peg holes + corner framing marks)
+- Clear hierarchy across headings, paragraphs, quotes, code blocks, diagrams, tables, and media using pen, pencil, and crayon roles
+- Graceful integration of error states (broken images, video fallback, Mermaid errors, filtered HTML)
+- Long-document comfort across the floating toolbar, outline drawer, wide tables, and code blocks
 
-### What Not to Copy Literally
+### What to Avoid
 
-- Do not trace individual handwritten strokes, illustrations, or OS window buttons pixel for pixel.
-- Do not treat temporary colors from the render as canonical tokens.
-- Do not sacrifice token discipline or readability just to match a static mockup.
+- Do not hardcode ad-hoc colors or strokes outside Design Tokens and `brushes.css` brush assets.
+- Do not lay heavy, saturated crayon fills solidly beneath multi-line body text—readability always comes first.
+- Do not leak host-specific shell behavior into shared Markdown body rendering rules.
 
 ## Host Adaptation
 

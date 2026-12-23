@@ -1,11 +1,10 @@
 /* Frontmatter 元数据卡片：文档头部 YAML 键值对展示。
-   手绘边框由 .scribdown-frame 基底提供（渲染器输出时显式 opt-in），
-   本文件仅负责底色、留白与键值列表排版。 */
+   8px 铅笔圆角九宫格边框由 frame.css 统一提供，此处仅保留卡片排版与间距。 */
 .scribdown-markdown .scribdown-frontmatter {
   margin: 0 0 calc(var(--scribdown-space-6) * var(--scribdown-density-spacing, 1));
   padding: var(--scribdown-space-3) var(--scribdown-space-4) var(--scribdown-space-4);
   background: var(--scribdown-color-surface);
-  box-shadow: var(--scribdown-shadow-sm);
+  box-shadow: none;
 }
 
 /* 顶部 chrome：仅承载「元数据」标签，与正文列表拉开间距。 */

@@ -8,9 +8,6 @@ import {
   CODE_BLOCK_CHROME_CLASS_NAME,
   CODE_BLOCK_CLASS_NAME,
   CODE_BLOCK_COPY_CLASS_NAME,
-  CODE_BLOCK_COPY_ICON_CHECK_CLASS_NAME,
-  CODE_BLOCK_COPY_ICON_CLASS_NAME,
-  CODE_BLOCK_COPY_ICON_COPY_CLASS_NAME,
   CODE_BLOCK_GUTTER_CLASS_NAME,
   CODE_BLOCK_GUTTER_LINE_CLASS_NAME,
   CODE_BLOCK_LANG_CLASS_NAME,
@@ -18,6 +15,8 @@ import {
   SOURCE_LINE_DATA_ATTRIBUTE,
   t
 } from "@scribdown/shared";
+
+import { copyMarkdownTextWithFeedback, createMarkdownCopyButton } from "../core/copy-control";
 
 // 代码块空行占位文本，避免空 span 被浏览器完全折叠。
 const CODE_BLOCK_EMPTY_LINE_PLACEHOLDER = "\u200b";
@@ -70,9 +69,6 @@ const CODE_LANGUAGE_DISPLAY_NAMES: Record<string, string> = {
 
 // 代码块语言标识缺省值。
 const CODE_LANGUAGE_DEFAULT_LABEL = "Text";
-
-// 代码块复制按钮已复制状态恢复延迟，单位毫秒。
-const CODE_BLOCK_COPY_RESTORE_DELAY_MS = 1600;
 
 /**
  * 把渲染后的代码块包装为带语言标签、复制按钮与行号的 chrome 结构。
@@ -131,8 +127,9 @@ function decorateCodeBlock(preElement: HTMLPreElement): void {
   langElement.textContent = languageLabel;
   chromeElement.append(langElement);
 
-  // 复制按钮元素。
-  const copyButtonElement = createCodeBlockCopyButton(ownerDocument);
+  // 复用通用内容复制按钮组件，使代码块 / 表格 / 公式 / Mermaid 复制外观与反馈完全一致。
+  const copyButtonElement = createMarkdownCopyButton(ownerDocument, t("code.copy"));
+  copyButtonElement.classList.add(CODE_BLOCK_COPY_CLASS_NAME);
   chromeElement.append(copyButtonElement);
 
   // 外层 figure 容器，让 chrome 与 pre 在同一手绘边框内。
@@ -290,63 +287,7 @@ function createCodeBlockLineNumberGutter(
 }
 
 /**
- * "复制"态图标的 SVG 内部路径（双层叠放的矩形 + 复笔），
- * 直接内嵌以便用 currentColor 跟随按钮 hover / focus 颜色。
- */
-const CODE_BLOCK_COPY_ICON_COPY_PATHS =
-  '<path d="M8.4 6.8 C10.4 6.5 12.6 6.7 14.6 6.6 C16 6.6 16.5 7.2 16.6 8.6 C16.7 10.8 16.6 13.2 16.6 15.4 C16.5 16.6 15.8 17.2 14.6 17.2 C12.4 17.3 10.2 17.2 8 17.2 C6.6 17.2 6.2 16.6 6.2 15.4 C6.2 13.2 6.2 11 6.2 8.8 C6.2 7.4 6.8 6.8 8.4 6.8 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
-  '<path d="M8.6 7.4 C10.6 7.2 12.6 7.4 14.4 7.3" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.42"/>' +
-  '<path d="M3.6 12.8 C3.4 11.0 3.4 9.0 3.5 7.0 C3.5 5.0 3.4 3.6 5.2 3.4 C7.2 3.2 9.2 3.4 11.2 3.4 C12.6 3.4 13.2 4.0 13.3 5.0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
-  '<path d="M4.4 12.4 C4.2 10.6 4.2 8.8 4.2 7.0" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.42"/>';
-
-/**
- * "已复制"态图标的 SVG 内部路径（对勾 + 复笔），currentColor 由按钮状态控制。
- */
-const CODE_BLOCK_COPY_ICON_CHECK_PATHS =
-  '<path d="M4.2 10.6 C5.6 11.8 6.8 13.2 8.2 14.6 C10.4 11.6 13.0 8.6 16.0 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
-  '<path d="M4.6 11.4 C5.6 12.4 6.8 13.6 7.8 14.6 C10.2 12.2 12.6 9.6 15.2 7.0" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.42"/>';
-
-/**
- * 创建代码块复制按钮节点，仅包含图标，无文字标签。
- * @param ownerDocument 当前 document。
- * @returns 已配置类名与 aria 信息的按钮元素。
- */
-function createCodeBlockCopyButton(ownerDocument: Document): HTMLButtonElement {
-  // 复制按钮元素。
-  const copyButtonElement = ownerDocument.createElement("button");
-  copyButtonElement.type = "button";
-  copyButtonElement.className = CODE_BLOCK_COPY_CLASS_NAME;
-  copyButtonElement.setAttribute("aria-label", t("code.copy"));
-
-  // 默认 "copy" 状态图标。
-  const copyIconElement = ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
-  copyIconElement.setAttribute(
-    "class",
-    `${CODE_BLOCK_COPY_ICON_CLASS_NAME} ${CODE_BLOCK_COPY_ICON_COPY_CLASS_NAME}`
-  );
-  copyIconElement.setAttribute("viewBox", "0 0 20 20");
-  copyIconElement.setAttribute("aria-hidden", "true");
-  copyIconElement.setAttribute("focusable", "false");
-  copyIconElement.innerHTML = CODE_BLOCK_COPY_ICON_COPY_PATHS;
-  copyButtonElement.append(copyIconElement);
-
-  // "已复制" 状态图标，初始隐藏，由 CSS 根据 data 属性切换显示。
-  const checkIconElement = ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
-  checkIconElement.setAttribute(
-    "class",
-    `${CODE_BLOCK_COPY_ICON_CLASS_NAME} ${CODE_BLOCK_COPY_ICON_CHECK_CLASS_NAME}`
-  );
-  checkIconElement.setAttribute("viewBox", "0 0 20 20");
-  checkIconElement.setAttribute("aria-hidden", "true");
-  checkIconElement.setAttribute("focusable", "false");
-  checkIconElement.innerHTML = CODE_BLOCK_COPY_ICON_CHECK_PATHS;
-  copyButtonElement.append(checkIconElement);
-
-  return copyButtonElement;
-}
-
-/**
- * 处理代码块复制按钮点击事件。
+ * 处理代码块复制按钮点击事件，复用通用剪贴板写入与已复制反馈状态。
  * @param event 复制按钮点击事件。
  */
 function handleCodeBlockCopyClick(event: MouseEvent): void {
@@ -355,64 +296,7 @@ function handleCodeBlockCopyClick(event: MouseEvent): void {
   // 待复制的代码文本。
   const codeText = copyButtonElement.dataset.scribdownCodeSource ?? "";
 
-  void writeCodeBlockTextToClipboard(codeText).then((isSucceeded) => {
-    if (isSucceeded) {
-      flashCodeBlockCopyButton(copyButtonElement);
-    }
-  });
-}
-
-/**
- * 把代码文本写入剪贴板，兼容不支持 navigator.clipboard 的环境。
- * @param codeText 待复制的代码文本。
- * @returns 是否复制成功。
- */
-async function writeCodeBlockTextToClipboard(codeText: string): Promise<boolean> {
-  // 现代浏览器优先使用 navigator.clipboard。
-  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(codeText);
-      return true;
-    } catch {
-      // 安全上下文外可能会抛出，回落到 execCommand 兜底。
-    }
-  }
-
-  if (typeof document === "undefined") {
-    return false;
-  }
-
-  // 兜底：用临时 textarea + execCommand 完成复制。
-  const fallbackTextarea = document.createElement("textarea");
-  fallbackTextarea.value = codeText;
-  fallbackTextarea.setAttribute("readonly", "");
-  fallbackTextarea.style.position = "fixed";
-  fallbackTextarea.style.opacity = "0";
-  fallbackTextarea.style.pointerEvents = "none";
-  document.body.append(fallbackTextarea);
-  fallbackTextarea.select();
-
-  // 兼容旧浏览器的 execCommand 返回值。
-  const isSucceeded = document.execCommand("copy");
-
-  fallbackTextarea.remove();
-  return isSucceeded;
-}
-
-/**
- * 让复制按钮短暂显示已复制状态。
- * @param copyButtonElement 被点击的复制按钮。
- */
-function flashCodeBlockCopyButton(copyButtonElement: HTMLButtonElement): void {
-  // 切换 data 属性 + aria-label，CSS 会根据 data 属性切换两张 SVG 图标。
-  copyButtonElement.dataset.scribdownCodeCopied = "true";
-  copyButtonElement.setAttribute("aria-label", t("code.copied"));
-
-  // 延迟恢复初始状态，给用户一个肉眼可见的反馈窗口。
-  window.setTimeout(() => {
-    delete copyButtonElement.dataset.scribdownCodeCopied;
-    copyButtonElement.setAttribute("aria-label", t("code.copy"));
-  }, CODE_BLOCK_COPY_RESTORE_DELAY_MS);
+  void copyMarkdownTextWithFeedback(copyButtonElement, codeText, t("code.copy"));
 }
 
 export { hydrateCodeBlocks, CODE_BLOCK_HYDRATED_DATA_KEY };

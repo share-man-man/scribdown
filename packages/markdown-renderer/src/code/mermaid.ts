@@ -1,11 +1,15 @@
 /** 正文 Mermaid 入口：配置统一渲染器的全屏动作。 */
-import { MERMAID_FULLSCREEN_BUTTON_CLASS_NAME, t } from "@scribdown/shared";
+import {
+  MERMAID_FULLSCREEN_BUTTON_CLASS_NAME,
+  UI_ICON_CLASS_NAME,
+  UI_ICON_VARIANT_CLASS_NAMES,
+  t
+} from "@scribdown/shared";
 import { hydrateMermaidBlocks as hydrateRenderer, MERMAID_LANGUAGE_ID } from "./mermaid-renderer";
 import { openMarkdownMermaidViewer } from "./mermaid-viewer";
 
-// 正文场景的全屏入口图标。
-const MERMAID_FULLSCREEN_ICON_SVG =
-  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// 正文场景的手绘全屏入口图标（复用 ui-handdrawn 单色手绘资产）。
+const MERMAID_FULLSCREEN_ICON_SVG = `<span class="${UI_ICON_CLASS_NAME} ${UI_ICON_VARIANT_CLASS_NAMES.fullscreen}" aria-hidden="true"></span>`;
 
 /**
  * 为正文中的图表创建或恢复统一渲染器实例。

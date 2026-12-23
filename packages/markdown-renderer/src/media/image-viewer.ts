@@ -4,6 +4,7 @@
  */
 
 import {
+  FRAME_PENCIL_COMPACT_CLASS_NAME,
   IMAGE_VIEWER_BUTTON_CLASS_NAME,
   IMAGE_VIEWER_CAPTION_CLASS_NAME,
   IMAGE_VIEWER_CAPTION_GROUP_CLASS_NAME,
@@ -24,18 +25,20 @@ import {
 import {
   createMarkdownViewerControlButton,
   createMarkdownViewerZoomControls,
+  VIEWER_CLOSE_ICON_SVG,
   VIEWER_RESET_ZOOM_ICON_SVG
 } from "../core/viewer-controls";
 import {
-  VIEWER_CLOSE_TEXT,
+  IMAGE_VIEWER_MAX_FIT_UPSCALE,
   VIEWER_DEFAULT_ZOOM,
-  VIEWER_FIT_RATIO,
+  VIEWER_FULLSCREEN_FIT_RATIO,
   VIEWER_MAX_ZOOM,
   VIEWER_MIN_ZOOM,
   clampMarkdownViewerZoom,
+  getMarkdownViewerFitScale,
   getMarkdownViewerWheelZoom,
   getMarkdownViewerZoomStep,
-  readMarkdownViewerViewportSize,
+  readMarkdownViewerContentSize,
   shouldSkipMarkdownViewerAnchoredZoom,
   type MarkdownViewerFocalPoint,
   type MarkdownViewerZoomAnchor
@@ -230,7 +233,7 @@ function createMarkdownImageViewerState(ownerDocument: Document): MarkdownImageV
   const hintElement = ownerDocument.createElement("p");
   // 图片查看器按钮区域。
   const controlsElement = ownerDocument.createElement("div");
-  // 共用缩放按钮组及子节点。
+  // 共用缩放按钮组及子节点（套用统一紧凑铅笔圆角边框）。
   const {
     groupElement: zoomGroupElement,
     zoomOutButtonElement,
@@ -243,23 +246,27 @@ function createMarkdownImageViewerState(ownerDocument: Document): MarkdownImageV
       zoomOut: t("image.zoomOut"),
       zoomIn: t("image.zoomIn")
     },
-    [],
+    [FRAME_PENCIL_COMPACT_CLASS_NAME],
     [IMAGE_VIEWER_BUTTON_CLASS_NAME],
     [IMAGE_VIEWER_ZOOM_VALUE_CLASS_NAME]
   );
-  // 重置缩放按钮。
+  // 重置缩放按钮（套用统一紧凑铅笔圆角边框）。
   const resetButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     t("image.zoomReset"),
     VIEWER_RESET_ZOOM_ICON_SVG,
-    [IMAGE_VIEWER_BUTTON_CLASS_NAME]
+    [IMAGE_VIEWER_BUTTON_CLASS_NAME, FRAME_PENCIL_COMPACT_CLASS_NAME]
   );
-  // 关闭按钮。
+  // 关闭按钮（套用统一紧凑铅笔圆角边框与手绘钢笔关闭图标）。
   const closeButtonElement = createMarkdownViewerControlButton(
     ownerDocument,
     t("image.close"),
-    VIEWER_CLOSE_TEXT,
-    [IMAGE_VIEWER_BUTTON_CLASS_NAME, IMAGE_VIEWER_CLOSE_BUTTON_CLASS_NAME]
+    VIEWER_CLOSE_ICON_SVG,
+    [
+      IMAGE_VIEWER_BUTTON_CLASS_NAME,
+      IMAGE_VIEWER_CLOSE_BUTTON_CLASS_NAME,
+      FRAME_PENCIL_COMPACT_CLASS_NAME
+    ]
   );
   // 图片滚动视口。
   const viewportElement = ownerDocument.createElement("div");
@@ -821,25 +828,29 @@ function applyMarkdownImageViewerFocalPoint(
 
 /**
  * 根据视口和缩放比例更新查看器图片尺寸。
+ * 大图按 1.0 贴满扣除极窄 padding 后的可用视口；小图等比放大至最多 2x 防止过度模糊。
  * @param viewerState 图片查看器状态。
  */
 function updateMarkdownImageViewerImageSize(viewerState: MarkdownImageViewerState): void {
-  // 不受滚动条显隐影响的视口布局尺寸。
-  const viewportSize = readMarkdownViewerViewportSize(viewerState.viewportElement);
-  // 视口可用宽度。
-  const viewportWidth = Math.max(viewportSize.width * VIEWER_FIT_RATIO, 1);
-  // 视口可用高度。
-  const viewportHeight = Math.max(viewportSize.height * VIEWER_FIT_RATIO, 1);
+  // 扣除视口 CSS padding 后的实际可用绘制尺寸。
+  const contentSize = readMarkdownViewerContentSize(viewerState.viewportElement);
   // 图片原始宽度。
   const naturalWidth = Math.max(viewerState.naturalWidth, 1);
   // 图片原始高度。
   const naturalHeight = Math.max(viewerState.naturalHeight, 1);
-  // 默认全图适配比例。
-  const fitScale = Math.min(1, viewportWidth / naturalWidth, viewportHeight / naturalHeight);
-  // 缩放后的展示宽度。
-  const displayWidth = Math.max(1, Math.round(naturalWidth * fitScale * viewerState.zoomValue));
+  // 全屏适配比例：大图按 1.0 贴满可用视口，小图封顶在合理放大上限避免糊成马赛克。
+  const fitScale = getMarkdownViewerFitScale({
+    naturalWidth,
+    naturalHeight,
+    viewportWidth: contentSize.width,
+    viewportHeight: contentSize.height,
+    fitRatio: VIEWER_FULLSCREEN_FIT_RATIO,
+    maxScale: IMAGE_VIEWER_MAX_FIT_UPSCALE
+  });
+  // 向下取整避免 0.5px 向上进位在 100% 适配时触发多余滚动条。
+  const displayWidth = Math.max(1, Math.floor(naturalWidth * fitScale * viewerState.zoomValue));
   // 缩放后的展示高度。
-  const displayHeight = Math.max(1, Math.round(naturalHeight * fitScale * viewerState.zoomValue));
+  const displayHeight = Math.max(1, Math.floor(naturalHeight * fitScale * viewerState.zoomValue));
 
   viewerState.imageElement.style.width = `${displayWidth}px`;
   viewerState.imageElement.style.height = `${displayHeight}px`;

@@ -14,18 +14,9 @@ import {
 // 复制成功状态恢复延迟，单位毫秒。
 const CONTENT_COPY_RESTORE_DELAY_MS = 1600;
 
-// 复制按钮默认图标路径。
-const CONTENT_COPY_ICON_PATHS =
-  '<path d="M8.4 6.8 C10.4 6.5 12.6 6.7 14.6 6.6 C16 6.6 16.5 7.2 16.6 8.6 C16.7 10.8 16.6 13.2 16.6 15.4 C16.5 16.6 15.8 17.2 14.6 17.2 C12.4 17.3 10.2 17.2 8 17.2 C6.6 17.2 6.2 16.6 6.2 15.4 C6.2 13.2 6.2 11 6.2 8.8 C6.2 7.4 6.8 6.8 8.4 6.8 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' +
-  '<path d="M3.6 12.8 C3.4 11 3.4 9 3.5 7 C3.5 5 3.4 3.6 5.2 3.4 C7.2 3.2 9.2 3.4 11.2 3.4 C12.6 3.4 13.2 4 13.3 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
-
-// 复制成功图标路径。
-const CONTENT_COPY_CHECK_PATHS =
-  '<path d="M4.2 10.6 C5.6 11.8 6.8 13.2 8.2 14.6 C10.4 11.6 13 8.6 16 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
-  '<path d="M4.6 11.4 C5.6 12.4 6.8 13.6 7.8 14.6 C10.2 12.2 12.6 9.6 15.2 7" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.42"/>';
-
 /**
  * 创建通用内容复制按钮。
+ * 图标由 ui-handdrawn 的单色手绘 SVG 资产经 CSS mask 渲染，不内联硬编码路径。
  * @param ownerDocument 当前内容所属 document。
  * @param ariaLabel 默认可访问名称。
  * @returns 已配置图标与类型的按钮。
@@ -36,17 +27,12 @@ function createMarkdownCopyButton(
 ): HTMLButtonElement {
   // 复制按钮。
   const buttonElement = ownerDocument.createElement("button");
-  // 默认复制图标。
-  const copyIconElement = createMarkdownCopyIcon(
-    ownerDocument,
-    CONTENT_COPY_ICON_COPY_CLASS_NAME,
-    CONTENT_COPY_ICON_PATHS
-  );
-  // 复制成功图标。
+  // 默认复制手绘图标占位。
+  const copyIconElement = createMarkdownCopyIcon(ownerDocument, CONTENT_COPY_ICON_COPY_CLASS_NAME);
+  // 复制成功手绘对勾图标占位。
   const checkIconElement = createMarkdownCopyIcon(
     ownerDocument,
-    CONTENT_COPY_ICON_CHECK_CLASS_NAME,
-    CONTENT_COPY_CHECK_PATHS
+    CONTENT_COPY_ICON_CHECK_CLASS_NAME
   );
 
   buttonElement.type = "button";
@@ -57,24 +43,19 @@ function createMarkdownCopyButton(
 }
 
 /**
- * 创建复制按钮内的 SVG 图标。
+ * 创建复制按钮内的手绘图标占位元素，由 CSS mask 注入对应单色 SVG 资产。
  * @param ownerDocument 当前内容所属 document。
  * @param modifierClassName 图标状态修饰类名。
- * @param iconPaths 图标 path 字符串。
- * @returns SVG 图标元素。
+ * @returns 图标 span 元素。
  */
 function createMarkdownCopyIcon(
   ownerDocument: Document,
-  modifierClassName: string,
-  iconPaths: string
-): SVGSVGElement {
-  // SVG 图标节点。
-  const iconElement = ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
-  iconElement.setAttribute("class", `${CONTENT_COPY_ICON_CLASS_NAME} ${modifierClassName}`);
-  iconElement.setAttribute("viewBox", "0 0 20 20");
+  modifierClassName: string
+): HTMLSpanElement {
+  // 图标占位节点。
+  const iconElement = ownerDocument.createElement("span");
+  iconElement.className = `${CONTENT_COPY_ICON_CLASS_NAME} ${modifierClassName}`;
   iconElement.setAttribute("aria-hidden", "true");
-  iconElement.setAttribute("focusable", "false");
-  iconElement.innerHTML = iconPaths;
   return iconElement;
 }
 

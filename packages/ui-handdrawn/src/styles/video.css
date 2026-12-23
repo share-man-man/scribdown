@@ -12,75 +12,18 @@
   width: 100%;
   padding: 6px;
   overflow: visible;
-  background:
-    radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
-    color-mix(in srgb, var(--scribdown-color-surface) 92%, var(--scribdown-color-border) 8%);
-  background-size:
-    32px 29px,
-    auto;
-  border-radius: 0;
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 92%,
+    var(--scribdown-color-border) 8%
+  );
+  border-radius: var(--scribdown-frame-radius);
   box-shadow: none;
 }
 
-/* 关键步骤：复用 blockquote 的 frame-edge SVG 平铺，与图片 frame 视觉对齐。 */
+/* 关键步骤：边框形状由 frame.css 九宫格规则统一提供，此处仅控制层级。 */
 .scribdown-markdown .scribdown-video-frame::after {
-  content: "";
-  position: absolute;
   z-index: 2;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
-    var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
-  background-position:
-    left top,
-    left bottom,
-    left top,
-    right top;
-  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  background-size:
-    var(--scribdown-frame-edge-tile-horizontal),
-    var(--scribdown-frame-edge-tile-horizontal),
-    var(--scribdown-frame-edge-tile-vertical),
-    var(--scribdown-frame-edge-tile-vertical);
-}
-
-@supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
-  .scribdown-markdown .scribdown-video-frame::after {
-    /* 关键步骤：用 mask 保留 SVG 形状，描边色交给 frame-edge-color token，便于主题化。 */
-    background-color: var(--scribdown-frame-edge-color);
-    background-image: none;
-    -webkit-mask-image:
-      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
-      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
-    -webkit-mask-position:
-      left top,
-      left bottom,
-      left top,
-      right top;
-    -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-    -webkit-mask-size:
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-vertical),
-      var(--scribdown-frame-edge-tile-vertical);
-    -webkit-mask-mode: alpha, alpha, alpha, alpha;
-    mask-image:
-      var(--scribdown-frame-edge-horizontal), var(--scribdown-frame-edge-horizontal),
-      var(--scribdown-frame-edge-vertical), var(--scribdown-frame-edge-vertical);
-    mask-position:
-      left top,
-      left bottom,
-      left top,
-      right top;
-    mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-    mask-size:
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-horizontal),
-      var(--scribdown-frame-edge-tile-vertical),
-      var(--scribdown-frame-edge-tile-vertical);
-    mask-mode: alpha, alpha, alpha, alpha;
-  }
 }
 
 .scribdown-markdown .scribdown-video {
@@ -103,27 +46,66 @@
   display: none;
 }
 
+/* 失败态：对齐图片失败态与块级非法公式，采用直角朱色铅笔虚线出头框。 */
 .scribdown-markdown .scribdown-video-frame--failed {
+  --scribdown-video-failed-overshoot: 4px;
+  --scribdown-video-offset-top: calc(
+    200px * (0.5 + 0.5 * sin(17.3rad * var(--scribdown-rand, 0.41)))
+  );
+  --scribdown-video-offset-bottom: calc(
+    200px * (0.5 + 0.5 * cos(29.7rad * var(--scribdown-rand, 0.41)))
+  );
+  --scribdown-video-offset-left: calc(
+    200px * (0.5 + 0.5 * sin(53.1rad * var(--scribdown-rand, 0.41)))
+  );
+  --scribdown-video-offset-right: calc(
+    200px * (0.5 + 0.5 * cos(79.9rad * var(--scribdown-rand, 0.41)))
+  );
+
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 180px;
   padding: var(--scribdown-space-4);
-  background:
-    radial-gradient(circle at 18px 20px, var(--scribdown-paper-grain) 0 1px, transparent 1.6px),
-    color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  border-radius: 0;
+  background: transparent;
 }
 
 .scribdown-markdown .scribdown-video-frame--failed::after {
-  background-image:
-    var(--scribdown-rough-line-dash-horizontal),
-    var(--scribdown-rough-line-dash-horizontal),
-    var(--scribdown-rough-line-dash-vertical), var(--scribdown-rough-line-dash-vertical);
-  background-size:
-    64px 8px,
-    64px 8px,
-    8px 64px,
-    8px 64px;
+  inset: calc(-1 * var(--scribdown-video-failed-overshoot));
+  border-radius: 0;
+  background-color: var(--scribdown-color-danger);
+  background-image: none;
+  -webkit-mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  -webkit-mask-position:
+    var(--scribdown-video-offset-top) calc(var(--scribdown-video-failed-overshoot) - 4px),
+    var(--scribdown-video-offset-bottom) calc(100% - var(--scribdown-video-failed-overshoot) + 4px),
+    calc(var(--scribdown-video-failed-overshoot) - 4px) var(--scribdown-video-offset-left),
+    calc(100% - var(--scribdown-video-failed-overshoot) + 4px) var(--scribdown-video-offset-right);
+  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  -webkit-mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  -webkit-mask-composite: source-over, source-over, source-over, source-over;
+  mask-image:
+    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
+    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+  mask-position:
+    var(--scribdown-video-offset-top) calc(var(--scribdown-video-failed-overshoot) - 4px),
+    var(--scribdown-video-offset-bottom) calc(100% - var(--scribdown-video-failed-overshoot) + 4px),
+    calc(var(--scribdown-video-failed-overshoot) - 4px) var(--scribdown-video-offset-left),
+    calc(100% - var(--scribdown-video-failed-overshoot) + 4px) var(--scribdown-video-offset-right);
+  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  mask-size:
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-horizontal),
+    var(--scribdown-brush-pencil-line-tile-vertical),
+    var(--scribdown-brush-pencil-line-tile-vertical);
+  mask-composite: add, add, add, add;
 }
 
 .scribdown-markdown .scribdown-video-frame--failed .scribdown-video {

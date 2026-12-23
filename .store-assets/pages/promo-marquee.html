@@ -1,146 +1,299 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <title>Scribdown Marquee 宣传图块</title>
     <!--
       Chrome 商店 Marquee 宣传图块（1400x560）。
-
-      同样是设计稿：左侧品牌与一句话主张，右侧用「原始 .md → 渲染后」的
-      对照示意扩展做什么，不放真实截图（缩到这个尺寸会糊）。
-      配色取自 packages/ui-handdrawn/src/styles/tokens.css 的浅色调色板。
+      对齐「手稿 Manuscript」画风：柔和宣纸底色 + 纸纹 + 四角水色铅笔构图角线 +
+      左侧铅笔虚线原始 .md 卡 → 右侧钢笔九宫格手稿渲染卡；无 alpha 通道、铺满画布。
     -->
-    <link rel="stylesheet" href="/content-scripts/content.css" />
+    <link rel="stylesheet" href="/content-scripts/file.css" />
     <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-      /* 商店会自行裁切，宣传图必须铺满画布、不留白边、不做圆角 */
-      html, body {
+      html,
+      body {
         width: 1400px;
         height: 560px;
         overflow: hidden;
       }
+
       body {
-        background: #ebe1c8;
+        position: relative;
+        isolation: isolate;
         display: flex;
         align-items: center;
-        gap: 56px;
-        padding: 0 72px;
-        position: relative;
-        color: #2f2620;
+        gap: 54px;
+        padding: 0 76px;
+        background-color: var(--scribdown-color-surface, #f1ecdf);
+        background-image: radial-gradient(
+          90% 120% at 18% 8%,
+          rgba(241, 236, 223, 0.96) 0%,
+          rgba(228, 221, 204, 0.9) 100%
+        );
+        color: var(--scribdown-color-text-primary, #3a352e);
+        -webkit-font-smoothing: antialiased;
       }
 
-      /* 纸张纹理，与渲染页的暖色纸面呼应 */
-      body::before {
-        content: '';
+      /* 纸面纤维纹理。 */
+      body::after {
+        content: "";
         position: absolute;
         inset: 0;
-        background:
-          radial-gradient(80% 120% at 18% 0%, rgba(248, 240, 219, 0.95) 0%, rgba(248, 240, 219, 0) 68%),
-          repeating-linear-gradient(90deg, rgba(132, 96, 44, 0.045) 0 1px, transparent 1px 30px),
-          repeating-linear-gradient(0deg, rgba(67, 107, 91, 0.04) 0 1px, transparent 1px 30px);
+        z-index: -1;
+        pointer-events: none;
+        background-color: var(--scribdown-paper-grain);
+        -webkit-mask: var(--scribdown-brush-paper-grain) 0 0 /
+          var(--scribdown-brush-paper-grain-tile) repeat;
+        mask: var(--scribdown-brush-paper-grain) 0 0 / var(--scribdown-brush-paper-grain-tile)
+          repeat;
+      }
+
+      /* 四角水色铅笔构图角线。 */
+      .trim {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        pointer-events: none;
+        background-color: var(--scribdown-color-link, #3f6788);
+        opacity: 0.45;
+        -webkit-mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+        mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+      }
+      .trim--tl {
+        top: 20px;
+        left: 20px;
+      }
+      .trim--tr {
+        top: 20px;
+        right: 20px;
+        transform: scaleX(-1);
+      }
+      .trim--bl {
+        bottom: 20px;
+        left: 20px;
+        transform: scaleY(-1);
+      }
+      .trim--br {
+        bottom: 20px;
+        right: 20px;
+        transform: scale(-1, -1);
       }
 
       .brand {
         position: relative;
+        z-index: 1;
         flex: none;
-        width: 460px;
+        width: 468px;
       }
 
       .brand-row {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 18px;
       }
 
       .mark {
-        width: 84px;
-        height: 84px;
+        width: 78px;
+        height: 78px;
         display: block;
-        filter: drop-shadow(3px 4px 0 rgba(47, 38, 32, 0.16));
+        transform: rotate(-3deg);
+        filter: drop-shadow(2px 3px 0 rgba(58, 53, 46, 0.14));
       }
 
       .wordmark {
-        font-family: 'LXGW WenKai Screen', 'Kaiti SC', serif;
-        font-size: 68px;
+        font-family: var(--scribdown-font-heading);
+        font-size: 62px;
+        font-weight: 700;
         line-height: 1;
       }
 
       .tagline {
-        margin-top: 28px;
-        font-family: 'LXGW WenKai Screen', 'Kaiti SC', serif;
+        margin-top: 26px;
+        font-family: var(--scribdown-font-heading);
         font-size: 38px;
-        line-height: 1.35;
-        color: #3d332b;
+        font-weight: 700;
+        line-height: 1.34;
+        color: var(--scribdown-color-text-primary, #3a352e);
       }
 
       .tagline em {
+        position: relative;
+        isolation: isolate;
+        display: inline-block;
+        padding: 0 4px;
         font-style: normal;
-        /* 手绘高亮笔触，落在文字基线附近 */
-        background: linear-gradient(transparent 62%, #d7ab48 62%, #d7ab48 92%, transparent 92%);
+      }
+
+      .tagline em::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -4px;
+        right: -5px;
+        bottom: 3px;
+        height: 15px;
+        background-color: var(--scribdown-color-crayon-sun, #d8c592);
+        opacity: var(--scribdown-crayon-under-opacity, 0.85);
+        -webkit-mask-image:
+          linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 12px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        -webkit-mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width, 200px) 100%;
+        -webkit-mask-repeat: no-repeat, repeat-x;
+        -webkit-mask-composite: source-in, source-over;
+        mask-image:
+          linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 12px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width, 200px) 100%;
+        mask-repeat: no-repeat, repeat-x;
+        mask-composite: intersect, add;
       }
 
       .sub {
-        margin-top: 22px;
-        font-family: 'Noto Serif SC Variable', 'Songti SC', serif;
-        font-size: 21px;
+        margin-top: 20px;
+        font-family: var(--scribdown-font-body);
+        font-size: 20px;
         line-height: 1.6;
-        color: #6b5d4e;
+        color: var(--scribdown-color-text-secondary, #6b6458);
       }
 
-      /* ─── 右侧：原始 .md → 渲染后 的对照示意 ─── */
-
+      /* ─── 右侧：原始 .md → 手稿渲染后 对照示意 ─── */
       .compare {
         position: relative;
+        z-index: 1;
         flex: 1;
         display: flex;
         align-items: center;
-        gap: 30px;
+        gap: 28px;
       }
 
       .card {
+        position: relative;
+        isolation: isolate;
         flex: 1;
         min-width: 0;
-        height: 332px;
-        padding: 24px 26px;
-        background: #f8f0db;
-        border: 2px solid #c5ad8a;
-        border-radius: 10px;
-        box-shadow: 4px 6px 0 rgba(47, 38, 32, 0.18);
-        overflow: hidden;
+        height: 344px;
+        padding: 26px 26px;
+        background: var(--scribdown-color-surface, #f1ecdf);
+        box-shadow: var(--scribdown-paper-shadow);
       }
 
-      /* 左卡：浏览器直接打开 .md 时看到的纯文本 */
+      /* 左卡：铅笔虚线出头框承载原始纯文本 .md。 */
       .card--raw {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        --raw-overshoot: 4px;
+        background: color-mix(
+          in srgb,
+          var(--scribdown-color-surface, #f1ecdf) 72%,
+          var(--scribdown-color-bg, #e4ddcc)
+        );
+        font-family: var(--scribdown-font-code);
         font-size: 14px;
-        line-height: 1.75;
-        color: #8a7a68;
+        line-height: 1.78;
+        color: var(--scribdown-color-text-secondary, #6b6458);
         white-space: pre;
-        transform: rotate(-1deg);
+        transform: rotate(-1.1deg);
       }
 
-      /* 右卡：Scribdown 接管后的样子 */
+      .card--raw::after {
+        content: "";
+        position: absolute;
+        inset: calc(-1 * var(--raw-overshoot));
+        pointer-events: none;
+        background-color: var(--scribdown-color-border, #9a907e);
+        -webkit-mask-image:
+          var(--scribdown-brush-pencil-dash-horizontal),
+          var(--scribdown-brush-pencil-dash-horizontal),
+          var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+        -webkit-mask-position:
+          20px calc(var(--raw-overshoot) - 4px),
+          90px calc(100% - var(--raw-overshoot) + 4px),
+          calc(var(--raw-overshoot) - 4px) 18px,
+          calc(100% - var(--raw-overshoot) + 4px) 64px;
+        -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+        -webkit-mask-size:
+          var(--scribdown-brush-pencil-line-tile-horizontal),
+          var(--scribdown-brush-pencil-line-tile-horizontal),
+          var(--scribdown-brush-pencil-line-tile-vertical),
+          var(--scribdown-brush-pencil-line-tile-vertical);
+        mask-image:
+          var(--scribdown-brush-pencil-dash-horizontal),
+          var(--scribdown-brush-pencil-dash-horizontal),
+          var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
+        mask-position:
+          20px calc(var(--raw-overshoot) - 4px),
+          90px calc(100% - var(--raw-overshoot) + 4px),
+          calc(var(--raw-overshoot) - 4px) 18px,
+          calc(100% - var(--raw-overshoot) + 4px) 64px;
+        mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+        mask-size:
+          var(--scribdown-brush-pencil-line-tile-horizontal),
+          var(--scribdown-brush-pencil-line-tile-horizontal),
+          var(--scribdown-brush-pencil-line-tile-vertical),
+          var(--scribdown-brush-pencil-line-tile-vertical);
+      }
+
+      /* 右卡：复用统一九宫格钢笔圆角边框 .scribdown-frame，展示手稿渲染效果。 */
       .card--rendered {
-        transform: rotate(1deg);
-        border-color: #436b5b;
+        --scribdown-frame-edge-color: var(--scribdown-color-accent, #4a6e55);
+        border-radius: var(--scribdown-frame-radius);
+        transform: rotate(0.9deg);
       }
 
       .card--rendered h3 {
-        font-family: 'LXGW WenKai Screen', 'Kaiti SC', serif;
-        font-size: 25px;
-        font-weight: 400;
+        position: relative;
+        isolation: isolate;
+        display: inline-block;
+        padding: 0 4px 2px;
+        font-family: var(--scribdown-font-heading);
+        font-size: 24px;
+        font-weight: 700;
         white-space: nowrap;
-        padding-bottom: 6px;
-        border-bottom: 2px solid #d7ab48;
+        color: var(--scribdown-color-text-primary, #3a352e);
+      }
+
+      .card--rendered h3::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -4px;
+        right: -6px;
+        bottom: 1px;
+        height: 11px;
+        background-color: var(--scribdown-color-crayon-sun, #d8c592);
+        opacity: var(--scribdown-crayon-under-opacity, 0.85);
+        -webkit-mask-image:
+          linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        -webkit-mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width, 200px) 100%;
+        -webkit-mask-repeat: no-repeat, repeat-x;
+        -webkit-mask-composite: source-in, source-over;
+        mask-image:
+          linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent),
+          var(--scribdown-brush-crayon-band-horizontal);
+        mask-size:
+          100% 100%,
+          var(--scribdown-brush-crayon-band-tile-width, 200px) 100%;
+        mask-repeat: no-repeat, repeat-x;
+        mask-composite: intersect, add;
       }
 
       .card--rendered p {
         margin-top: 14px;
-        font-family: 'Noto Serif SC Variable', 'Songti SC', serif;
+        font-family: var(--scribdown-font-body);
         font-size: 16px;
         line-height: 1.65;
-        color: #5d5044;
+        color: var(--scribdown-color-text-secondary, #6b6458);
       }
 
       .card--rendered ul {
@@ -148,38 +301,63 @@
         list-style: none;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        font-family: 'Noto Serif SC Variable', 'Songti SC', serif;
+        gap: 11px;
+        font-family: var(--scribdown-font-body);
         font-size: 16px;
-        color: #3d332b;
+        color: var(--scribdown-color-text-primary, #3a352e);
       }
 
       .card--rendered li {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+        position: relative;
+        padding-left: 28px;
+        line-height: 1.4;
       }
 
+      /* 真实铅笔方框 + 苔绿蜡笔勾。 */
       .card--rendered li::before {
-        content: '';
-        width: 13px;
-        height: 13px;
-        flex: none;
-        border: 2px solid #436b5b;
-        border-radius: 3px;
-        background: #436b5b;
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 1px;
+        width: 19px;
+        height: 19px;
+        background-color: var(--scribdown-color-text-secondary, #6b6458);
+        -webkit-mask: var(--scribdown-brush-pencil-checkbox) center / contain no-repeat;
+        mask: var(--scribdown-brush-pencil-checkbox) center / contain no-repeat;
       }
 
+      .card--rendered li::after {
+        content: "";
+        position: absolute;
+        left: 1px;
+        top: -4px;
+        width: 22px;
+        height: 22px;
+        background-color: var(--scribdown-color-accent, #4a6e55);
+        -webkit-mask: var(--scribdown-brush-crayon-check) center / contain no-repeat;
+        mask: var(--scribdown-brush-crayon-check) center / contain no-repeat;
+      }
+
+      .card--rendered li:nth-child(1)::before {
+        transform: rotate(-4deg);
+      }
+      .card--rendered li:nth-child(2)::before {
+        transform: rotate(5deg);
+      }
+
+      /* 暮紫代码块示意（复用紧凑铅笔边框 + 轻纸底）。 */
       .card--rendered pre {
-        margin-top: 18px;
-        padding: 9px 11px;
-        border: 2px solid #c5ad8a;
-        border-radius: 6px;
-        background: #efe4c9;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 13px;
-        color: #5e5483;
-        /* 卡片较窄，命令超长时截断而不是撑破边框 */
+        --scribdown-frame-edge-color: var(--scribdown-color-code-ink, #6a5d8e);
+        --scribdown-frame-inset: 0;
+        position: relative;
+        margin-top: 20px;
+        padding: 10px 14px;
+        border-radius: 9px;
+        background: var(--scribdown-inline-code-bg);
+        font-family: var(--scribdown-font-code);
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--scribdown-color-code-ink, #6a5d8e);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -187,44 +365,46 @@
 
       .arrow {
         flex: none;
-        font-size: 42px;
-        color: #436b5b;
+        font-family: var(--scribdown-font-heading);
+        font-size: 40px;
+        color: var(--scribdown-color-accent, #4a6e55);
       }
     </style>
   </head>
   <body>
+    <i class="trim trim--tl" aria-hidden="true"></i>
+    <i class="trim trim--tr" aria-hidden="true"></i>
+    <i class="trim trim--bl" aria-hidden="true"></i>
+    <i class="trim trim--br" aria-hidden="true"></i>
+
     <div class="brand">
       <div class="brand-row">
         <img class="mark" src="/icons/icon-128.png" alt="" />
         <div class="wordmark">Scribdown</div>
       </div>
       <div class="tagline">Every <em>.md</em> page,<br />readable on sight.</div>
-      <div class="sub">Syntax highlighting, diagrams and a table of contents — on the web and on your own files.</div>
+      <div class="sub">
+        Hand-drawn paper aesthetic, syntax highlighting, diagrams and outline drawer — on the web
+        and on your own files.
+      </div>
     </div>
 
     <div class="compare">
-      <div class="card card--raw"># Deployment Runbook
-
-A living document for
-shipping the payments service.
-
-- [x] Migration reviewed
-- [x] Flag defaults to off
-
-```bash
-kubectl rollout status
-```</div>
+      <div class="card card--raw">
+        # Deployment Runbook A living document for shipping the payments service. - [x] Migration
+        reviewed - [x] Flag defaults to off ```bash kubectl rollout status ```
+      </div>
 
       <div class="arrow">→</div>
 
-      <div class="card card--rendered">
+      <div class="card card--rendered scribdown-frame">
         <h3>Deployment Runbook</h3>
         <p>A living document for shipping the payments service.</p>
         <ul>
           <li>Migration reviewed</li>
           <li>Flag defaults to off</li>
         </ul>
-        <pre>kubectl rollout status</pre>
+        <pre class="scribdown-frame--pencil-compact">kubectl rollout status</pre>
       </div>
     </div>
 
@@ -232,14 +412,14 @@ kubectl rollout status
       /** 供截图脚本轮询的就绪标记。 */
       window.__assetReady = false;
 
-      // 字体来自本地 WOFF2，未加载完就截图会拍到回退字体
-      Promise.all([document.fonts.ready, new Promise((resolve) => window.addEventListener('load', resolve))]).then(
-        () => {
-          setTimeout(() => {
-            window.__assetReady = true;
-          }, 300);
-        },
-      );
+      Promise.all([
+        document.fonts.ready,
+        new Promise((resolve) => window.addEventListener("load", resolve))
+      ]).then(() => {
+        setTimeout(() => {
+          window.__assetReady = true;
+        }, 300);
+      });
     </script>
   </body>
 </html>

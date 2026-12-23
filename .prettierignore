@@ -1,0 +1,5 @@
+# 生成产物：由 scripts/build-manuscript-prototype.mjs 内联 SVG data URI 生成，不参与格式化
+apps/docs/public/ui-design/manuscript-prototype.html
+# 锁文件与 Markdown 语法样例（需保留多种原始标记写法如 + / * / *** / 单行 JSON），不参与格式化
+pnpm-lock.yaml
+apps/docs/public/fixtures/

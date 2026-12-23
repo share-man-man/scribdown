@@ -8,7 +8,8 @@
 }
 
 /* 关键步骤：统一文本色与字体继承，抹平宿主兜底差异。 */
-.scribdown-markdown :where(
+.scribdown-markdown
+  :where(
     p,
     ul,
     ol,
@@ -39,8 +40,8 @@
   font-family: inherit;
 }
 
-/* 宿主常见的 pre/code 背景与边框兜底清空，避免和手绘样式叠加。 */
-.scribdown-markdown :where(pre, code) {
+/* 宿主常见的 pre/code/blockquote 背景与边框兜底清空，避免 VS Code Webview 等默认主题底色与手绘样式叠加。 */
+.scribdown-markdown :where(pre, code, blockquote) {
   border: 0;
   background: transparent;
 }

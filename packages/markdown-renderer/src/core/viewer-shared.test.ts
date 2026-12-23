@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  IMAGE_VIEWER_MAX_FIT_UPSCALE,
+  VIEWER_FIT_RATIO,
+  VIEWER_FULLSCREEN_FIT_RATIO,
   getMarkdownViewerAnchoredScrollOffset,
+  getMarkdownViewerFitScale,
   getMarkdownViewerWheelZoom,
   getMarkdownViewerZoomStep,
+  readMarkdownViewerContentSize,
   readMarkdownViewerViewportSize,
   shouldZoomMarkdownViewerWheel,
   shouldSkipMarkdownViewerAnchoredZoom
@@ -93,5 +98,84 @@ describe("readMarkdownViewerViewportSize", () => {
       width: 600,
       height: 400
     });
+  });
+
+  it("deducts computed viewport padding in readMarkdownViewerContentSize", () => {
+    /** 模拟带有 8px 内边距的全屏视口元素。 */
+    const viewportElement = {
+      offsetWidth: 1200,
+      offsetHeight: 800,
+      clientWidth: 1200,
+      clientHeight: 800,
+      getBoundingClientRect: () => ({ width: 1200, height: 800 }),
+      ownerDocument: {
+        defaultView: {
+          getComputedStyle: () => ({
+            paddingLeft: "8px",
+            paddingRight: "8px",
+            paddingTop: "8px",
+            paddingBottom: "8px"
+          })
+        }
+      }
+    } as unknown as HTMLElement;
+
+    expect(readMarkdownViewerContentSize(viewportElement)).toEqual({
+      width: 1184,
+      height: 784
+    });
+  });
+});
+
+describe("getMarkdownViewerFitScale", () => {
+  it("upscales small vector diagrams without an upper cap to fill the fullscreen viewport", () => {
+    /** 纯矢量 Mermaid 小图（240x120）在全屏 1200x720 内无损放大至宽贴满（5x）。 */
+    const scale = getMarkdownViewerFitScale({
+      naturalWidth: 240,
+      naturalHeight: 120,
+      viewportWidth: 1200,
+      viewportHeight: 720,
+      fitRatio: VIEWER_FULLSCREEN_FIT_RATIO
+    });
+
+    expect(scale).toBe(5);
+  });
+
+  it("fits large images flush to 1.0 viewport and caps tiny raster images at 2x upscale", () => {
+    /** 大尺寸图片按 1.0 等比缩小到高度贴满视口。 */
+    const largeImageScale = getMarkdownViewerFitScale({
+      naturalWidth: 2400,
+      naturalHeight: 1600,
+      viewportWidth: 1200,
+      viewportHeight: 800,
+      fitRatio: VIEWER_FULLSCREEN_FIT_RATIO,
+      maxScale: IMAGE_VIEWER_MAX_FIT_UPSCALE
+    });
+    /** 极小图标（64x64）受 2x 上限约束，避免过度放大糊成马赛克。 */
+    const tinyIconScale = getMarkdownViewerFitScale({
+      naturalWidth: 64,
+      naturalHeight: 64,
+      viewportWidth: 1200,
+      viewportHeight: 800,
+      fitRatio: VIEWER_FULLSCREEN_FIT_RATIO,
+      maxScale: IMAGE_VIEWER_MAX_FIT_UPSCALE
+    });
+
+    expect(largeImageScale).toBe(0.5);
+    expect(tinyIconScale).toBe(IMAGE_VIEWER_MAX_FIT_UPSCALE);
+  });
+
+  it("keeps inline diagrams within 0.92 safety margin and never upscales above 1x", () => {
+    /** 正文内联小图不主动放大，维持 1x 原比例。 */
+    const inlineSmallScale = getMarkdownViewerFitScale({
+      naturalWidth: 300,
+      naturalHeight: 180,
+      viewportWidth: 680,
+      viewportHeight: 360,
+      fitRatio: VIEWER_FIT_RATIO,
+      maxScale: 1
+    });
+
+    expect(inlineSmallScale).toBe(1);
   });
 });

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <!-- 手绘最小化菜单图标：右指收起箭头 + 右缘停靠竖线。 由 scripts/generate-handdrawn-ui-icons.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.48 19.5 C9.65 20.54, 13.53 19.38, 25.56 21.46 M6.78 20.25 C13.64 20.45, 19.54 19.35, 24.59 19.36" stroke="#000" stroke-width="2.9" fill="none" />
+    <path d="M16.78 11.96 C18.91 14.49, 20.59 15.69, 24.15 20.21 M17.13 12.75 C20.25 15.8, 22.89 18.25, 25.33 20.56 M24.34 19.5 C23.61 22.31, 19.91 23.24, 17.86 26.9 M25.57 19.83 C22.56 22.66, 19.46 25.19, 17.39 26.57" stroke="#000" stroke-width="2.9" fill="none" />
+    <path d="M32.76 9.95 C32.52 12.98, 32.48 18.1, 31.37 30.05 M31.31 9.65 C30.99 17.49, 30.71 25.29, 32.22 31.49" stroke="#000" stroke-width="3" fill="none" />
+  </g>
+</svg>

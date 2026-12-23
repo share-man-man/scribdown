@@ -4,31 +4,31 @@ This page defines Scribdown's public visual components, shared inline text layer
 
 ## Responsibility Model
 
-| Type | Meaning in Scribdown | Listed as Visual Component |
-| --- | --- | --- |
-| Block Component | Owns block-level nodes or rich media containers | Yes |
-| Mark Capability | Shared rules for inline formatting marks | No (not split per mark) |
-| Inline Node Component | Interactive or distinct inline elements | Case by case |
-| Shell Component | Page containers, state views, and fullscreen overlays | Yes |
+| Type                  | Meaning in Scribdown                                  | Listed as Visual Component |
+| --------------------- | ----------------------------------------------------- | -------------------------- |
+| Block Component       | Owns block-level nodes or rich media containers       | Yes                        |
+| Mark Capability       | Shared rules for inline formatting marks              | No (not split per mark)    |
+| Inline Node Component | Interactive or distinct inline elements               | Case by case               |
+| Shell Component       | Page containers, state views, and fullscreen overlays | Yes                        |
 
 ## Shared Inline Layer
 
-| Capability | Covers | Notes |
-| --- | --- | --- |
-| `InlineTextFlow` | Text concatenation, soft breaks, escapes, entities | Keeps inline text flow stable |
-| `InlineMarks` | `emphasis`, `strong`, `delete`, `mark` | Shared inline styling |
-| `HardBreak` | `break` | Handled inside the inline flow |
+| Capability       | Covers                                             | Notes                          |
+| ---------------- | -------------------------------------------------- | ------------------------------ |
+| `InlineTextFlow` | Text concatenation, soft breaks, escapes, entities | Keeps inline text flow stable  |
+| `InlineMarks`    | `emphasis`, `strong`, `delete`, `mark`             | Shared inline styling          |
+| `HardBreak`      | `break`                                            | Handled inside the inline flow |
 
 > `LinkRenderer` and `InlineCode` remain dedicated components because they carry distinct interaction states and visual styling.
 
 ## Component Inventory
 
-| Group | Components | Summary |
-| --- | --- | --- |
-| Shell & States | `DocumentShell`, `LoadingSkeleton`, `StateRenderer`, `FullscreenViewer` | Page shell, loading/error states, fullscreen overlay |
-| Text & Lists | `HeadingRenderer`, `ParagraphRenderer`, `ListRenderer`, `TaskListRenderer`, `Blockquote`, `HanddrawnDivider` | Headings, body paragraphs, lists, quotes, dividers |
-| Inline & Light Controls | `InlineCode`, `LinkRenderer` | Inline code chips and interactive links |
-| Rich Media & Blocks | `CodeBlock`, `ImageRenderer`, `MermaidBlock`, `VideoRenderer`, `TableRenderer`, `HtmlRenderer` | Code, images, diagrams, video, tables, sanitized HTML |
+| Group                   | Components                                                                                                   | Summary                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Shell & States          | `DocumentShell`, `LoadingSkeleton`, `StateRenderer`, `FullscreenViewer`                                      | Page shell, loading/error states, fullscreen overlay  |
+| Text & Lists            | `HeadingRenderer`, `ParagraphRenderer`, `ListRenderer`, `TaskListRenderer`, `Blockquote`, `HanddrawnDivider` | Headings, body paragraphs, lists, quotes, dividers    |
+| Inline & Light Controls | `InlineCode`, `LinkRenderer`                                                                                 | Inline code chips and interactive links               |
+| Rich Media & Blocks     | `CodeBlock`, `ImageRenderer`, `MermaidBlock`, `VideoRenderer`, `TableRenderer`, `HtmlRenderer`               | Code, images, diagrams, video, tables, sanitized HTML |
 
 There are `18` public visual components in total.
 
@@ -48,18 +48,17 @@ There are `18` public visual components in total.
 
 ### `StateRenderer`
 
-| Variant | Color | Meaning |
-| --- | --- | --- |
-| `Empty` | `--scribdown-color-text-secondary` | No renderable content |
-| `Error` | `--scribdown-color-danger` | Rendering failed with error summary |
-| `Unsupported` | `--scribdown-color-warning` | Unsupported syntax or capability |
+| Variant       | Color                              | Meaning                             |
+| ------------- | ---------------------------------- | ----------------------------------- |
+| `Empty`       | `--scribdown-color-text-secondary` | No renderable content               |
+| `Error`       | `--scribdown-color-danger`         | Rendering failed with error summary |
+| `Unsupported` | `--scribdown-color-warning`        | Unsupported syntax or capability    |
 
 ### `FullscreenViewer`
 
-- Structure: `Overlay + TopBar + ContentStage`
-- TopBar: content title (left), type label (center), close button (right)
-- Minimum `32px` safe padding around the content stage
-- Shared shell for images, Mermaid diagrams, and video
+- Structure: `Overlay + SlimTopBar(40px) + ContentStage` with `--scribdown-viewer-backdrop`
+- TopBar: compact `40px` single-row header unified across Image and Mermaid viewers (title/meta, zoom/reset controls, close button)
+- Content stage uses narrow `8px` safe padding and `1.0` viewport fit: vector Mermaid SVGs scale up losslessly to fill the viewport, while images fit large photos edge-to-edge and cap small assets at `2x` to avoid pixelation
 
 ## Text & Lists
 
@@ -118,5 +117,5 @@ See [Live Render Preview](./render-preview) for every block rendered live.
 Powered by KaTeX with offline fonts bundled for both extensions:
 
 - **Inline math**: `$...$` (currency like `$5 and $10` stays plain text)
-- **Display math**: `$$ ... $$` or ```` ```math ```` blocks with TeX copy support and horizontal scroll for wide formulas
+- **Display math**: `$$ ... $$` or ` ```math ` blocks with TeX copy support and horizontal scroll for wide formulas
 - **Security**: runs with `trust: false` so dangerous TeX macros cannot inject links or HTML attributes
