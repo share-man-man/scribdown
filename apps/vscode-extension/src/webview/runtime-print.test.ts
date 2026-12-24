@@ -7,6 +7,13 @@ import {
   t
 } from "@scribdown/shared";
 import { expect, it, vi } from "vitest";
+import {
+  EXTENSION_TO_WEBVIEW_MESSAGE_TYPES,
+  PREVIEW_BASE_ELEMENT_ID,
+  PREVIEW_ROOT_ELEMENT_ID,
+  PREVIEW_SHELL_ELEMENT_ID,
+  WEBVIEW_TO_EXTENSION_MESSAGE_TYPES
+} from "../protocol/messages";
 import { mountPrintPage } from "./print-page";
 import {
   bootstrapVscodePreviewRuntime,
@@ -17,25 +24,10 @@ it("exports the displayed revision and keeps one request pending across toolbar 
   /** 独立测试面板，由运行时正常注册菜单并处理宿主消息。 */
   const options: VscodePreviewRuntimeBootstrapOptions = {
     locale: "en",
-    localePreference: LocalePreference.System,
-    previewRootElementId: "article",
-    previewBaseElementId: "base",
-    previewShellElementId: "shell",
-    renderContentMessageType: "content",
-    setPreviewScrollMessageType: "scroll",
-    setPreviewCursorMessageType: "cursor",
-    clearPreviewCursorMessageType: "clear",
-    scrollPreviewToAnchorMessageType: "anchor",
-    previewReadyMessageType: "ready",
-    previewScrollChangedMessageType: "scrolled",
-    previewOpenLinkMessageType: "link",
-    previewSetLocalePreferenceMessageType: "set-locale",
-    setPreviewLocalePreferenceMessageType: "locale",
-    previewExportPdfMessageType: "print",
-    previewExportPdfFinishedMessageType: "printed"
+    localePreference: LocalePreference.System
   };
-  document.head.innerHTML = '<base id="base">';
-  document.body.innerHTML = '<div id="shell"><main><article id="article"></article></main></div>';
+  document.head.innerHTML = `<base id="${PREVIEW_BASE_ELEMENT_ID}">`;
+  document.body.innerHTML = `<div id="${PREVIEW_SHELL_ELEMENT_ID}"><main><article id="${PREVIEW_ROOT_ELEMENT_ID}"></article></main></div>`;
   /** 模拟宿主接收消息，仅记录由真实菜单发出的请求。 */
   const postMessage = vi.fn();
   vi.stubGlobal("acquireVsCodeApi", () => ({ postMessage }));
@@ -60,7 +52,7 @@ it("exports the displayed revision and keeps one request pending across toolbar 
   try {
     bootstrapVscodePreviewRuntime(options);
     receive({
-      type: options.renderContentMessageType,
+      type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.renderContent,
       renderedHtml: "<h1>First</h1>",
       renderId: 1
     });
@@ -72,7 +64,7 @@ it("exports the displayed revision and keeps one request pending across toolbar 
     slider.dispatchEvent(new Event("change"));
     exportButton()!.click();
     expect(postMessage).toHaveBeenLastCalledWith({
-      type: options.previewExportPdfMessageType,
+      type: WEBVIEW_TO_EXTENSION_MESSAGE_TYPES.previewExportPdf,
       renderId: 1,
       density: CONTENT_DENSITY_MIN,
       themeClassName: SCRIBDOWN_THEME_DARK_CLASS_NAME
@@ -80,11 +72,11 @@ it("exports the displayed revision and keeps one request pending across toolbar 
 
     // 通知语言及编辑器内容变化后，另一个菜单实例复用尚未完成的请求。
     receive({
-      type: options.setPreviewLocalePreferenceMessageType,
+      type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.setPreviewLocalePreference,
       localePreference: LocalePreference.SimplifiedChinese
     });
     receive({
-      type: options.renderContentMessageType,
+      type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.renderContent,
       renderedHtml: "<h1>Second</h1>",
       renderId: 2
     });
@@ -93,22 +85,25 @@ it("exports the displayed revision and keeps one request pending across toolbar 
     exportButton()!.click();
     expect(postMessage).not.toHaveBeenCalled();
 
-    receive({ type: options.previewExportPdfFinishedMessageType });
+    receive({ type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.previewExportPdfFinished });
     await vi.waitFor(() => expect(exportButton()!.disabled).toBe(false));
     document.documentElement.classList.add(SCRIBDOWN_THEME_LIGHT_CLASS_NAME);
     exportButton()!.click();
     expect(postMessage).toHaveBeenCalledWith({
-      type: options.previewExportPdfMessageType,
+      type: WEBVIEW_TO_EXTENSION_MESSAGE_TYPES.previewExportPdf,
       renderId: 2,
       density: CONTENT_DENSITY_MIN,
       themeClassName: SCRIBDOWN_THEME_LIGHT_CLASS_NAME
     });
-    receive({ type: options.previewExportPdfFinishedMessageType });
+    receive({ type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.previewExportPdfFinished });
 
     // 渲染失败时只有错误占位内容，后续语言同步同样不能为错误页提供导出。
-    receive({ type: options.renderContentMessageType, renderedHtml: "<p>Error</p>" });
     receive({
-      type: options.setPreviewLocalePreferenceMessageType,
+      type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.renderContent,
+      renderedHtml: "<p>Error</p>"
+    });
+    receive({
+      type: EXTENSION_TO_WEBVIEW_MESSAGE_TYPES.setPreviewLocalePreference,
       localePreference: LocalePreference.English
     });
     expect(exportButton()).toBeUndefined();

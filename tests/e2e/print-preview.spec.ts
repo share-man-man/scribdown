@@ -9,12 +9,10 @@ import {
   MERMAID_FALLBACK_TEXT_CLASS_NAME,
   MERMAID_FIGURE_FAILED_CLASS_NAME,
   MERMAID_FIGURE_LOADED_CLASS_NAME,
+  SCRIBDOWN_THEME_DARK_CLASS_NAME,
+  SCRIBDOWN_THEME_LIGHT_CLASS_NAME,
   TABLE_PRINT_GROUPS_CLASS_NAME
 } from "../../packages/shared/src/class-names";
-import {
-  SCRIBDOWN_THEME_DARK_CLASS_NAME,
-  SCRIBDOWN_THEME_LIGHT_CLASS_NAME
-} from "../../packages/shared/src/constants";
 
 /** 使用真实样式入口与代表性的已渲染正文结构，无需开发服务器或外部图片。 */
 const fixtureUrl = pathToFileURL(resolve("tests/e2e/fixtures/print-preview.html")).href;
@@ -563,4 +561,108 @@ test("普通短表按内容收缩", async ({ page }) => {
   /** 再检查原生纸面表格，短表无需拉伸到正文宽度。 */
   const printed = await page.getByRole("table", { name: "构建记录" }).boundingBox();
   expect(printed!.width).toBeLessThan(layout.articleWidth);
+});
+
+test("1–5 级标题展示递进变细的蜡笔下划线与右侧三道短直线装饰，6 级保持素净且打印一致", async ({
+  page
+}) => {
+  await page.goto(fixtureUrl);
+  await page.locator("article").evaluate((article) => {
+    /** 构造 1–6 级标准标题节点并写入不同随机因子，统一校验屏幕、旋转与打印契约。 */
+    const randValues = ["0.12", "0.36", "0.61", "0.78", "0.93", "0.5"];
+    const headings = [1, 2, 3, 4, 5, 6].map((level, index) => {
+      /** 当前层级标题元素。 */
+      const heading = document.createElement(`h${level}`);
+      heading.style.setProperty("--scribdown-rand", randValues[index]);
+      /** 标题文本包裹节点，与渲染器输出保持一致。 */
+      const mark = document.createElement("span");
+      mark.className = "scribdown-heading-mark";
+      mark.textContent = `第 ${level} 级标题`;
+      heading.append(mark);
+      return heading;
+    });
+    article.replaceChildren(...headings);
+  });
+
+  /**
+   * 读取 1–6 级标题下划线（::before）与右侧三道短直线（::after）的实际样式、尺寸与旋转矩阵。
+   */
+  const readHeadings = () =>
+    page.locator("article").evaluate((article) =>
+      [1, 2, 3, 4, 5, 6].map((level) => {
+        /** 当前层级标题元素。 */
+        const element = article.querySelector(`h${level}`)!;
+        /** 标题盒计算样式，用于确认左侧与正文齐平且仅右侧留白。 */
+        const box = getComputedStyle(element);
+        /** 下划线伪元素计算样式。 */
+        const before = getComputedStyle(element, "::before");
+        /** 右侧三道短直线伪元素计算样式。 */
+        const after = getComputedStyle(element, "::after");
+        return {
+          level,
+          paddingLeft: parseFloat(box.paddingLeft) || 0,
+          paddingRight: parseFloat(box.paddingRight) || 0,
+          before: {
+            content: before.content,
+            height: parseFloat(before.height) || 0,
+            color: before.backgroundColor,
+            mask: before.maskImage,
+            printAdjust: before.printColorAdjust
+          },
+          after: {
+            content: after.content,
+            sparkWidth: parseFloat(after.width) || 0,
+            transform: after.transform,
+            color: after.backgroundColor,
+            mask: after.maskImage,
+            printAdjust: after.printColorAdjust
+          }
+        };
+      })
+    );
+
+  /** 屏幕预览下的 1–6 级标题样式快照。 */
+  const screenHeadings = await readHeadings();
+  /** 带下划线与右侧短直线装饰的 1–5 级标题集合。 */
+  const decoratedHeadings = screenHeadings.slice(0, 5);
+  /** 不应附加下划线与短直线装饰的 6 级标题。 */
+  const sixthHeading = screenHeadings[5];
+
+  for (const heading of decoratedHeadings) {
+    expect(heading.paddingLeft).toBe(0);
+    expect(heading.paddingRight).toBeGreaterThan(0);
+    expect(heading.before.content).toBe('""');
+    expect(heading.before.mask).toContain("crayon-band-horizontal.svg");
+    expect(heading.before.color).not.toBe("rgba(0, 0, 0, 0)");
+    expect(heading.after.content).toBe('""');
+    expect(heading.after.mask).toContain("crayon-heading-sparks.svg");
+    expect(heading.after.color).not.toBe("rgba(0, 0, 0, 0)");
+    expect(heading.after.transform).not.toBe("none");
+  }
+
+  // 关键步骤：校验 1–5 级下划线厚度与右侧短直线尺寸严格逐级递减，且每级配色与旋转角互异。
+  for (let index = 0; index < decoratedHeadings.length - 1; index += 1) {
+    expect(decoratedHeadings[index].before.height).toBeGreaterThan(
+      decoratedHeadings[index + 1].before.height
+    );
+    expect(decoratedHeadings[index].after.sparkWidth).toBeGreaterThan(
+      decoratedHeadings[index + 1].after.sparkWidth
+    );
+  }
+  expect(new Set(decoratedHeadings.map((item) => item.before.color)).size).toBe(5);
+  expect(new Set(decoratedHeadings.map((item) => item.after.transform)).size).toBe(5);
+
+  expect(sixthHeading.before.content).toBe("none");
+  expect(sixthHeading.after.content).toBe("none");
+
+  await page.emulateMedia({ media: "print" });
+  /** 打印媒体下的 1–6 级标题样式快照。 */
+  const printHeadings = await readHeadings();
+  for (const heading of printHeadings.slice(0, 5)) {
+    expect(heading.before.printAdjust).toBe("exact");
+    expect(heading.after.printAdjust).toBe("exact");
+    expect(heading.before.height).toBeCloseTo(screenHeadings[heading.level - 1].before.height);
+    expect(heading.before.color).toBe(screenHeadings[heading.level - 1].before.color);
+    expect(heading.after.color).toBe(screenHeadings[heading.level - 1].after.color);
+  }
 });

@@ -1,0 +1,180 @@
+/* TableOfContents：由 [TOC] 占位符生成（inline），同时被 toolbar 抽屉复用，
+   class 名是项目独占的命名空间，故全部不再依赖 .scribdown-markdown 父容器，
+   让 inline TOC 与抽屉目录共享一套层级 / 折叠样式。 */
+.scribdown-toc {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 var(--scribdown-space-4);
+  padding: 8px 16px;
+  /* 关键步骤：目录根通过 .scribdown-frame.scribdown-frame--pencil 引入 8px 铅笔圆角边框，此处补卡片底色。 */
+  background: var(--scribdown-color-surface);
+}
+
+.scribdown-toc[open] {
+  width: 100%;
+  padding-bottom: var(--scribdown-space-4);
+}
+
+/* 展开 / 收起箭头由 disclosure.css 的 .scribdown-disclosure-summary 提供，这里只负责排版。 */
+.scribdown-toc-summary {
+  position: relative;
+  min-height: 36px;
+  color: var(--scribdown-color-accent);
+  font-family: var(--scribdown-font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.scribdown-toc-summary:focus,
+.scribdown-toc-summary:focus-visible {
+  outline: none;
+}
+
+.scribdown-toc-nav {
+  margin-top: var(--scribdown-space-2);
+}
+
+.scribdown-toc-list {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+/* 嵌套子列表：层级缩进由每个条目左侧固定 gutter 累加体现，这里仅补一点纵向间距。 */
+.scribdown-toc-list--nested {
+  margin: 4px 0 0;
+  padding-left: 0;
+}
+
+/* 折叠态：隐藏当前分支条目的嵌套子列表。 */
+.scribdown-toc-item--collapsed > .scribdown-toc-list--nested {
+  display: none;
+}
+
+/* 目录条目：左侧预留固定 gutter 容纳折叠按钮；叶子无按钮但同样缩进，标题天然对齐。
+   层级缩进通过条目嵌套累加 padding-left 实现，无需 --depth-N 专门定位。 */
+.scribdown-toc-item {
+  position: relative;
+  min-height: 28px;
+  margin-bottom: 4px;
+  padding-left: 22px;
+  color: var(--scribdown-color-text-secondary);
+}
+
+/* 分支折叠按钮：定位在左侧 gutter，重置原生按钮样式，用手绘三角图标表示展开/折叠。
+   与标题链接彻底分离，点击只折叠、不跳转；悬停/焦点复用 .scribdown-crayon-dot（crayon-effects.css）。 */
+.scribdown-toc-toggle {
+  --scribdown-crayon-dot-inset: -2px;
+
+  position: absolute;
+  isolation: isolate;
+  left: 0;
+  top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--scribdown-color-text-secondary);
+  background-color: transparent;
+  cursor: pointer;
+  /* 展开态：三角朝下。 */
+  transform: rotate(85deg);
+  transition:
+    transform var(--scribdown-duration-fast) var(--scribdown-easing-standard),
+    color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+/* 单色 SVG 作为 mask 使用；放在 ::before 上，::after 由 .scribdown-crayon-dot 承载蜡笔点染底。 */
+.scribdown-toc-toggle::before {
+  content: "";
+  width: 100%;
+  height: 100%;
+  background-color: currentColor;
+  -webkit-mask: var(--scribdown-toc-toggle-icon) center / contain no-repeat;
+  mask: var(--scribdown-toc-toggle-icon) center / contain no-repeat;
+}
+
+/* 折叠态：三角朝右。 */
+.scribdown-toc-item--collapsed > .scribdown-toc-toggle {
+  transform: rotate(-5deg);
+}
+
+/* 关键步骤：目录分支按钮默认 aria-expanded="true"，不要在非悬停态常亮草地蜡笔激活圆点。 */
+.scribdown-toc-toggle[aria-expanded="true"]::after {
+  background-color: var(--scribdown-crayon-dot-color);
+  opacity: 0;
+}
+
+.scribdown-toc-toggle:hover,
+.scribdown-toc-toggle:focus-visible {
+  color: var(--scribdown-color-accent);
+}
+
+.scribdown-toc-toggle:hover::after,
+.scribdown-toc-toggle:focus-visible::after {
+  opacity: var(--scribdown-crayon-dot-hover-opacity);
+}
+
+.scribdown-toc-toggle:focus {
+  outline: none;
+}
+
+.scribdown-toc-toggle:focus-visible {
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
+}
+
+/* 标题跳转链接：叶子与分支共用同一种元素与样式；
+   蜡笔涂抹悬停/激活底由 .scribdown-crayon-stroke（crayon-effects.css）统一提供。 */
+.scribdown-toc-link {
+  --scribdown-crayon-stroke-inset: 0;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: -4px;
+  padding: 2px 8px;
+  border-radius: var(--scribdown-radius-sm);
+  color: var(--scribdown-color-text-primary);
+  line-height: 1.5;
+  text-decoration: none;
+  transition: color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
+}
+
+.scribdown-toc-link:hover,
+.scribdown-toc-link:focus-visible {
+  color: var(--scribdown-color-accent);
+  text-decoration: none;
+}
+
+.scribdown-toc-link:focus {
+  outline: none;
+}
+
+.scribdown-toc-link:focus-visible {
+  outline: var(--scribdown-focus-outline);
+  outline-offset: -1px;
+}
+
+/* 当前章节：scrollspy 命中当前可视区标题时，以草地蜡笔涂抹底高亮，与右上角菜单选中态保持一致。 */
+.scribdown-toc-link--active {
+  color: var(--scribdown-color-accent);
+  font-weight: 700;
+}
+
+.scribdown-toc-link--active::before {
+  background-color: var(--scribdown-crayon-stroke-active-color);
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.52);
+}
+
+.scribdown-toc-link--active:hover::before,
+.scribdown-toc-link--active:focus-visible::before {
+  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.72);
+}

@@ -917,6 +917,49 @@ function crayonDot() {
 }
 
 /**
+ * 标题右侧三道短直线高光（动画漫符 / 强调短撇）：三条紧凑短小、呈扇形微散开的手绘短直线，
+ * 置于 24×24 居中正方形画布内以支持 CSS 任意角度随机旋转而不裁边。
+ * @returns {string} SVG 文本。
+ */
+function crayonHeadingSparks() {
+  /** 画布宽（正方形居中留白，避免旋转裁切）。 */
+  const width = 24;
+  /** 画布高。 */
+  const height = 24;
+  /** 三道短直线的起止坐标、线宽与笔压透明度（上斜、中主笔、下斜，整体短小利落）。 */
+  const rays = [
+    { x1: 7.6, y1: 7.6, x2: 12.2, y2: 3.7, strokeWidth: 2.35, opacity: 0.9 },
+    { x1: 9.6, y1: 12.2, x2: 16.8, y2: 11.8, strokeWidth: 2.6, opacity: 1 },
+    { x1: 7.8, y1: 16.6, x2: 12.4, y2: 19.7, strokeWidth: 2.25, opacity: 0.85 }
+  ];
+  /** 序列化后的直线路径元素列表。 */
+  const rayPaths = rays
+    .map(
+      ({ x1, y1, x2, y2, strokeWidth, opacity }) =>
+        `<path d="M${round(x1)} ${round(y1)} L${round(x2)} ${round(y2)}" stroke-width="${strokeWidth}"${opacity === 1 ? "" : ` opacity="${opacity}"`} />`
+    )
+    .join("\n    ");
+  return renderSvg({
+    width,
+    height,
+    note: "标题右侧三道短直线高光：紧凑放射状手绘短直线，配合 h1-h5 下划线装饰标题右侧。",
+    defs: textureFilter({
+      id: "wax",
+      width,
+      height,
+      seed: 545,
+      frequency: "0.24 0.36",
+      octaves: 3,
+      gain: 3.6,
+      bias: -0.45
+    }),
+    body: `<g filter="url(#wax)" fill="none" stroke="${INK}" stroke-linecap="round">
+    ${rayPaths}
+  </g>`
+  });
+}
+
+/**
  * 蜡笔勾：短笔下压、长笔上挑，两遍笔触；用于任务完成、复制成功。
  * @returns {string} SVG 文本。
  */
@@ -2032,6 +2075,7 @@ const ASSETS = {
   "crayon-fill": crayonFill,
   "crayon-bar-vertical": crayonBarVertical,
   "crayon-dot": crayonDot,
+  "crayon-heading-sparks": crayonHeadingSparks,
   "crayon-check": crayonCheck,
   "pen-icon-copy": penIconCopy,
   "paper-grain": paperGrain

@@ -1,9 +1,6 @@
 /* ─── Browser Extension Popup（对齐「手稿 Manuscript」画风）────────────────────
-   统一复用 @scribdown/ui-handdrawn 的日夜调色板、纸纹、钢笔/铅笔/蜡笔画材与九宫格圆角边框：
-   - 画纸底座：柔和宣纸（日间）/ 月夜森林（夜间）+ 纤维纸纹（z-index: -1）+ 四角水色铅笔构图角线；
-   - 结构卡片：统一套用 .scribdown-frame 九宫格钢笔边框，分组内部用铅笔虚线分隔；
-   - 紧凑控件：开关、数字输入框与主操作按钮套用 .scribdown-frame--pencil-compact 铅笔圆角边框；
-   - 情绪反馈：开关开启、悬停、警示横幅与刷新提示均使用蜡笔平涂/圆点底色 + 铅笔虚线出头框。 */
+   按需复用 @scribdown/ui-handdrawn/styles/primitives.css 的日夜调色板、纸纹、画材、
+   圆角/出头手绘边框、蜡笔交互原语与画纸构图角线，不再引入整包 Markdown 正文与 KaTeX 样式。 */
 
 body {
   margin: 0;
@@ -38,7 +35,7 @@ body {
   mask: var(--scribdown-brush-paper-grain) 0 0 / var(--scribdown-brush-paper-grain-tile) repeat;
 }
 
-/* 四角水色铅笔构图角线：复用正文纸张同款 pencil-trim-corner.svg，按 popup 尺寸等比收敛。 */
+/* 四角水色铅笔构图角线：复用 primitives/sheet-trim.css，按 popup 尺寸等比收敛。 */
 .scribdown-popup__decor {
   position: absolute;
   inset: 0;
@@ -126,41 +123,20 @@ body {
   color: var(--scribdown-color-text-primary);
 }
 
-/* 标题下方压一条克制的麦穗蜡笔色带（与正文 h1、文档站首页高光同源）。 */
+/* 标题高光色带：复用 primitives/crayon-effects.css 的 .scribdown-crayon-band。 */
 .scribdown-popup__title-mark {
+  --scribdown-crayon-band-left: -3px;
+  --scribdown-crayon-band-right: -4px;
+  --scribdown-crayon-band-bottom: 1px;
+  --scribdown-crayon-band-height: 8px;
+  --scribdown-crayon-band-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.78);
+  --scribdown-crayon-band-fade-start: 10px;
+  --scribdown-crayon-band-fade-end: 14px;
+
   position: relative;
   isolation: isolate;
   display: inline-block;
   padding: 0 2px;
-}
-
-.scribdown-popup__title-mark::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -3px;
-  right: -4px;
-  bottom: 1px;
-  height: 8px;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sun);
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.78);
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  -webkit-mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  -webkit-mask-repeat: no-repeat, repeat-x;
-  -webkit-mask-composite: source-in, source-over;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 14px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  mask-repeat: no-repeat, repeat-x;
-  mask-composite: intersect, add;
 }
 
 .scribdown-popup__switch--header {
@@ -214,8 +190,8 @@ body {
 }
 
 .scribdown-popup__switch:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 /* 开关滑块圆钮：纸面圆点 + 铅笔描边环，呼应紧凑度滑块手绘手柄质感。 */
@@ -250,55 +226,19 @@ body {
   background-color: var(--scribdown-color-accent);
 }
 
-/* ─── 总开关关闭时的空状态提示 ───────────────────────────────────────── */
+/* ─── 总开关关闭时的空状态提示（复用 .scribdown-frame--cross-dashed）─── */
 .scribdown-popup__empty {
-  --scribdown-popup-dash-overshoot: 3px;
+  --scribdown-cross-overshoot: 3px;
+  --scribdown-cross-color: var(--scribdown-color-border);
+  --scribdown-cross-opacity: 0.72;
+  --scribdown-cross-phase-shift: 18px;
 
-  position: relative;
-  isolation: isolate;
   margin: 0;
   padding: 12px 14px;
   font-size: 12.5px;
   line-height: 1.6;
   color: var(--scribdown-color-text-secondary);
   text-align: center;
-}
-
-.scribdown-popup__empty::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--scribdown-popup-dash-overshoot));
-  pointer-events: none;
-  background-color: var(--scribdown-color-border);
-  opacity: 0.72;
-  -webkit-mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  -webkit-mask-position:
-    18px calc(var(--scribdown-popup-dash-overshoot) - 4px),
-    74px calc(100% - var(--scribdown-popup-dash-overshoot) + 4px),
-    calc(var(--scribdown-popup-dash-overshoot) - 4px) 22px,
-    calc(100% - var(--scribdown-popup-dash-overshoot) + 4px) 58px;
-  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  -webkit-mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
-  mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  mask-position:
-    18px calc(var(--scribdown-popup-dash-overshoot) - 4px),
-    74px calc(100% - var(--scribdown-popup-dash-overshoot) + 4px),
-    calc(var(--scribdown-popup-dash-overshoot) - 4px) 22px,
-    calc(100% - var(--scribdown-popup-dash-overshoot) + 4px) 58px;
-  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
 }
 
 /* ─── 设置卡片（复用 .scribdown-frame 九宫格钢笔圆角边框）─────────────── */
@@ -439,8 +379,8 @@ body {
 }
 
 .scribdown-popup__field-number:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 .scribdown-popup__field-unit {
@@ -457,7 +397,12 @@ body {
   min-width: 0;
 }
 
+/* 悬停 / 展开时的天空蜡笔圆点底由 .scribdown-crayon-dot（crayon-effects.css）提供。 */
 .scribdown-popup__info {
+  --scribdown-crayon-dot-active-color: var(--scribdown-color-crayon-sky);
+  --scribdown-crayon-dot-hover-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.72);
+  --scribdown-crayon-dot-selected-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.72);
+
   position: relative;
   isolation: isolate;
   width: 18px;
@@ -490,20 +435,6 @@ body {
   transition: background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 悬停 / 展开时铺天空蜡笔圆点底（与工具栏按钮交互对齐）。 */
-.scribdown-popup__info::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sky);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-dot) center / 100% 100% no-repeat;
-  transition: opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 .scribdown-popup__info:hover,
 .scribdown-popup__info[aria-expanded="true"] {
   color: var(--scribdown-color-accent);
@@ -514,14 +445,9 @@ body {
   background-color: var(--scribdown-color-accent);
 }
 
-.scribdown-popup__info:hover::after,
-.scribdown-popup__info[aria-expanded="true"]::after {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.72);
-}
-
 .scribdown-popup__info:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 /* 说明气泡：对齐工具栏浮动卡片语言（宣纸底 + 钢笔九宫格边框），避免突兀的纯黑反白块。 */
@@ -558,70 +484,21 @@ body {
   bottom: calc(100% + 7px);
 }
 
-/* ─── 未授权本地文件访问横幅（对齐错误/警示态：直角朱色铅笔虚线出头框 + 赭粉蜡笔淡底）─── */
+/* ─── 未授权本地文件访问横幅（复用 .scribdown-frame--cross-dashed + .scribdown-crayon-wash）─── */
 .scribdown-popup__banner {
-  --scribdown-banner-overshoot: 4px;
+  --scribdown-cross-overshoot: 4px;
+  --scribdown-cross-phase-shift: 12px;
+  --scribdown-crayon-wash-color: var(--scribdown-color-crayon-blush);
+  --scribdown-crayon-wash-alpha: calc(var(--scribdown-crayon-wash-opacity) * 0.9);
+  --scribdown-crayon-wash-phase-x: -24px;
+  --scribdown-crayon-wash-phase-y: -12px;
 
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--scribdown-space-3);
   padding: 12px 13px;
   background: transparent;
-}
-
-/* 赭粉蜡笔平涂淡底（crayon-fill）。 */
-.scribdown-popup__banner::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 1px;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-blush);
-  opacity: calc(var(--scribdown-crayon-wash-opacity) * 0.9);
-  -webkit-mask: var(--scribdown-brush-crayon-fill) -24px -12px /
-    var(--scribdown-brush-crayon-fill-tile) repeat;
-  mask: var(--scribdown-brush-crayon-fill) -24px -12px / var(--scribdown-brush-crayon-fill-tile)
-    repeat;
-}
-
-/* 朱色直角铅笔虚线出头框（pencil-dash-*）。 */
-.scribdown-popup__banner::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--scribdown-banner-overshoot));
-  pointer-events: none;
-  background-color: var(--scribdown-color-danger);
-  -webkit-mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  -webkit-mask-position:
-    12px calc(var(--scribdown-banner-overshoot) - 4px),
-    86px calc(100% - var(--scribdown-banner-overshoot) + 4px),
-    calc(var(--scribdown-banner-overshoot) - 4px) 18px,
-    calc(100% - var(--scribdown-banner-overshoot) + 4px) 52px;
-  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  -webkit-mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
-  mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  mask-position:
-    12px calc(var(--scribdown-banner-overshoot) - 4px),
-    86px calc(100% - var(--scribdown-banner-overshoot) + 4px),
-    calc(var(--scribdown-banner-overshoot) - 4px) 18px,
-    calc(100% - var(--scribdown-banner-overshoot) + 4px) 52px;
-  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
 }
 
 .scribdown-popup__banner-meta {
@@ -660,13 +537,17 @@ body {
   color: var(--scribdown-color-text-primary);
 }
 
-/* 行动按钮：复用 .scribdown-frame--pencil-compact 苔绿铅笔圆角框 + 蜡笔涂抹悬停底。 */
+/* 行动按钮：复用 .scribdown-frame--pencil-compact + .scribdown-crayon-stroke--after。 */
 .scribdown-popup__action {
   --scribdown-frame-edge-color: var(--scribdown-color-accent);
   --scribdown-frame-corner-size: 11px;
   --scribdown-frame-corner-cut: 7.5px;
   --scribdown-frame-corner-feather: 1.5px;
   --scribdown-frame-inset: 0;
+  --scribdown-crayon-stroke-inset: 2.5px;
+  --scribdown-crayon-stroke-color: var(--scribdown-color-crayon-grass);
+  --scribdown-crayon-stroke-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.55);
+  --scribdown-crayon-stroke-hover-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.92);
 
   position: relative;
   isolation: isolate;
@@ -687,26 +568,8 @@ body {
     transform var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-.scribdown-popup__action::after {
-  content: "";
-  position: absolute;
-  inset: 2.5px;
-  z-index: -1;
-  border-radius: 7px;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-grass);
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.55);
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  transition: opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 .scribdown-popup__action:hover {
   transform: translateY(-0.5px);
-}
-
-.scribdown-popup__action:hover::after {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.92);
 }
 
 .scribdown-popup__action:active {
@@ -714,16 +577,16 @@ body {
 }
 
 .scribdown-popup__action:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
-/* ─── 已保存 / 需刷新提示条（苔绿铅笔虚线出头框 + 草绿蜡笔淡底 + 手绘提示图标）─── */
+/* ─── 已保存 / 需刷新提示条（复用 .scribdown-frame--cross-dashed）─── */
 .scribdown-popup__tip {
-  --scribdown-tip-overshoot: 3px;
+  --scribdown-cross-overshoot: 3px;
+  --scribdown-cross-color: var(--scribdown-color-accent);
+  --scribdown-cross-phase-shift: 32px;
 
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: flex-start;
   gap: 7px;
@@ -744,41 +607,4 @@ body {
   background-color: var(--scribdown-color-accent);
   -webkit-mask: var(--scribdown-brush-pen-callout-tip) center / contain no-repeat;
   mask: var(--scribdown-brush-pen-callout-tip) center / contain no-repeat;
-}
-
-/* 苔绿直角铅笔虚线出头框（内侧叠淡淡草绿纸底）。 */
-.scribdown-popup__tip::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--scribdown-tip-overshoot));
-  pointer-events: none;
-  background-color: var(--scribdown-color-accent);
-  -webkit-mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  -webkit-mask-position:
-    32px calc(var(--scribdown-tip-overshoot) - 4px),
-    94px calc(100% - var(--scribdown-tip-overshoot) + 4px),
-    calc(var(--scribdown-tip-overshoot) - 4px) 16px,
-    calc(100% - var(--scribdown-tip-overshoot) + 4px) 44px;
-  -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  -webkit-mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
-  mask-image:
-    var(--scribdown-brush-pencil-dash-horizontal), var(--scribdown-brush-pencil-dash-horizontal),
-    var(--scribdown-brush-pencil-dash-vertical), var(--scribdown-brush-pencil-dash-vertical);
-  mask-position:
-    32px calc(var(--scribdown-tip-overshoot) - 4px),
-    94px calc(100% - var(--scribdown-tip-overshoot) + 4px),
-    calc(var(--scribdown-tip-overshoot) - 4px) 16px,
-    calc(100% - var(--scribdown-tip-overshoot) + 4px) 44px;
-  mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
-  mask-size:
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-horizontal),
-    var(--scribdown-brush-pencil-line-tile-vertical),
-    var(--scribdown-brush-pencil-line-tile-vertical);
 }

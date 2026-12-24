@@ -1,6 +1,6 @@
 import {
-  hydrateMarkdown,
   mountMarkdownToolbar,
+  patchMarkdownHtml,
   renderMarkdown,
   withPreparedMarkdownForPrint
 } from "@scribdown/markdown-renderer";
@@ -10,7 +10,6 @@ import {
   SCRIBDOWN_MARKDOWN_CLASS_NAME,
   SCRIBDOWN_PAGE_CLASS_NAME
 } from "@scribdown/shared";
-import morphdom from "morphdom";
 import {
   getExtensionHostLocale,
   getExtensionLocalePreference,
@@ -170,24 +169,13 @@ export async function renderMarkdownToDocument(
   /** 当前 document 中承载正文的 article 节点（首次调用时创建）。 */
   const articleElement = ensureDocumentShell(title);
 
-  // 关键步骤：在游离节点上构建并 hydrate 新内容，使代码块包装等结构与现有 DOM 对齐，
-  // morphdom 才能逐节点比对而非按标签差异整块销毁重建。
-  /** 本轮新内容的游离快照节点；标签与 class 与 live 正文节点保持一致。 */
-  const incomingArticle = document.createElement("article");
-  incomingArticle.className = SCRIBDOWN_MARKDOWN_CLASS_NAME;
-  incomingArticle.innerHTML = renderedHtml;
-  // 关键步骤：清洗后再按源文档解析，保留本地文档合法相对路径生成的 file: 地址。
-  rewriteRelativeUrls(incomingArticle, sourceUrl);
-  hydrateMarkdown(incomingArticle);
-
-  // 关键步骤：增量更新正文 DOM，仅替换真正变化的节点。未变节点原地保留，
-  // 因此滚动位置、body 上的全屏 dialog 与图片加载状态都不会因刷新而丢失。
-  morphdom(articleElement, incomingArticle, { childrenOnly: true });
-
-  // 关键步骤：morphdom 同步属性会抹掉 hydration 运行时写入的图片加载状态类，
-  // 重新 hydrate 由渲染器内部依据真实加载结果纠正；各 hydrate 均带幂等守卫，
-  // 已处理过的节点会被跳过。
-  hydrateMarkdown(articleElement);
+  // 关键步骤：通过共享 patchMarkdownHtml 完成「游离容器改写相对 URL + 首次 hydrate → morphdom 增量合并 → 二次幂等 hydrate」。
+  patchMarkdownHtml(articleElement, renderedHtml, {
+    beforeHydrate: (incomingArticle) => {
+      // 关键步骤：清洗后再按源文档解析，保留本地文档合法相对路径生成的 file: 地址。
+      rewriteRelativeUrls(incomingArticle, sourceUrl);
+    }
+  });
 
   // 关键步骤：浏览器宿主下挂载浮动工具栏，并把语言选择保存到扩展全局存储。
   // mountMarkdownToolbar 幂等：会先清理旧实例，再依据最新标题重建目录。

@@ -1,0 +1,311 @@
+/* ImageRenderer：对齐原型「相纸白边 + 左上/右上半透明胶带」表现。
+   图片与两条胶带各自带确定性随机微倾斜（由 hydrateFrameBorders 写入 CSS 变量，纯 CSS 亦提供兜底错开）；
+   失败态隐藏胶带，通过 .scribdown-frame--cross-dashed（frame-cross.css）切换为直角朱色铅笔虚线出头框。 */
+.scribdown-markdown .scribdown-image-figure {
+  width: fit-content;
+  max-width: min(100%, 720px);
+  /* 上方留足呼吸空间，避免贴在顶角向外探出的宽胶带压到上一段文字。 */
+  margin: max(24px, calc(var(--scribdown-space-4) * var(--scribdown-density-spacing, 1) + 8px)) auto
+    calc(var(--scribdown-space-4) * var(--scribdown-density-spacing, 1));
+}
+
+.scribdown-markdown .scribdown-image-frame {
+  /* 关键步骤：图片微倾角（±0.45°）、两枚胶带的倾角（±12° 变化）、贴位微偏与蜡笔配色均由 --scribdown-rand 派生。
+     带单位字面量固定写在乘法左侧，规避 esbuild CSS 压缩器把 `* 2.5px` 错误折叠为 `/.4px` 导致整条 transform 失效。 */
+  --scribdown-image-rotate: calc(0.45deg * sin(13.7rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-left-rotate: calc(
+    -38deg + 12deg * cos(37.3rad * var(--scribdown-rand, 0.31))
+  );
+  --scribdown-image-tape-right-rotate: calc(
+    36deg + 12deg * sin(59.1rad * var(--scribdown-rand, 0.31))
+  );
+  --scribdown-image-tape-left-shift-x: calc(2.5px * sin(41.9rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-left-shift-y: calc(2px * cos(23.3rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-right-shift-x: calc(2.5px * cos(47.1rad * var(--scribdown-rand, 0.31)));
+  --scribdown-image-tape-right-shift-y: calc(2px * sin(29.3rad * var(--scribdown-rand, 0.31)));
+  /* 纯 CSS 分档阶跃：将 [0, 1) 随机因子映射到 6 档独立蜡笔色（左右胶带互补错配，不产生发灰混色）。 */
+  --scribdown-tape-step-1: clamp(0%, (var(--scribdown-rand, 0.31) - 0.1666) * 100000%, 100%);
+  --scribdown-tape-step-2: clamp(0%, (var(--scribdown-rand, 0.31) - 0.3333) * 100000%, 100%);
+  --scribdown-tape-step-3: clamp(0%, (var(--scribdown-rand, 0.31) - 0.5) * 100000%, 100%);
+  --scribdown-tape-step-4: clamp(0%, (var(--scribdown-rand, 0.31) - 0.6666) * 100000%, 100%);
+  --scribdown-tape-step-5: clamp(0%, (var(--scribdown-rand, 0.31) - 0.8333) * 100000%, 100%);
+  --scribdown-image-tape-left-color: color-mix(
+    in srgb,
+    var(--scribdown-color-crayon-clay) var(--scribdown-tape-step-5),
+    color-mix(
+      in srgb,
+      var(--scribdown-color-crayon-lilac) var(--scribdown-tape-step-4),
+      color-mix(
+        in srgb,
+        var(--scribdown-color-crayon-grass) var(--scribdown-tape-step-3),
+        color-mix(
+          in srgb,
+          var(--scribdown-color-crayon-blush) var(--scribdown-tape-step-2),
+          color-mix(
+            in srgb,
+            var(--scribdown-color-crayon-sky) var(--scribdown-tape-step-1),
+            var(--scribdown-color-crayon-sun)
+          )
+        )
+      )
+    )
+  );
+  --scribdown-image-tape-right-color: color-mix(
+    in srgb,
+    var(--scribdown-color-crayon-lilac) var(--scribdown-tape-step-5),
+    color-mix(
+      in srgb,
+      var(--scribdown-color-crayon-sun) var(--scribdown-tape-step-4),
+      color-mix(
+        in srgb,
+        var(--scribdown-color-crayon-sky) var(--scribdown-tape-step-3),
+        color-mix(
+          in srgb,
+          var(--scribdown-color-crayon-grass) var(--scribdown-tape-step-2),
+          color-mix(
+            in srgb,
+            var(--scribdown-color-crayon-clay) var(--scribdown-tape-step-1),
+            var(--scribdown-color-crayon-blush)
+          )
+        )
+      )
+    )
+  );
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 8px;
+  overflow: visible;
+  background-color: var(--scribdown-color-surface);
+  border: 1px solid color-mix(in srgb, var(--scribdown-color-border) 32%, transparent);
+  border-radius: 2px;
+  box-shadow: var(--scribdown-photo-shadow);
+  transition: box-shadow var(--scribdown-duration-base) var(--scribdown-easing-standard);
+  @media screen {
+    transform: rotate(var(--scribdown-image-rotate));
+  }
+}
+
+/* 纯 CSS 兜底：未经过 hydration 时，按相邻图序覆盖 6 档不同默认随机因子，呈现不同胶带色彩与角度。 */
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 1)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.08;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 2)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.24;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 3)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.41;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 4)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.58;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n + 5)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.75;
+}
+
+.scribdown-markdown
+  .scribdown-image-figure:nth-of-type(6n)
+  .scribdown-image-frame:not([data-scribdown-frame-seed]) {
+  --scribdown-rand: 0.92;
+}
+
+.scribdown-markdown .scribdown-image-frame:hover {
+  box-shadow:
+    0 2px 6px rgba(58, 53, 46, 0.12),
+    0 12px 24px -10px rgba(58, 53, 46, 0.34);
+}
+
+/* 左上角与右上角半透明纸胶带：仅作用于非失败态，失败态让位给 .scribdown-frame--cross-dashed::after。 */
+.scribdown-markdown .scribdown-image-frame:not(.scribdown-image-frame--failed)::before,
+.scribdown-markdown .scribdown-image-frame:not(.scribdown-image-frame--failed)::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  z-index: 3;
+  width: clamp(48px, 15%, 68px);
+  height: 22px;
+  pointer-events: none;
+  opacity: var(--scribdown-tape-opacity);
+  clip-path: polygon(
+    0 12%,
+    4% 0,
+    96% 0,
+    100% 14%,
+    97% 32%,
+    100% 50%,
+    97% 68%,
+    100% 86%,
+    96% 100%,
+    4% 100%,
+    0 88%,
+    3% 70%,
+    0 50%,
+    3% 30%
+  );
+}
+
+.scribdown-markdown .scribdown-image-frame:not(.scribdown-image-frame--failed)::before {
+  left: -21px;
+  background-color: var(--scribdown-image-tape-left-color);
+  transform: translate(
+      var(--scribdown-image-tape-left-shift-x),
+      var(--scribdown-image-tape-left-shift-y)
+    )
+    rotate(var(--scribdown-image-tape-left-rotate));
+}
+
+.scribdown-markdown .scribdown-image-frame:not(.scribdown-image-frame--failed)::after {
+  right: -21px;
+  background-color: var(--scribdown-image-tape-right-color);
+  transform: translate(
+      var(--scribdown-image-tape-right-shift-x),
+      var(--scribdown-image-tape-right-shift-y)
+    )
+    rotate(var(--scribdown-image-tape-right-rotate));
+}
+
+.scribdown-markdown .scribdown-image-frame > img {
+  display: block;
+  border-radius: 1px;
+}
+
+/* 保留图片的自然尺寸和 HTML 指定的宽度，容器较窄时才缩小。 */
+.scribdown-markdown img:not(svg img, .katex img) {
+  max-width: min(100%, 720px);
+}
+
+.scribdown-markdown img:not(svg img, .katex img, [height]),
+.scribdown-markdown img[width]:not(svg img, .katex img) {
+  height: auto;
+}
+
+.scribdown-markdown .scribdown-image {
+  background: color-mix(in srgb, var(--scribdown-color-surface) 86%, transparent);
+  border: 0;
+  box-shadow: none;
+  cursor: zoom-in;
+}
+
+.scribdown-markdown .scribdown-image:focus-visible {
+  outline: var(--scribdown-focus-outline);
+  outline-offset: 4px;
+}
+
+.scribdown-markdown a .scribdown-image {
+  cursor: pointer;
+}
+
+/* 图注：手写体、石墨次要色，对齐原型。 */
+.scribdown-markdown .scribdown-image-caption {
+  margin-top: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1) + 4px);
+  color: var(--scribdown-color-text-secondary);
+  font-family: var(--scribdown-font-hand);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.scribdown-markdown .scribdown-image-figure + p:has(> em:only-child) {
+  width: min(100%, 720px);
+  margin: calc(0px - var(--scribdown-space-1)) auto
+    calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
+  color: var(--scribdown-color-text-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.scribdown-markdown .scribdown-image-fallback {
+  display: none;
+}
+
+.scribdown-markdown .scribdown-image-figure:has(.scribdown-image-frame--failed),
+.scribdown-markdown .scribdown-image-frame--failed {
+  width: 100%;
+}
+
+/* 失败态：取消相纸倾斜与胶带，由 .scribdown-frame--cross-dashed（frame-cross.css）绘出直角朱色铅笔虚线出头框。 */
+.scribdown-markdown .scribdown-image-frame--failed {
+  --scribdown-cross-overshoot: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 144px;
+  padding: var(--scribdown-space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.scribdown-markdown .scribdown-image-frame--failed:hover {
+  box-shadow: none;
+}
+
+.scribdown-markdown .scribdown-image-frame--failed::before {
+  content: none;
+}
+
+.scribdown-markdown .scribdown-image-frame--failed .scribdown-image {
+  display: none;
+}
+
+.scribdown-markdown .scribdown-image-frame--failed .scribdown-image-fallback {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  max-width: 100%;
+  color: var(--scribdown-color-text-primary);
+  text-align: center;
+}
+
+/* 图标绘制见 fallback-icon.css，这里只负责与标题的间距。 */
+.scribdown-markdown .scribdown-image-fallback-icon {
+  margin-bottom: calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
+}
+
+.scribdown-markdown .scribdown-image-fallback-text {
+  font-family: var(--scribdown-font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.scribdown-markdown .scribdown-image-fallback-source {
+  max-width: 100%;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  color: var(--scribdown-color-text-secondary);
+  font-family: var(--scribdown-font-code);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.scribdown-markdown :not(.scribdown-image-frame) > img {
+  background: var(--scribdown-color-surface);
+  border-radius: 2px;
+}

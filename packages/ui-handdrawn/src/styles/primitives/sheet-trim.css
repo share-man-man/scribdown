@@ -1,0 +1,104 @@
+/* ─── 画纸壳层装饰原语：动画用纸定位孔 + 四角水色铅笔构图角线 ─────────
+   供正文纸张（.scribdown-markdown）与浏览器扩展 Popup 共同复用。 */
+.scribdown-sheet-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 顶部居中三枚动画用纸定位孔（左圆孔 + 中长槽 + 右圆孔），孔底透出桌面底色并带微内凹阴影。 */
+.scribdown-sheet-pegs {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.scribdown-sheet-pegs > i {
+  display: block;
+  background: var(--scribdown-color-bg);
+  box-shadow: var(--scribdown-peg-shadow);
+}
+
+.scribdown-sheet-peg-hole {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.scribdown-sheet-peg-slot {
+  width: 32px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+/* 四角水色铅笔构图角线：复用单枚 pencil-trim-corner.svg，CSS 镜像至四角。 */
+.scribdown-sheet-trim {
+  position: absolute;
+  display: block;
+  width: 22px;
+  height: 22px;
+  background-color: var(--scribdown-color-link);
+  opacity: 0.55;
+  -webkit-mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+  mask: var(--scribdown-brush-pencil-trim-corner) center / 100% 100% no-repeat;
+}
+
+.scribdown-sheet-trim--tl {
+  top: 10px;
+  left: 10px;
+}
+
+.scribdown-sheet-trim--tr {
+  top: 10px;
+  right: 10px;
+  transform: scaleX(-1);
+}
+
+.scribdown-sheet-trim--bl {
+  bottom: 10px;
+  left: 10px;
+  transform: scaleY(-1);
+}
+
+.scribdown-sheet-trim--br {
+  bottom: 10px;
+  right: 10px;
+  transform: scale(-1, -1);
+}
+
+@media screen and (max-width: 520px) {
+  .scribdown-sheet-pegs {
+    top: 12px;
+    gap: 24px;
+  }
+
+  .scribdown-sheet-trim {
+    width: 16px;
+    height: 16px;
+  }
+
+  .scribdown-sheet-trim--tl {
+    top: 7px;
+    left: 7px;
+  }
+
+  .scribdown-sheet-trim--tr {
+    top: 7px;
+    right: 7px;
+  }
+
+  .scribdown-sheet-trim--bl {
+    bottom: 7px;
+    left: 7px;
+  }
+
+  .scribdown-sheet-trim--br {
+    bottom: 7px;
+    right: 7px;
+  }
+}

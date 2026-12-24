@@ -1,0 +1,180 @@
+/* ImageViewer：运行时注入的全图查看层，顶栏视觉与交互控件完全对齐 Mermaid 全屏查看器。 */
+.scribdown-image-viewer {
+  /* 与 Mermaid 全屏查看器共用紧凑顶栏控件尺寸，释放更多纵向画面空间。 */
+  --scribdown-image-viewer-ink: var(--scribdown-color-link);
+  --scribdown-viewer-control-size: 28px;
+  --scribdown-viewer-control-font-size: 14px;
+  --scribdown-viewer-zoom-value-min-width: 46px;
+  --scribdown-viewer-zoom-value-font-size: 12px;
+
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--scribdown-viewer-backdrop);
+  color: var(--scribdown-color-text-primary);
+}
+
+.scribdown-image-viewer:not([open]) {
+  display: none;
+}
+
+.scribdown-image-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.scribdown-image-viewer::backdrop {
+  background: var(--scribdown-viewer-backdrop);
+  backdrop-filter: blur(2px);
+}
+
+/* 顶栏对齐 Mermaid 全屏头：斜排线底纹与铅笔虚线底缘由 primitives/chrome-bar.css 统一提供。 */
+.scribdown-image-viewer__chrome {
+  --scribdown-chrome-ink: var(--scribdown-image-viewer-ink);
+  --scribdown-chrome-hatch-fill: color-mix(
+    in srgb,
+    var(--scribdown-image-viewer-ink) 28%,
+    transparent
+  );
+
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--scribdown-space-2);
+  align-items: center;
+  padding: 6px var(--scribdown-space-3);
+  box-shadow: none;
+}
+
+/* 左侧标题与提示横向单行排布并垫柔和纸底，压低顶栏高度同时确保文字在斜排线上锐利可读。 */
+.scribdown-image-viewer__caption-group {
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 90%, transparent);
+}
+
+.scribdown-image-viewer__caption {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--scribdown-image-viewer-ink);
+  font-family: var(--scribdown-font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scribdown-image-viewer__hint {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--scribdown-color-text-secondary);
+  font-family: var(--scribdown-font-code);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0.82;
+}
+
+/* 右侧控件组对齐 Mermaid 全屏头的紧凑间距、9-slice 铅笔圆角边框与水色墨色体系。 */
+.scribdown-image-viewer__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 相邻控件错开九宫格平铺相位，呈现自然手绘差异。 */
+.scribdown-image-viewer__controls > :nth-child(even) {
+  --scribdown-rand: 0.61;
+}
+
+.scribdown-image-viewer__controls > :nth-child(3n) {
+  --scribdown-rand: 0.83;
+}
+
+.scribdown-image-viewer__controls > .scribdown-frame--pencil-compact {
+  --scribdown-frame-edge-color: var(--scribdown-image-viewer-ink);
+  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  color: var(--scribdown-image-viewer-ink);
+}
+
+.scribdown-image-viewer__controls .scribdown-image-viewer__button--close {
+  --scribdown-frame-edge-color: var(--scribdown-color-danger);
+  color: var(--scribdown-color-danger);
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 82%,
+    var(--scribdown-color-danger) 18%
+  );
+}
+
+.scribdown-image-viewer__viewport {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  /* safe center：图片尺寸 ≤ 视口时居中；溢出时自动退化为 start，避免裁掉头部不可滚动。 */
+  align-items: safe center;
+  justify-content: safe center;
+  /* 全屏收窄留白至 8px 且取消双侧固定滚动条槽，让图片可紧贴视口边界撑满展示。 */
+  padding: var(--scribdown-space-2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+  touch-action: none;
+}
+
+.scribdown-image-viewer--zoomed .scribdown-image-viewer__viewport {
+  cursor: grab;
+}
+
+.scribdown-image-viewer--zoomed.scribdown-image-viewer--dragging .scribdown-image-viewer__viewport {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.scribdown-image-viewer__image {
+  flex: 0 0 auto;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  background: var(--scribdown-color-surface);
+  border-radius: 4px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.scribdown-image-viewer--dragging .scribdown-image-viewer__image {
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .scribdown-image-viewer__hint {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .scribdown-image-viewer__chrome {
+    padding: 5px 10px;
+  }
+
+  .scribdown-image-viewer__viewport {
+    padding: var(--scribdown-space-1);
+  }
+}

@@ -150,47 +150,12 @@ body {
   display: block;
 }
 
-/* 复用 @scribdown/ui-handdrawn 的麦穗蜡笔宽色带（与正文 h1 标题高亮一脉相承）。 */
+/* 复用 primitives/crayon-effects.css 的 .scribdown-crayon-band 麦穗蜡笔宽色带。 */
 .home-hero__mark {
   position: relative;
   display: inline-block;
   isolation: isolate;
   padding: 0 0.08em;
-}
-
-.home-hero__mark::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -0.14em;
-  right: -0.18em;
-  bottom: 0.04em;
-  height: 0.44em;
-  pointer-events: none;
-  background-color: var(--scribdown-color-crayon-sun);
-  opacity: var(--scribdown-crayon-under-opacity);
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  -webkit-mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  -webkit-mask-repeat: no-repeat, repeat-x;
-  -webkit-mask-position:
-    0 0,
-    0 0;
-  -webkit-mask-composite: source-in, source-over;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
-    var(--scribdown-brush-crayon-band-horizontal);
-  mask-size:
-    100% 100%,
-    var(--scribdown-brush-crayon-band-tile-width) 100%;
-  mask-repeat: no-repeat, repeat-x;
-  mask-position:
-    0 0,
-    0 0;
-  mask-composite: intersect, add;
 }
 
 .home-hero__lead {
@@ -208,7 +173,7 @@ body {
   gap: 0.85rem;
 }
 
-/* ── 复用 frame.css 统一九宫格铅笔圆角边框（.scribdown-frame--pencil-compact）+ crayon-stroke 蜡笔背景 ── */
+/* ── 复用 frame.css（.scribdown-frame--pencil-compact）+ crayon-effects.css（.scribdown-crayon-stroke--after）── */
 .home-sketch-btn {
   --home-btn-stroke: color-mix(
     in srgb,
@@ -217,9 +182,13 @@ body {
   );
   /* 蜡笔涂抹色：次按钮悬停/按下用灰青蜡笔，主按钮与激活标签在下方覆写为草绿蜡笔。 */
   --home-btn-crayon: var(--scribdown-color-crayon-sky);
-  /* 九宫格铅笔边框由 frame.css 绘于 ::before，此处仅注入边框色与贴边内缩。 */
+  /* 九宫格铅笔边框由 frame.css 绘于 ::before，蜡笔底由 crayon-effects.css 绘于 ::after。 */
   --scribdown-frame-edge-color: var(--home-btn-stroke);
   --scribdown-frame-inset: 0;
+  --scribdown-crayon-stroke-inset: 3px;
+  --scribdown-crayon-stroke-color: var(--home-btn-crayon);
+  --scribdown-crayon-stroke-hover-opacity: calc(var(--scribdown-crayon-under-opacity) * 0.62);
+
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -243,34 +212,9 @@ body {
     color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
 }
 
-/* 关键步骤：按钮背景统一复用 crayon-stroke 蜡笔涂抹资产（内收 3px 落在铅笔边框内侧），
-   默认态透明露纸，悬停/激活与主按钮通过不透明度与蜡笔色板呈现层级，不使用纯色平铺底。 */
-.home-sketch-btn::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--home-btn-crayon);
-  opacity: 0;
-  -webkit-mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-crayon-stroke) center / 100% 100% no-repeat;
-  transition:
-    background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard),
-    opacity var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
 /* 关键步骤：九宫格铅笔圆角边框形状由 frame.css 统一绘制，此处仅补边框色切换过渡。 */
 .home-sketch-btn::before {
   transition: background-color var(--scribdown-duration-fast) var(--scribdown-easing-standard);
-}
-
-.home-sketch-btn:not(.home-sketch-btn--primary):hover::after {
-  opacity: calc(var(--scribdown-crayon-under-opacity) * 0.62);
-}
-
-.home-sketch-btn:not(.home-sketch-btn--primary):active::after {
-  opacity: var(--scribdown-crayon-under-opacity);
 }
 
 .home-sketch-btn:hover {
@@ -284,8 +228,8 @@ body {
 }
 
 .home-sketch-btn:focus-visible {
-  outline: 1.5px dashed var(--scribdown-color-link);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 .home-sketch-btn--lg {
@@ -302,11 +246,9 @@ body {
 .home-sketch-btn--primary {
   --home-btn-crayon: var(--scribdown-color-crayon-grass);
   --home-btn-stroke: var(--scribdown-color-accent);
+  --scribdown-crayon-stroke-opacity: var(--scribdown-crayon-under-opacity);
+  --scribdown-crayon-stroke-hover-opacity: 1;
   color: var(--scribdown-color-text-primary);
-}
-
-.home-sketch-btn--primary::after {
-  opacity: var(--scribdown-crayon-under-opacity);
 }
 
 .home-sketch-btn--primary:hover {
@@ -316,10 +258,6 @@ body {
     var(--scribdown-color-text-primary)
   );
   color: var(--scribdown-color-text-primary);
-}
-
-.home-sketch-btn--primary:hover::after {
-  opacity: 1;
 }
 
 .home-sketch-icon {
@@ -348,50 +286,23 @@ body {
   z-index: 3;
 }
 
-.home-hero-demo__chrome {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 60px 1fr 60px;
-  align-items: center;
-  padding: 0.5rem 0.95rem;
-  background: var(--scribdown-color-surface);
-}
-
-/* 顶栏斜排线底纹：与代码块 / 表格 / Mermaid 顶栏共用 pencil-hatch 资产。 */
-.home-hero-demo__chrome::before,
-.home-playground__bar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: color-mix(in srgb, var(--scribdown-color-accent) 26%, transparent);
-  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
-    repeat;
-  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
-}
-
-/* 顶栏底部分隔线：复用 pencil-dash-horizontal 资产，替代原生 CSS 虚线。 */
-.home-hero-demo__chrome::after,
-.home-playground__bar::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: -4px;
-  left: 0;
-  z-index: 2;
-  height: 8px;
-  pointer-events: none;
-  background-color: color-mix(
+/* 顶栏斜排线底纹与底部铅笔虚线统一复用 primitives/chrome-bar.css 的 .scribdown-chrome-bar。 */
+.home-hero-demo__chrome,
+.home-playground__bar {
+  --scribdown-chrome-hatch-fill: color-mix(in srgb, var(--scribdown-color-accent) 26%, transparent);
+  --scribdown-chrome-divider-color: color-mix(
     in srgb,
     var(--scribdown-color-accent) 46%,
     var(--scribdown-color-border)
   );
-  -webkit-mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
-    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
-  mask: var(--scribdown-brush-pencil-dash-horizontal) 0 center /
-    var(--scribdown-brush-pencil-line-tile-horizontal) repeat-x;
+  --scribdown-chrome-divider-z-index: 2;
+}
+
+.home-hero-demo__chrome {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
 }
 
 .home-stage__dots {
@@ -414,46 +325,20 @@ body {
   mask: var(--scribdown-brush-pen-list-bullet-2) center / contain no-repeat;
 }
 
-/* 窗口标题 / 文件名标签：与代码块语言标签共用 pencil-ring 铅笔圈注资产 + 椭圆宣纸托底。 */
+/* 窗口标题 / 文件名标签：复用 primitives/chrome-bar.css 的 .scribdown-ring-badge。 */
 .home-hero-demo__address,
 .home-playground__file {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 14px;
-  border-radius: 50%;
-  background: transparent;
-  font-family: var(--scribdown-font-code);
-  white-space: nowrap;
-}
-
-.home-hero-demo__address::after,
-.home-playground__file::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 50%;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
-}
-
-.home-hero-demo__address::before,
-.home-playground__file::before {
-  content: "";
-  position: absolute;
-  inset: -3px -3px -2px -3px;
-  z-index: 1;
-  pointer-events: none;
-  background-color: color-mix(
+  --scribdown-badge-bg: color-mix(in srgb, var(--scribdown-color-surface) 92%, transparent);
+  --scribdown-badge-ring-color: color-mix(
     in srgb,
     var(--scribdown-color-accent) 62%,
     var(--scribdown-color-border)
   );
-  -webkit-mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
-  mask: var(--scribdown-brush-pencil-ring) center / 100% 100% no-repeat;
+  min-height: 0;
+  padding: 2px 14px;
+  font-family: var(--scribdown-font-code);
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .home-hero-demo__address {
@@ -852,8 +737,8 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  /* 关键步骤：高于目录侧栏（9001）与工具栏（9000），侧栏展开时仍可点击返回。 */
-  z-index: 9002;
+  /* 关键步骤：高于目录侧栏（--scribdown-z-toc）与工具栏（--scribdown-z-toolbar），侧栏展开时仍可点击返回。 */
+  z-index: var(--scribdown-z-host-overlay, 9002);
   padding: 4px 12px;
   border: 1.5px solid var(--scribdown-color-border);
   /* 贴左上角，仅右下角需要圆角收口。 */
@@ -873,8 +758,8 @@ body {
 }
 
 .render-preview__back:focus-visible {
-  outline: 2px solid var(--scribdown-color-accent);
-  outline-offset: 2px;
+  outline: var(--scribdown-focus-outline);
+  outline-offset: var(--scribdown-focus-outline-offset);
 }
 
 .render-preview__status {

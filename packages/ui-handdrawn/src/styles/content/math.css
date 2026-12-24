@@ -1,0 +1,125 @@
+/*
+ * 数学公式：KaTeX 排版样式与字体随包提供，宿主无需联网加载。
+ * 构建工具会把 katex.min.css 中 url() 引用的字体复制为本地资源。
+ */
+@import "katex/dist/katex.min.css";
+
+/* 行内公式跟随正文字号，避免 KaTeX 默认 1.21em 放大破坏行高。 */
+.scribdown-markdown .scribdown-math--inline .katex {
+  font-size: 1.1em;
+}
+
+/* 块级公式：复制按钮固定在右上角，超宽公式在内部容器横向滚动。 */
+.scribdown-markdown .scribdown-math--display {
+  position: relative;
+  margin: 0 0 calc(var(--scribdown-space-3) * var(--scribdown-density-spacing, 1));
+}
+
+.scribdown-markdown .scribdown-math__scroll {
+  padding-block: var(--scribdown-space-1);
+  @media screen {
+    /* 滚动区右端留出复制按钮的位置。 */
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-right: 44px;
+  }
+}
+
+.scribdown-markdown .scribdown-math__scroll > .katex-display {
+  margin: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1)) 0;
+}
+
+/* 复制按钮：复用通用 .scribdown-copy-button 的手绘轮廓与图标，与表格/代码块对齐。 */
+.scribdown-markdown .scribdown-math__copy {
+  position: absolute;
+  z-index: 4;
+  top: 6px;
+  right: 6px;
+  opacity: 0;
+  color: var(--scribdown-color-accent);
+  pointer-events: none;
+}
+
+.scribdown-markdown .scribdown-math--error > .scribdown-math__copy {
+  color: var(--scribdown-color-danger);
+}
+
+/* 鼠标进入公式或键盘焦点进入时展示；复制反馈期间保持可见。 */
+.scribdown-markdown .scribdown-math--display:hover > .scribdown-math__copy,
+.scribdown-markdown .scribdown-math--display:focus-within > .scribdown-math__copy,
+.scribdown-markdown .scribdown-math__copy[data-scribdown-copied="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .scribdown-markdown .scribdown-math__copy {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* 行内解析失败：纯 CSS 朱色铅笔虚线带（pencil-dash-horizontal 叠加朱色虚线渐变）+ box-decoration-break: clone，
+   跨行折行自然贴合每行底缘，零伪元素、零 JS。 */
+.scribdown-markdown .scribdown-math--error.scribdown-math--inline {
+  --scribdown-math-inline-phase: calc(-200px * var(--scribdown-rand, 0.23));
+
+  padding: 0 0.14em 0.16em;
+  font-family: var(--scribdown-font-code);
+  color: var(--scribdown-color-danger);
+  text-decoration: none;
+  cursor: help;
+  background-image:
+    var(--scribdown-brush-pencil-dash-horizontal),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--scribdown-color-danger) 82%, transparent) 0 7px,
+      transparent 7px 12px
+    );
+  background-blend-mode: soft-light, normal;
+  background-repeat: repeat-x, repeat-x;
+  background-position:
+    var(--scribdown-math-inline-phase) calc(100% - 0.5px),
+    var(--scribdown-math-inline-phase) calc(100% - 1px);
+  background-size:
+    200px 4px,
+    12px 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 块级解析失败：朱色直角铅笔虚线出头框由 .scribdown-frame--cross-dashed（frame-cross.css）统一提供。 */
+.scribdown-markdown .scribdown-math--error.scribdown-math--display {
+  --scribdown-cross-overshoot: 4px;
+
+  position: relative;
+  padding: var(--scribdown-space-2) var(--scribdown-space-3);
+  margin: var(--scribdown-cross-overshoot) 0
+    calc(
+      var(--scribdown-space-3) * var(--scribdown-density-spacing, 1) +
+        var(--scribdown-cross-overshoot)
+    );
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.scribdown-markdown .scribdown-math--error .scribdown-math__source {
+  display: block;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  background-image: none;
+  box-shadow: none;
+  color: var(--scribdown-color-text-primary);
+  white-space: pre;
+}
+
+.scribdown-markdown .scribdown-math__message {
+  margin: calc(var(--scribdown-space-1) * var(--scribdown-density-spacing, 1)) 0 0;
+  color: var(--scribdown-color-danger);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}

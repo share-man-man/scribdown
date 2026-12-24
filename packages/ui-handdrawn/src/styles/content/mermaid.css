@@ -1,0 +1,350 @@
+/* MermaidBlock：复用 .scribdown-frame 钢笔圆角九宫格外框、.scribdown-chrome-bar 斜排线顶栏、
+   .scribdown-ring-badge 圈注标签与 viewer-controls.css 紧凑铅笔按钮组，以赭土墨色区分代码块与表格。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid {
+  /* 图表专用墨色控制描边，并跟随深浅主题切换。 */
+  --scribdown-frame-edge-color: var(--scribdown-color-diagram-ink);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0;
+  background: var(--scribdown-color-surface);
+  border: 0;
+  border-radius: var(--scribdown-frame-radius);
+  box-shadow: none;
+  /* 微倾角由统一随机因子 --scribdown-rand 派生（带单位常量置左，规避 esbuild 压缩 bug）。 */
+  transform: rotate(calc(0.22deg * sin(17.9rad * var(--scribdown-rand, 0.19))));
+  width: min(100%, 720px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 正文统一管理首尾间距，图表之间沿用组件留白。 */
+:where(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid {
+  margin: 32px auto 36px;
+}
+
+/* 笔触盖在图表画布上，避免内部定位元素遮住边框；点击仍穿透装饰层。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid::after {
+  z-index: 1;
+}
+
+/* 顶部 chrome：斜排线底纹与铅笔虚线底缘由 primitives/chrome-bar.css 统一提供。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__chrome {
+  --scribdown-chrome-ink: var(--scribdown-color-diagram-ink);
+  --scribdown-chrome-divider-offset: var(--scribdown-frame-offset-top, 0px);
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scribdown-space-2);
+  padding: 6px var(--scribdown-space-3);
+}
+
+/* 左侧 Mermaid 标签：铅笔圈注与排版由 primitives/chrome-bar.css 的 .scribdown-ring-badge 提供，此处注入图表墨色与圈注微旋。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__label {
+  --scribdown-badge-ink: var(--scribdown-color-diagram-ink);
+  --scribdown-badge-ring-rotate: calc(5.5deg * sin(33.1rad * var(--scribdown-rand, 0.19)));
+  --scribdown-badge-ring-shift-y: calc(0.7px * cos(47.3rad * var(--scribdown-rand, 0.19)));
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Mermaid 操作按钮组：几何结构与铅笔圆角边框直接复用 viewer-controls.css 的 .scribdown-frame--pencil-compact，
+   此处仅注入赭土图表墨色与相邻按钮随机相位。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  > .scribdown-frame--pencil-compact {
+  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+  color: var(--scribdown-color-diagram-ink);
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  > .scribdown-viewer-control-button:nth-child(even) {
+  --scribdown-rand: 0.63;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls
+  .scribdown-viewer-control-button:focus-visible {
+  outline: var(--scribdown-focus-outline);
+  outline-offset: -2px;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__controls::-webkit-scrollbar {
+  display: none;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__body {
+  /* 正文场景的高度上下限：矮扁图表收缩到合适高度，高图封顶不撑爆阅读视口。 */
+  --scribdown-mermaid-body-min-height: 112px;
+  --scribdown-mermaid-body-max-height: clamp(280px, 50vh, 480px);
+  position: relative;
+  padding: var(--scribdown-space-5);
+  box-sizing: border-box;
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 94%,
+    var(--scribdown-color-border) 6%
+  );
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  min-height: var(--scribdown-mermaid-body-height, min(50vh, 480px));
+  @media screen {
+    /* 阅读视口中放大后可以滚动到画布两端；运行时按图表高宽比收紧矮图高度。 */
+    height: var(--scribdown-mermaid-body-height, var(--scribdown-mermaid-body-max-height));
+    min-height: var(--scribdown-mermaid-body-min-height);
+    max-height: var(--scribdown-mermaid-body-max-height);
+    overflow: auto;
+    overscroll-behavior: auto;
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+/* 全屏按钮沿用工具按钮尺寸，图标跟随 currentColor。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fullscreen {
+  opacity: 0.88;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fullscreen svg,
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid__fullscreen
+  .scribdown-ui-icon {
+  display: block;
+  --scribdown-ui-icon-size: 15px;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__canvas {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  user-select: text;
+}
+
+/* SVG 尺寸由运行时 canvas 统一控制，选择模式下保留文本选择能力。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__canvas > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid--drag-mode
+  .scribdown-mermaid__body {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid--drag-mode
+  .scribdown-mermaid__canvas {
+  user-select: none;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid--dragging
+  .scribdown-mermaid__body {
+  cursor: grabbing;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid--dragging
+  .scribdown-mermaid__canvas {
+  pointer-events: none;
+}
+
+/* Loading 态：复用铅笔斜排线资产（pencil-hatch）作为手绘骨架屏占位脉冲。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid--loading
+  .scribdown-mermaid__canvas {
+  width: 100%;
+  min-height: 180px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--scribdown-color-diagram-ink) 32%, transparent);
+  -webkit-mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile)
+    repeat;
+  mask: var(--scribdown-brush-pencil-hatch) 0 0 / var(--scribdown-brush-pencil-hatch-tile) repeat;
+  animation: scribdown-mermaid-loading 1.8s ease-in-out infinite;
+}
+
+@keyframes scribdown-mermaid-loading {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+/* 失败态：替换 canvas 为错误说明 + 源码块。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer)
+  .scribdown-mermaid--failed
+  .scribdown-mermaid__body {
+  height: auto;
+  min-height: 160px;
+  background: color-mix(in srgb, var(--scribdown-color-surface) 88%, transparent);
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--scribdown-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 4px 4px;
+  color: var(--scribdown-color-text-primary);
+  text-align: center;
+}
+
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) .scribdown-mermaid__fallback-text {
+  display: grid;
+  justify-items: center;
+  gap: var(--scribdown-space-2);
+  margin: 0;
+  font-family: var(--scribdown-font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* 失败态错误说明与源码块：直角铅笔虚线出头框与蜡笔平涂背景由 frame-cross.css / crayon-effects.css 提供。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) pre.scribdown-mermaid__fallback-source,
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) p.scribdown-mermaid__fallback-source {
+  --scribdown-cross-overshoot: 4px;
+  --scribdown-cross-color: var(--scribdown-color-danger);
+  --scribdown-crayon-wash-color: var(--scribdown-color-crayon-blush);
+  --scribdown-crayon-wash-phase-x: calc(-160px * var(--scribdown-rand, 0.31));
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 13px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--scribdown-color-text-primary);
+  font-family: var(--scribdown-font-code);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 原始源码块改用赭土铅笔虚线 + 陶土蜡笔淡底并错开相位，与上方朱色错误说明拉开层级。 */
+:is(.scribdown-markdown, .scribdown-mermaid-viewer) pre.scribdown-mermaid__fallback-source {
+  --scribdown-cross-phase-shift: 63px;
+  --scribdown-cross-color: var(--scribdown-color-diagram-ink);
+  --scribdown-crayon-wash-color: var(--scribdown-color-crayon-clay);
+  --scribdown-crayon-wash-phase-x: calc(-160px * var(--scribdown-rand, 0.31) + 63px);
+  color: color-mix(
+    in srgb,
+    var(--scribdown-color-text-primary) 82%,
+    var(--scribdown-color-text-secondary)
+  );
+}
+
+/* MermaidViewer：mermaid 全屏查看器，与图片全屏查看器共享紧凑顶栏高度与极窄视口留白。 */
+.scribdown-mermaid-viewer {
+  /* 全屏复用紧凑控件尺寸（与图片全屏头保持同高），释放更多图表画布空间。 */
+  --scribdown-viewer-control-size: 28px;
+  --scribdown-viewer-control-font-size: 14px;
+  --scribdown-viewer-zoom-value-min-width: 46px;
+  --scribdown-viewer-zoom-value-font-size: 12px;
+
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--scribdown-viewer-backdrop);
+  color: var(--scribdown-color-text-primary);
+}
+
+.scribdown-mermaid-viewer:not([open]) {
+  display: none;
+}
+
+.scribdown-mermaid-viewer[open] {
+  display: block;
+}
+
+.scribdown-mermaid-viewer::backdrop {
+  background: var(--scribdown-viewer-backdrop);
+  backdrop-filter: blur(2px);
+}
+
+/* 同一图表组件的全屏布局：只覆盖容器尺寸和视觉，不定义另一套交互状态。 */
+.scribdown-mermaid-viewer > .scribdown-mermaid {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  --scribdown-frame-corner-cut: -4px;
+  --scribdown-frame-corner-size: 0px;
+  box-shadow: none;
+  transform: none;
+  background: transparent;
+}
+
+.scribdown-mermaid-viewer .scribdown-mermaid__chrome {
+  padding: 6px var(--scribdown-space-3);
+  background: var(--scribdown-color-surface);
+}
+
+.scribdown-mermaid-viewer .scribdown-mermaid__label {
+  min-height: 24px;
+  padding: 1px 13px;
+  font-size: 14px;
+}
+
+.scribdown-mermaid-viewer .scribdown-mermaid__body {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  /* 全屏收窄留白至 8px 且取消双侧固定滚动条槽，让纯矢量图表可宽/高贴满视口。 */
+  padding: var(--scribdown-space-2);
+  background: transparent;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+
+.scribdown-mermaid-viewer .scribdown-mermaid__canvas {
+  background: var(--scribdown-color-surface);
+  border-radius: 4px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+}
+
+.scribdown-mermaid-viewer__button--close {
+  --scribdown-frame-edge-color: var(--scribdown-color-danger);
+  color: var(--scribdown-color-danger);
+  background: color-mix(
+    in srgb,
+    var(--scribdown-color-surface) 82%,
+    var(--scribdown-color-danger) 18%
+  );
+}

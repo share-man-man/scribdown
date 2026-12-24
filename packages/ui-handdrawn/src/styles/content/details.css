@@ -1,0 +1,38 @@
+/* 内容折叠块：用户在 Markdown 中手写的原生 <details>（与 ::: details 容器），
+   直角铅笔实线出头框由 .scribdown-frame--cross-pencil（frame-cross.css）统一提供。 */
+.scribdown-markdown .scribdown-details {
+  --scribdown-cross-overshoot: var(--scribdown-brush-pencil-overshoot);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: var(--scribdown-cross-overshoot) 0
+    calc(
+      var(--scribdown-space-3) * var(--scribdown-density-spacing, 1) +
+        var(--scribdown-cross-overshoot)
+    );
+  padding: 10px 16px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.scribdown-markdown .scribdown-details[open] {
+  padding-bottom: var(--scribdown-space-3);
+}
+
+/* 展开 / 收起箭头复用目录的手绘图标，由 disclosure.css 的 .scribdown-disclosure-summary 提供。 */
+.scribdown-markdown .scribdown-details > summary {
+  font-family: var(--scribdown-font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.scribdown-markdown .scribdown-details > summary + * {
+  margin-top: calc(var(--scribdown-space-2) * var(--scribdown-density-spacing, 1));
+}
+
+.scribdown-markdown .scribdown-details > :last-child {
+  margin-bottom: 0;
+}
