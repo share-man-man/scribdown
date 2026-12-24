@@ -274,24 +274,29 @@
 
       /* 标题下划线：宽色带横向平铺，随文字长度自动重复；两端用渐变收锋，避免平铺切口 */
       .btitle,
-      .md h1,
-      .md h2 {
+      .md :is(h1, h2, h3, h4, h5) {
         position: relative;
         isolation: isolate;
         width: fit-content;
       }
-      :is(.btitle, .md h1, .md h2)::before {
+      :is(.btitle, .md :is(h1, h2, h3, h4, h5))::before {
         content: "";
         position: absolute;
         z-index: -1;
-        left: -8px;
-        right: -12px;
+        left: var(--tb-left, -8px);
+        right: var(--tb-right, -12px);
         bottom: var(--tb-bottom, 0.04em);
         height: var(--tb-height, 0.5em);
         background-color: var(--tb-color, var(--crayon-sun));
         opacity: var(--tb-opacity, var(--under-opacity));
         mask-image:
-          linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 22px), transparent),
+          linear-gradient(
+            90deg,
+            transparent,
+            #000 var(--tb-fade-start, 12px),
+            #000 calc(100% - var(--tb-fade-end, 22px)),
+            transparent
+          ),
           var(--scribdown-brush-crayon-band-horizontal);
         mask-size:
           100% 100%,
@@ -884,37 +889,92 @@
         margin: 0 auto;
         position: relative;
       }
+      .md :is(h1, h2, h3, h4, h5) {
+        --sparks-size: 0.8em;
+        --sparks-gutter: 0.78em;
+        --sparks-rot: -12deg;
+        --tb-space: 10px;
+        --tb-opacity: 1;
+        --tb-bottom: 0px;
+        --tb-left: -0.16em;
+        --tb-right: calc(var(--sparks-gutter) - 0.2em);
+        --tb-fade-start: min(0.35em, 22%);
+        --tb-fade-end: min(0.58em, 30%);
+        max-width: 100%;
+        padding-inline-end: var(--sparks-gutter);
+        padding-bottom: var(--tb-space);
+      }
+      .md :is(h1, h2, h3, h4, h5)::after {
+        content: "";
+        position: absolute;
+        top: calc(46% - 0.46 * var(--tb-space));
+        right: 0;
+        width: var(--sparks-size);
+        height: var(--sparks-size);
+        z-index: -1;
+        pointer-events: none;
+        background-color: color-mix(in srgb, var(--tb-color) 72%, var(--ink));
+        mask: var(--scribdown-brush-crayon-heading-sparks) center / 100% 100% no-repeat;
+        transform: translateY(-50%) rotate(var(--sparks-rot));
+      }
       .md h1 {
         font-family: var(--heading);
         font-size: 34px;
-        line-height: 1.3;
-        font-weight: 600;
+        line-height: 1.2;
+        font-weight: 700;
         margin: 0 0 22px;
+        --tb-color: var(--crayon-sun);
+        --tb-height: 15px;
+        --tb-space: 14px;
       }
       .md h2 {
         font-family: var(--heading);
-        font-size: 25px;
-        line-height: 1.35;
-        font-weight: 600;
+        font-size: 26px;
+        line-height: 1.3;
+        font-weight: 700;
         margin: 46px 0 16px;
-        padding-bottom: 12px;
         --tb-color: var(--crayon-grass);
-        --tb-opacity: 1;
-        --tb-bottom: 0px;
-        --tb-height: 10px;
+        --tb-height: 11.5px;
+        --tb-space: 11px;
       }
-      /* 每个 h2 错开平铺相位，避免下划线花纹完全相同 */
-      .md h2:nth-of-type(3n + 2) {
+      /* 每个标题错开平铺相位与右侧高光旋转角，避免花纹与角度完全相同 */
+      .md :is(h1, h2, h3, h4, h5):nth-of-type(3n + 2) {
         --tb-phase: -71px;
+        --sparks-rot: 15deg;
       }
-      .md h2:nth-of-type(3n) {
+      .md :is(h1, h2, h3, h4, h5):nth-of-type(3n) {
         --tb-phase: -139px;
+        --sparks-rot: -4deg;
       }
       .md h3 {
         font-family: var(--heading);
-        font-size: 19px;
+        font-size: 21px;
+        line-height: 1.35;
         font-weight: 600;
         margin: 26px 0 8px;
+        --tb-color: var(--crayon-sky);
+        --tb-height: 8.5px;
+        --tb-space: 8.5px;
+      }
+      .md h4 {
+        font-family: var(--heading);
+        font-size: 18px;
+        line-height: 1.4;
+        font-weight: 600;
+        margin: 20px 0 6px;
+        --tb-color: var(--crayon-lilac);
+        --tb-height: 6.2px;
+        --tb-space: 7px;
+      }
+      .md h5 {
+        font-family: var(--heading);
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 600;
+        margin: 16px 0 6px;
+        --tb-color: var(--crayon-clay);
+        --tb-height: 4.4px;
+        --tb-space: 5.5px;
       }
       .md p {
         margin: 0 0 16px;
@@ -2216,6 +2276,22 @@
                   <i></i><i></i>
                 </div>
                 <div><b>crayon-dot.svg</b><span>列表符号、状态点、图标按钮激活底</span></div>
+              </div>
+              <div class="asset">
+                <div
+                  class="pv"
+                  style="
+                    --a: var(--scribdown-brush-crayon-heading-sparks);
+                    --ms: 24px 24px;
+                    --c1: var(--ochre-ink);
+                    --c2: var(--moss);
+                  "
+                >
+                  <i></i><i></i>
+                </div>
+                <div>
+                  <b>crayon-heading-sparks.svg</b><span>h1–h5 标题右侧放射状三道短直线高光</span>
+                </div>
               </div>
               <div class="asset">
                 <div

@@ -126,6 +126,8 @@
   --scribdown-brush-crayon-fill-tile: 160px 160px;
   --scribdown-brush-crayon-bar-vertical: url("../../assets/crayon-bar-vertical.svg");
   --scribdown-brush-crayon-dot: url("../../assets/crayon-dot.svg");
+  /* 标题右侧三道短直线高光：放射状手绘短直线（配合 h1-h5 递进下划线）。 */
+  --scribdown-brush-crayon-heading-sparks: url("../../assets/crayon-heading-sparks.svg");
   --scribdown-brush-crayon-check: url("../../assets/crayon-check.svg");
 
   /* 纸纹：240px 平铺。 */

@@ -109,8 +109,8 @@
   opacity: var(--scribdown-crayon-stroke-selected-hover-opacity);
 }
 
-/* 3. 横向平铺两端羽化蜡笔宽色带（含正文 h1 / h2 共享，避免重复维护双层 mask-composite） */
-:where(.scribdown-crayon-band, .scribdown-markdown :is(h1, h2)) {
+/* 3. 横向平铺两端羽化蜡笔宽色带（含正文 h1–h5 共享，避免重复维护双层 mask-composite） */
+:where(.scribdown-crayon-band, .scribdown-markdown :is(h1, h2, h3, h4, h5)) {
   --scribdown-crayon-band-color: var(--scribdown-color-crayon-sun);
   --scribdown-crayon-band-opacity: var(--scribdown-crayon-under-opacity);
   --scribdown-crayon-band-top: auto;
@@ -123,7 +123,7 @@
   --scribdown-crayon-band-phase: 0px;
 }
 
-:where(.scribdown-crayon-band, .scribdown-markdown :is(h1, h2))::before {
+:where(.scribdown-crayon-band, .scribdown-markdown :is(h1, h2, h3, h4, h5))::before {
   content: "";
   position: absolute;
   z-index: -1;

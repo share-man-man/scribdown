@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <!-- 标题右侧三道短直线高光：紧凑放射状手绘短直线，配合 h1-h5 下划线装饰标题右侧。 由 scripts/generate-brush-assets.mjs 生成，单色 mask 资产，颜色由 CSS 注入。 -->
+  <defs>
+    <filter id="wax" x="0" y="0" width="24" height="24" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.24 0.36" numOctaves="3" seed="545" stitchTiles="stitch" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.6 0 0 0 -0.45" result="tooth" />
+      <feComposite in="SourceGraphic" in2="tooth" operator="in" />
+    </filter>
+  </defs>
+  <g filter="url(#wax)" fill="none" stroke="#000" stroke-linecap="round">
+    <path d="M7.6 7.6 L12.2 3.7" stroke-width="2.35" opacity="0.9" />
+    <path d="M9.6 12.2 L16.8 11.8" stroke-width="2.6" />
+    <path d="M7.8 16.6 L12.4 19.7" stroke-width="2.25" opacity="0.85" />
+  </g>
+</svg>
