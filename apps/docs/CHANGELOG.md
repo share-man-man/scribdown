@@ -1,5 +1,14 @@
 # @scribdown/docs
 
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies [3025a05]
+  - @scribdown/markdown-renderer@1.1.0
+  - @scribdown/shared@1.1.0
+  - @scribdown/ui-handdrawn@1.1.0
+
 ## 0.0.14
 
 ### Patch Changes
