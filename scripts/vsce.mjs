@@ -2,8 +2,9 @@
 // 推导 vsce 的图片与链接基址，避免把 GitHub 仓库地址硬编码进 npm script。
 //
 // 背景：vsce 会把 README 里的相对链接改写为绝对 URL，但它只认 `repository.url`（仓库根），
-// 不认 `repository.directory`。本扩展位于 apps/vscode-extension 子目录，README 又引用了
-// 目录之外的 ../docs/public/*.png，默认基址会让 `..` 吃掉 ref 段，最终 404。
+// 不认 `repository.directory`。本扩展位于 apps/vscode-extension 子目录，README 引用了
+// 相对扩展目录的资产与文档（如 ./assets/icon.png、./LICENSE），
+// 若使用仓库根基址会导致路径指错位置甚至 404。
 // 因此这里把基址显式指到扩展子目录，使 README 中的相对路径能正确解析。
 //
 // 用法：node scripts/vsce.mjs <package|publish> [透传给 vsce 的其余参数]
